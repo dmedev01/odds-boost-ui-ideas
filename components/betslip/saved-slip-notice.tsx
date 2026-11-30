@@ -21,7 +21,7 @@ export function SavedSlipNotice() {
           <span className="sr-only">{keys.length} </span>
           {t('slip.savedTitle')}
         </span>
-        <span className="text-[11px] text-white/70">{t('slip.savedBody')}</span>
+        <span className="text-[11px] opacity-70">{t('slip.savedBody')}</span>
       </p>
       <button
         type="button"

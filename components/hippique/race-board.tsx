@@ -82,7 +82,7 @@ export function RaceBoard({ races, isAuthed }: { races: Race[]; isAuthed: boolea
               {r.code}
               {r.quinte && <Star className="size-3 fill-current" aria-label="Quinté+ race" />}
             </span>
-            <span className={cn('text-xs', r.id === raceId ? 'text-white/80' : 'text-muted-foreground')}>
+            <span className={cn('text-xs', r.id === raceId ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
               {r.meeting} · {r.start}
             </span>
           </button>
