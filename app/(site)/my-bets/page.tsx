@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { BetHistory } from '@/components/account/bet-history'
 import { BackButton } from '@/components/site/back-button'
@@ -19,6 +20,7 @@ export default async function MyBetsPage() {
         <h1 className="text-2xl font-black">My bets</h1>
       </div>
       <BetHistory bets={bets} />
+      <Link href="/v4/tickets" className="self-start py-3 text-sm font-bold underline">Preview cash out and repeat bet on sample tickets</Link>
     </div>
   )
 }
