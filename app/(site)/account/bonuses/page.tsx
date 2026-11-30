@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { DefinitionRows, Notice, Panel, PrimaryButton, StateSwitcher, TextInput, pickState, type StatePageProps } from '@/components/v4/ui-states'
+import { DefinitionRows, Notice, Panel, PrimaryButton, StateSwitcher, TextInput, pickState } from '@/components/v4/ui-states'
+import { BonusBalance } from '@/components/v4/bonus-balance'
 
 export const metadata: Metadata = { title: 'My bonuses' }
 
@@ -17,8 +18,9 @@ const MOVES: [string, string, string][] = [
   ['18 Nov', 'Free spins expired (3 unused)', '-300'],
 ]
 
-export default async function BonusesPage({ searchParams }: StatePageProps) {
-  const { state: requested } = await searchParams
+export default async function BonusesPage({ searchParams }: { searchParams: Promise<{ state?: string; view?: string }> }) {
+  const { state: requested, view } = await searchParams
+  if (!requested) return <BonusBalance expanded={view === 'free-bet'} />
   const state = pickState(STATES, requested).id
 
   return (
