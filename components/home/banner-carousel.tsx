@@ -91,22 +91,37 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
 function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
   const { artwork } = banner
   if (artwork) {
+    const phone = banner.mobileArtwork ?? artwork
+    const ratios = {
+      '--banner-ratio-phone': `${phone.width} / ${phone.height}`,
+      '--banner-ratio-desktop': `${artwork.width} / ${artwork.height}`,
+    } as React.CSSProperties
     return (
       <Link
         href={banner.cta.href}
-        className="block overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary"
-        style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}
+        className="block aspect-[var(--banner-ratio-phone)] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[var(--banner-ratio-desktop)]"
+        style={ratios}
       >
+        <LiteImage
+          kb={phone.kb}
+          src={phone.src}
+          alt={phone.alt}
+          width={phone.width}
+          height={phone.height}
+          priority={first}
+          loading={first ? undefined : 'lazy'}
+          sizes="88vw"
+          className="size-full object-cover md:hidden"
+        />
         <LiteImage
           kb={artwork.kb}
           src={artwork.src}
           alt={artwork.alt}
           width={artwork.width}
           height={artwork.height}
-          priority={first}
-          loading={first ? undefined : 'lazy'}
-          sizes="(min-width: 1024px) 900px, 88vw"
-          className="size-full object-cover"
+          loading="lazy"
+          sizes="(min-width: 1024px) 900px, 100vw"
+          className="hidden size-full object-cover md:block"
         />
         <span className="sr-only">{banner.cta.label}</span>
       </Link>
