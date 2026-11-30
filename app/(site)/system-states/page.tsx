@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { Download, Gift, Megaphone, RefreshCw, ShieldAlert, Smartphone, Trophy, WifiOff } from 'lucide-react'
+import { BonusMessage } from '@/components/v4/bonus-message'
+import { Download, Megaphone, RefreshCw, ShieldAlert, Smartphone, Trophy, WifiOff } from 'lucide-react'
 import { DialogFrame, DialogText } from '@/components/v4/dialog-frame'
 import { Field, PrimaryButton, StateSwitcher, TextInput, pickState, type StatePageProps } from '@/components/v4/ui-states'
 
@@ -99,14 +100,7 @@ function SystemState({ state }: { state: string }) {
         </DialogFrame>
       )
     case 'login-bonus':
-      return (
-        <DialogFrame>
-          <Gift className="size-8 text-primary" aria-hidden />
-          <DialogText title="You have a 2,000 FCFA free bet" body="Use it on any multiple with 3+ selections at odds 1.50 or more. Expires 30 Nov." />
-          <PrimaryButton href="/account/bonuses">See my bonuses</PrimaryButton>
-          <PrimaryButton variant="ghost">Later</PrimaryButton>
-        </DialogFrame>
-      )
+      return <BonusMessage />
     case 'login-jackpot':
       return (
         <DialogFrame>
