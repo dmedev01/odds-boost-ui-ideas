@@ -40,8 +40,8 @@ export default async function QuickSignupPage({ searchParams }: StatePageProps) 
         )}
         {state.startsWith('otp') && (
           <>
-            <p className="text-sm leading-relaxed text-foreground/80">We sent a 6-digit code to 677 12 34 56.</p>
-            <OtpCells value={state === 'otp-wrong' ? '123456' : ''} invalid={state !== 'otp'} />
+            <p className="text-sm leading-relaxed text-foreground/80">We sent a 4-digit code by SMS to +237•••••3456.</p>
+            <OtpCells length={4} value={state === 'otp-wrong' ? '1234' : ''} invalid={state !== 'otp'} />
             {state === 'otp-wrong' && <Notice tone="error" title="Incorrect code">2 attempts left.</Notice>}
             {state === 'otp-expired' && (
               <Notice tone="warning" title="This code has expired" action={<PrimaryButton variant="secondary">Send a new code</PrimaryButton>}>

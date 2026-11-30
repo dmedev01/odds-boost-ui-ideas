@@ -94,16 +94,17 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
                     key={o}
                     type="button"
                     aria-pressed={active}
+                    aria-label={`${e.home} vs ${e.away}: ${o} at ${formatOdds(e.odds[o])}`}
                     onClick={() => toggle(e.id, o)}
                     className={cn(
-                      'flex h-11 w-12 flex-col items-center justify-center rounded-md text-sm font-extrabold leading-none transition-colors sm:w-16',
-                      active ? 'bg-primary text-primary-foreground' : 'bg-surface-2 hover:bg-accent',
+                      'flex min-h-10 w-14 flex-col items-start justify-center gap-0.5 rounded-md px-2 py-1.5 text-sm font-extrabold transition-colors sm:w-20 sm:flex-row sm:items-center sm:justify-between sm:gap-1.5 sm:py-1',
+                      active ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-foreground hover:bg-accent',
                     )}
                   >
-                    {o}
-                    <span className={cn('mt-0.5 text-[10px] font-semibold', active ? 'text-white/80' : 'text-muted-foreground')}>
-                      {formatOdds(e.odds[o])}
+                    <span className={cn('text-xs font-bold leading-tight', active ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
+                      {o}
                     </span>
+                    <span>{formatOdds(e.odds[o])}</span>
                   </button>
                 )
               })}

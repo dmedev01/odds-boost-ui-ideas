@@ -13,6 +13,26 @@ export interface Banner {
   cta: { label: string; href: string }
   image: string
   imageKb: number
+  /**
+   * Finished V2-style artwork with the headline, button and terms drawn into the
+   * image. When set, the slide shows only this image at its own aspect ratio, so
+   * wide artwork fills the slot without empty bands above and below.
+   */
+  artwork?: BannerArtwork
+  /**
+   * Phone version of the artwork, shown below 768px wide. V2 uploads these at
+   * 480x180 (8:3) next to the 1800x362 desktop file. Without one, phones fall
+   * back to the desktop artwork.
+   */
+  mobileArtwork?: BannerArtwork
+}
+
+export interface BannerArtwork {
+  src: string
+  width: number
+  height: number
+  kb: number
+  alt: string
 }
 
 export const BANNERS: Banner[] = [
@@ -26,6 +46,20 @@ export const BANNERS: Banner[] = [
     cta: { label: 'Join now', href: '/sign-up' },
     image: '/images/hero-football.png',
     imageKb: 380,
+    artwork: {
+      src: '/images/banners/art-0.webp',
+      width: 1800,
+      height: 362,
+      kb: 32,
+      alt: 'Wanda Double-Plus: 200% first deposit bonus. Join now. Min. deposit 500 XAF, max. bonus 150,000 XAF, wager 3x in 30 days, 21+, T&Cs apply.',
+    },
+    mobileArtwork: {
+      src: '/images/banners/art-m-a.webp',
+      width: 480,
+      height: 180,
+      kb: 13,
+      alt: 'Wanda Double-Plus: 200% first deposit bonus. Join now. Min. deposit 500 XAF, max. bonus 150,000 XAF, wager 3x in 30 days, 21+, T&Cs apply.',
+    },
   },
   {
     id: 'friday',
@@ -37,17 +71,20 @@ export const BANNERS: Banner[] = [
     cta: { label: 'See terms', href: '/promotions' },
     image: '/images/banners/friday.png',
     imageKb: 320,
-  },
-  {
-    id: 'accumulator',
-    placement: 'LPB',
-    eyebrow: 'Sports',
-    title: 'Accumulator Bonus',
-    highlight: 'Up to 50% extra on your winnings',
-    terms: 'More selections, bigger bonus · 21+ · Terms apply',
-    cta: { label: 'Build an acca', href: '/sports' },
-    image: '/images/hero-football.png',
-    imageKb: 380,
+    artwork: {
+      src: '/images/banners/art-2.webp',
+      width: 1800,
+      height: 362,
+      kb: 90,
+      alt: 'Wanda Friday Bonanza: 100% back as a free bet, up to 10,000 XAF. Learn more. Friday sports tickets from 500 XAF with 3 or more picks at odds 1.40 or higher.',
+    },
+    mobileArtwork: {
+      src: '/images/banners/art-m-b.webp',
+      width: 480,
+      height: 180,
+      kb: 33,
+      alt: 'Wanda Friday Bonanza: 100% back as a free bet, up to 10,000 XAF. Learn more. Friday sports tickets from 500 XAF with 3 or more picks at odds 1.40 or higher.',
+    },
   },
   {
     id: 'cash-out',
@@ -59,17 +96,13 @@ export const BANNERS: Banner[] = [
     cta: { label: 'My bets', href: '/my-bets' },
     image: '/images/banners/cash-out.png',
     imageKb: 300,
-  },
-  {
-    id: 'referral',
-    placement: 'LPB',
-    eyebrow: 'Invite friends',
-    title: 'Referral Bonus',
-    highlight: 'Get a bonus when a friend joins and bets',
-    terms: 'Your friend must be 21+ and new to Wandabet · Terms apply',
-    cta: { label: 'See terms', href: '/promotions' },
-    image: '/images/banners/referral.png',
-    imageKb: 300,
+    artwork: {
+      src: '/images/banners/art-1.webp',
+      width: 1800,
+      height: 362,
+      kb: 120,
+      alt: 'Cash Out: secure winnings before the game ends. 21+, gamble responsibly.',
+    },
   },
 ]
 

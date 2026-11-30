@@ -1,17 +1,40 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { LiteImage } from '@/components/lite/lite-mode'
 import type { Banner } from '@/lib/data/banners'
 import { cn } from '@/lib/utils'
 
-export function BannerCarousel({ banners, label }: { banners: Banner[]; label: string }) {
+interface Slide {
+  id: string
+  title: string
+  content: ReactNode
+}
+
+export function BannerCarousel({
+  banners,
+  label,
+  lead,
+}: {
+  banners: Banner[]
+  label: string
+  lead?: Slide
+}) {
   const trackRef = useRef<HTMLUListElement>(null)
   const [index, setIndex] = useState(0)
 
-  if (banners.length === 0) return null
+  const slides: Slide[] = [
+    ...(lead ? [lead] : []),
+    ...banners.map((banner, i) => ({
+      id: banner.id,
+      title: banner.title,
+      content: <BannerSlide banner={banner} first={!lead && i === 0} />,
+    })),
+  ]
+
+  if (slides.length === 0) return null
 
   const slideWidth = () => {
     const track = trackRef.current
@@ -24,11 +47,11 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
     const track = trackRef.current
     if (!track) return
     const next = Math.round(track.scrollLeft / slideWidth())
-    setIndex(Math.min(Math.max(next, 0), banners.length - 1))
+    setIndex(Math.min(Math.max(next, 0), slides.length - 1))
   }
 
   const goTo = (target: number) => {
-    const clamped = Math.min(Math.max(target, 0), banners.length - 1)
+    const clamped = Math.min(Math.max(target, 0), slides.length - 1)
     trackRef.current?.scrollTo({ left: clamped * slideWidth(), behavior: 'smooth' })
   }
 
@@ -39,26 +62,26 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
         onScroll={onScroll}
         className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-3 px-3 lg:mx-0 lg:scroll-px-0 lg:px-0"
       >
-        {banners.map((banner, i) => (
+        {slides.map((slide, i) => (
           <li
-            key={banner.id}
+            key={slide.id}
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${banners.length}: ${banner.title}`}
+            aria-label={`${i + 1} of ${slides.length}: ${slide.title}`}
             className="w-[88%] shrink-0 snap-start lg:w-full"
           >
-            <BannerSlide banner={banner} first={i === 0} />
+            {slide.content}
           </li>
         ))}
       </ul>
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold text-muted-foreground" aria-live="polite">
-          {index + 1} of {banners.length}
+          {index + 1} of {slides.length}
         </p>
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          {banners.map((b, i) => (
+          {slides.map((s, i) => (
             <span
-              key={b.id}
+              key={s.id}
               className={cn('h-1.5 rounded-full transition-all', i === index ? 'w-5 bg-primary' : 'w-1.5 bg-border')}
             />
           ))}
@@ -76,7 +99,7 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
           <button
             type="button"
             onClick={() => goTo(index + 1)}
-            disabled={index === banners.length - 1}
+            disabled={index === slides.length - 1}
             aria-label="Next banner"
             className="flex size-8 items-center justify-center rounded-lg bg-surface ring-1 ring-border hover:ring-primary disabled:opacity-40"
           >
@@ -89,12 +112,47 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
 }
 
 function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
+  const { artwork } = banner
+  if (artwork) {
+    const phone = banner.mobileArtwork ?? artwork
+    // Artwork spec: mobile 360x92, tablet 768x195, laptop 1140x290, large 1440x366.
+    return (
+      <Link
+        href={banner.cta.href}
+        className="block aspect-[360/92] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/195] lg:aspect-[1140/290] 2xl:aspect-[1440/366]"
+      >
+        <LiteImage
+          kb={phone.kb}
+          src={phone.src}
+          alt={phone.alt}
+          width={phone.width}
+          height={phone.height}
+          priority={first}
+          loading={first ? undefined : 'lazy'}
+          sizes="88vw"
+          className="size-full object-cover md:hidden"
+        />
+        <LiteImage
+          kb={artwork.kb}
+          src={artwork.src}
+          alt={artwork.alt}
+          width={artwork.width}
+          height={artwork.height}
+          loading="lazy"
+          sizes="(min-width: 1024px) 900px, 100vw"
+          className="hidden size-full object-cover md:block"
+        />
+        <span className="sr-only">{banner.cta.label}</span>
+      </Link>
+    )
+  }
+
   return (
     <Link
       href={banner.cta.href}
       className="group flex h-full flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-border hover:ring-primary"
     >
-      <div className="relative flex min-h-40 flex-col justify-center gap-1.5 bg-brand p-4 text-secondary-foreground md:min-h-56 md:p-7">
+      <div className="relative bg-brand text-secondary-foreground">
         <LiteImage
           kb={banner.imageKb}
           src={banner.image}
@@ -103,19 +161,16 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
           priority={first}
           loading={first ? undefined : 'lazy'}
           sizes="(min-width: 1024px) 900px, 88vw"
-          className="object-cover object-right"
+          className="object-cover object-left opacity-70"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-brand via-brand/80 to-transparent" aria-hidden="true" />
-        <p className="relative text-[11px] font-extrabold uppercase tracking-widest text-primary">{banner.eyebrow}</p>
-        <h2 className="relative max-w-[70%] text-balance text-2xl font-black leading-tight md:text-4xl">
-          {banner.title}
-        </h2>
-        <p className="relative max-w-[65%] text-pretty text-sm font-bold leading-snug text-boost md:text-lg">
-          {banner.highlight}
-        </p>
-        <span className="relative mt-1 flex w-fit items-center rounded-lg bg-primary px-3 py-1.5 text-sm font-extrabold text-primary-foreground">
-          {banner.cta.label} <ChevronRight className="size-4" aria-hidden="true" />
-        </span>
+        <div className="relative ml-auto flex min-h-56 max-w-md flex-col justify-center gap-3 bg-gradient-to-l from-brand via-brand/85 to-transparent p-6 md:min-h-72 md:p-8">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-primary">{banner.eyebrow}</p>
+          <h2 className="text-balance text-3xl font-black leading-tight md:text-4xl">{banner.title}</h2>
+          <p className="text-pretty text-sm font-bold leading-relaxed text-boost md:text-base">{banner.highlight}</p>
+          <span className="flex h-10 w-fit items-center gap-1 rounded-lg bg-primary px-4 text-sm font-extrabold text-primary-foreground">
+            {banner.cta.label} <ChevronRight className="size-4" aria-hidden="true" />
+          </span>
+        </div>
       </div>
       <p className="px-4 py-2 text-xs font-semibold leading-relaxed text-muted-foreground">{banner.terms}</p>
     </Link>
