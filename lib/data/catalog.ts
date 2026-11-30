@@ -50,7 +50,7 @@ export const PROMOTIONS: Promotion[] = [
     summary: 'Add 3+ selections to your bet slip and your winnings get boosted automatically.',
     badge: 'Sports',
     cta: { label: 'Build an acca', href: '/sports' },
-    terms: ['Min. odds 1.20 per selection', '3 legs +5%, 5 +10%, 7 +20%, 10 +35%'],
+    terms: ['Min. odds 1.20 per selection', '3 picks +3% up to 15 picks +27%', 'Stake 50 to 100 000 FCFA'],
   },
   {
     id: 'jackpot',

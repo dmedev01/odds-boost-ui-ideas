@@ -15,8 +15,8 @@ export interface PromoSlotContent {
 export const PROMO_SLOTS: Record<PromoPlacement, PromoSlotContent> = {
   sports: {
     eyebrow: 'Boost Ladder',
-    title: 'Climb to +35% on your accumulator',
-    body: 'Every extra leg moves you up the ladder in your bet slip. 3 legs +5%, 5 legs +10%, 7 legs +20%, 10 legs +35%.',
+    title: 'Up to +27% on your accumulator',
+    body: '3 picks get +3%, and each extra pick adds 2%, up to +27% at 15 picks. Each pick needs odds of 1.20 or more.',
     cta: { label: 'See all boosts', href: '/boosts' },
     image: '/images/hero-football.png',
     imageKb: 380,
