@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Landmark, Smartphone } from 'lucide-react'
+import { WalletFlow } from '@/components/v4/wallet-flow'
 import { WalletTabs } from '@/components/v4/wallet-tabs'
 import {
   DefinitionRows,
@@ -39,10 +40,10 @@ export default async function WithdrawPage({ searchParams }: StatePageProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <StateSwitcher states={STATES} current={state} basePath="/wallet/withdraw" />
+      {requested && <StateSwitcher states={STATES} current={state} basePath="/wallet/withdraw" />}
       <WalletTabs current="withdraw" />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <Panel title="Withdraw" description="Only your withdrawable balance can be paid out. Bonus funds never can.">
+        {!requested ? <WalletFlow flow="withdraw" /> : <Panel title="Withdraw" description="Only your withdrawable balance can be paid out. Bonus funds never can.">
           {!state.startsWith('blocked') && (
             <div className="grid grid-cols-2 gap-2">
               {[
@@ -63,8 +64,8 @@ export default async function WithdrawPage({ searchParams }: StatePageProps) {
             </div>
           )}
           <WithdrawBody state={state} />
-        </Panel>
-        <Panel title="Balances">
+        </Panel>}
+        <Panel title="Example balances">
           <DefinitionRows
             rows={[
               ['Withdrawable', state === 'blocked-zero' ? '0 FCFA' : '9,800 FCFA'],
