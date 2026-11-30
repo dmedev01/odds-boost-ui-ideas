@@ -48,7 +48,7 @@ export function HomeTiles({ tiles, t }: { tiles: HomeTile[]; t: T }) {
             href={href}
             className="flex items-center gap-3 rounded-xl bg-surface p-3 transition-colors hover:bg-surface-2"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand text-primary">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
               <Icon className="size-5" />
             </span>
             <span className="flex min-w-0 flex-col">
