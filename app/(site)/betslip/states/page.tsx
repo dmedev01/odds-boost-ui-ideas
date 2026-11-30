@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ArrowDown, ArrowUp, Copy, Lock, QrCode, Share2, X } from 'lucide-react'
 import { DefinitionRows, Field, Notice, PrimaryButton, StateSwitcher, TextInput, pickState, type StatePageProps } from '@/components/v4/ui-states'
 import { cn } from '@/lib/utils'
+import { TicketActions } from '@/components/v4/ticket-actions'
 
 export const metadata: Metadata = { title: 'Betslip states' }
 
@@ -50,7 +51,7 @@ export default async function BetslipStatesPage({ searchParams }: StatePageProps
       <StateSwitcher states={STATES} current={state} basePath="/betslip/states" />
       <div className="mx-auto flex w-full max-w-md flex-col gap-3">
         {state === 'cash-out' || state === 'repeat' ? (
-          <OpenBet state={state} />
+          <TicketActions key={state} action={state} />
         ) : state === 'load-code' ? (
           <Slip title="Betslip" count={0}>
             <Field label="Booking code" hint="Codes are valid for 7 days">
@@ -176,30 +177,6 @@ function Slip({ title, count, mode, children }: { title: string; count: number; 
       </header>
       {children}
     </section>
-  )
-}
-
-function OpenBet({ state }: { state: 'cash-out' | 'repeat' }) {
-  return (
-    <Slip title="Open bet #48213" count={3}>
-      <DefinitionRows rows={[['Stake', '1,000 FCFA'], ['Potential win', '6,180 FCFA'], ['Status', '2 of 3 won, 1 in play']]} />
-      {state === 'cash-out' ? (
-        <>
-          <div className="flex flex-col items-center gap-1 rounded-lg bg-brand p-4">
-            <span className="text-xs font-bold text-foreground/70">Cash out now</span>
-            <span className="text-3xl font-black tabular-nums">3,940 FCFA</span>
-            <span className="text-xs text-foreground/70">Value updates with live odds</span>
-          </div>
-          <PrimaryButton>Cash out 3,940 FCFA</PrimaryButton>
-          <Notice tone="warning" title="Cash out value changed to 3,720 FCFA">Confirm again to cash out at the new value.</Notice>
-        </>
-      ) : (
-        <>
-          <Notice tone="info" title="Copy these selections to a new slip?">Selections that have started or ended are skipped. Odds may differ.</Notice>
-          <PrimaryButton>Repeat bet</PrimaryButton>
-        </>
-      )}
-    </Slip>
   )
 }
 
