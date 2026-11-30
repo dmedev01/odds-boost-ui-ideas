@@ -94,7 +94,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
       href={banner.cta.href}
       className="group flex h-full flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-border hover:ring-primary"
     >
-      <div className="relative flex min-h-40 flex-col justify-center gap-1.5 bg-brand p-4 text-secondary-foreground md:min-h-56 md:p-7">
+      <div className="relative bg-brand text-secondary-foreground">
         <LiteImage
           kb={banner.imageKb}
           src={banner.image}
@@ -103,14 +103,13 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
           priority={first}
           loading={first ? undefined : 'lazy'}
           sizes="(min-width: 1024px) 900px, 88vw"
-          className="object-cover object-left"
+          className="object-cover object-left opacity-70"
         />
-        <div className="absolute inset-0 bg-gradient-to-l from-brand via-brand/80 to-transparent" aria-hidden="true" />
-        <div className="relative ml-auto flex w-[70%] max-w-md flex-col gap-1.5">
-          <p className="text-[11px] font-extrabold uppercase tracking-widest text-primary">{banner.eyebrow}</p>
-          <h2 className="text-balance text-2xl font-black leading-tight md:text-4xl">{banner.title}</h2>
-          <p className="text-pretty text-sm font-bold leading-snug text-boost md:text-lg">{banner.highlight}</p>
-          <span className="mt-1 flex w-fit items-center rounded-lg bg-primary px-3 py-1.5 text-sm font-extrabold text-primary-foreground">
+        <div className="relative ml-auto flex min-h-56 max-w-md flex-col justify-center gap-3 bg-gradient-to-l from-brand via-brand/85 to-transparent p-6 md:min-h-72 md:p-8">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-primary">{banner.eyebrow}</p>
+          <h2 className="text-balance text-3xl font-black leading-tight md:text-4xl">{banner.title}</h2>
+          <p className="text-pretty text-sm font-bold leading-relaxed text-boost md:text-base">{banner.highlight}</p>
+          <span className="flex h-10 w-fit items-center gap-1 rounded-lg bg-primary px-4 text-sm font-extrabold text-primary-foreground">
             {banner.cta.label} <ChevronRight className="size-4" aria-hidden="true" />
           </span>
         </div>
