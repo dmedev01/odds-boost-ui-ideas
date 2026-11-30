@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ExternalLink, Loader2, Ticket } from 'lucide-react'
+import { WalletFlow } from '@/components/v4/wallet-flow'
 import { WalletTabs } from '@/components/v4/wallet-tabs'
 import {
   DefinitionRows,
@@ -59,10 +60,10 @@ export default async function DepositPage({ searchParams }: StatePageProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <StateSwitcher states={STATES} current={state} basePath="/wallet/deposit" />
+      {requested && <StateSwitcher states={STATES} current={state} basePath="/wallet/deposit" />}
       <WalletTabs current="deposit" />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <Panel title="Deposit" description="Funds arrive in your main balance. Bonus balances are separate.">
+        {!requested ? <WalletFlow flow="deposit" /> : <Panel title="Deposit" description="Funds arrive in your main balance. Bonus balances are separate.">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-bold">Payment method</legend>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -81,7 +82,7 @@ export default async function DepositPage({ searchParams }: StatePageProps) {
             </div>
           </fieldset>
           <DepositBody state={state} />
-        </Panel>
+        </Panel>}
         <Panel title="Limits">
           <DefinitionRows
             rows={[
