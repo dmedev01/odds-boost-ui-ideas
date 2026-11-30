@@ -56,7 +56,7 @@ export function SportsSidebar({ className }: { className?: string }) {
               <li key={league}>
                 <Link
                   href={`/sports?league=${encodeURIComponent(league)}`}
-                  className="block rounded-lg px-3 py-2 text-sm font-semibold text-white/90 hover:bg-accent"
+                  className="block rounded-lg px-3 py-2 text-sm font-semibold text-foreground/90 hover:bg-accent"
                 >
                   {league}
                 </Link>

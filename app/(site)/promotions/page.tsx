@@ -26,7 +26,7 @@ export default function PromotionsPage() {
             <p className="text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
             <ul className="flex flex-col gap-1">
               {p.terms.map((t) => (
-                <li key={t} className="flex items-center gap-2 text-xs font-semibold text-white/80">
+                <li key={t} className="flex items-center gap-2 text-xs font-semibold text-foreground/80">
                   <Check className="size-3.5 text-success" aria-hidden="true" />
                   {t}
                 </li>

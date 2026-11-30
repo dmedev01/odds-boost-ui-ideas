@@ -94,7 +94,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
       href={banner.cta.href}
       className="group flex h-full flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-border hover:ring-primary"
     >
-      <div className="relative flex min-h-40 flex-col justify-center gap-1.5 bg-brand p-4 md:min-h-56 md:p-7">
+      <div className="relative flex min-h-40 flex-col justify-center gap-1.5 bg-brand p-4 text-secondary-foreground md:min-h-56 md:p-7">
         <LiteImage
           kb={banner.imageKb}
           src={banner.image}

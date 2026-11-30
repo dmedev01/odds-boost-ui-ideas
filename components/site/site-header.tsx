@@ -8,6 +8,7 @@ import { getT } from '@/lib/i18n/server'
 import { Logo } from './logo'
 import { NotificationsBell } from './notifications-bell'
 import { ProductNav } from './product-nav'
+import { ThemeToggle } from './theme-toggle'
 
 export async function SiteHeader({ user, balance }: { user: { name: string } | null; balance: number | null }) {
   const { t } = await getT()
@@ -26,6 +27,7 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
             </Link>
             <LanguageToggle />
             <DataSaverToggle />
+            <ThemeToggle />
             {user ? (
               <>
                 <NotificationsBell />

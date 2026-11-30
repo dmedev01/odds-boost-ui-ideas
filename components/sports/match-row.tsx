@@ -20,7 +20,7 @@ export function MatchRow({ match }: { match: Match }) {
                 <span className="size-1.5 animate-pulse rounded-full bg-destructive" aria-hidden="true" />
                 LIVE
               </span>
-              <span className="text-white">{match.live.clock}</span>
+              <span className="text-foreground">{match.live.clock}</span>
             </span>
           ) : (
             <span className="text-muted-foreground">{match.kickoff}</span>

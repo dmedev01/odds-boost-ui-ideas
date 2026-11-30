@@ -13,6 +13,9 @@ html[data-app-ready] .app-splash{opacity:0;visibility:hidden;pointer-events:none
 .app-splash__bar{position:absolute;top:0;left:0;height:100%;width:40%;border-radius:999px;background:#ec640f;animation:app-splash-slide 1.1s ease-in-out infinite}
 @keyframes app-splash-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @keyframes app-splash-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+html[data-theme=light] .app-splash{background:#f5f4fb;color:#14112f}
+html[data-theme=light] .app-splash__track{background:#e3e0f0}
+@media (prefers-color-scheme:light){html:not([data-theme=dark]) .app-splash{background:#f5f4fb;color:#14112f}html:not([data-theme=dark]) .app-splash__track{background:#e3e0f0}}
 @media (prefers-reduced-motion:reduce){.app-splash{transition:none}.app-splash__bar{animation:none;width:100%;opacity:.6}}
 `
 
