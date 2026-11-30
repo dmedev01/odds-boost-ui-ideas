@@ -73,7 +73,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </Link>
             <Link
               href="/promotions"
-              className={buttonVariants({ size: 'lg', variant: 'outline', className: 'font-extrabold' })}
+              className={buttonVariants({ size: 'lg', variant: 'outline', className: 'font-extrabold text-foreground' })}
             >
               {t('home.welcome')}
             </Link>
