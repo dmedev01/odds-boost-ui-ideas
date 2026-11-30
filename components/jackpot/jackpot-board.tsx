@@ -58,7 +58,7 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
     <div className="flex flex-col gap-3 pb-24 lg:pb-0">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-bold text-muted-foreground">
-          <span className="text-white">{completed}</span>/15 predicted
+          <span className="text-foreground">{completed}</span>/15 predicted
         </p>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={quickPick} className="gap-1.5 font-bold">

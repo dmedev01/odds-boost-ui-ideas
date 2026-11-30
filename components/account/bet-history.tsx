@@ -41,7 +41,7 @@ export function BetHistory({ bets }: { bets: BetRow[] }) {
               {selections.slice(0, 4).map((s, i) => (
                 <li key={i} className="flex justify-between gap-2 text-xs">
                   <span className="min-w-0 truncate text-muted-foreground">
-                    {s.eventLabel} · <span className="font-bold text-white">{s.pickLabel}</span>
+                    {s.eventLabel} · <span className="font-bold text-foreground">{s.pickLabel}</span>
                   </span>
                   {s.odds && <span className="shrink-0 font-bold">{formatOdds(s.odds)}</span>}
                 </li>

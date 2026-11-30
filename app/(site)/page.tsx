@@ -1,8 +1,9 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button'
+import { BannerCarousel } from '@/components/home/banner-carousel'
 import { HomeTiles, LeagueChips } from '@/components/home/home-tiles'
+import { bannersFor } from '@/lib/data/banners'
+import { isHrefEnabled } from '@/lib/site-config'
 import { BoostCard } from '@/components/sports/boost-card'
 import { MatchList } from '@/components/sports/match-row'
 import { BOOST_EVENTS, BOOSTS } from '@/lib/data/sports'
@@ -34,52 +35,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const matchesBlocked = preview === 'failed' || preview === 'offline' || preview === 'empty'
   const plan = planHome()
   const topBoosts = [...BOOSTS].sort((a, b) => b.odds / b.was - a.odds / a.was).slice(0, 3)
-  const heroEvent = BOOST_EVENTS[0]
-  const hero = heroEvent && [...heroEvent.picks].sort((a, b) => b.odds / b.was - a.odds / a.was)[0]
+  const banners = bannersFor('LPB').filter((b) => isHrefEnabled(b.cta.href))
 
 
   return (
     <div className="flex flex-col gap-5">
       {preview && <HomeDataPreview current={preview} />}
-      <section className="relative overflow-hidden rounded-xl bg-brand" aria-label={t('home.featured')}>
-        <Image
-          src="/images/hero-football.png"
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1024px) 900px, 100vw"
-          className="object-cover object-left opacity-70"
-        />
-        <div className="relative ml-auto flex min-h-56 max-w-md flex-col justify-center gap-3 bg-gradient-to-l from-brand via-brand/85 to-transparent p-6 md:min-h-72 md:p-8">
-          {hero ? (
-            <>
-              <p className="text-xs font-extrabold uppercase tracking-widest text-primary">
-                {heroEvent.league} · {t('boost.ends', { when: heroEvent.endsIn })}
-              </p>
-              <h1 className="text-balance text-3xl font-black leading-tight md:text-4xl">
-                {t('boost.boostedTo', { pick: hero.isDraw ? t('boost.draw') : hero.title })}{' '}
-                <span className="text-boost">{hero.odds.toFixed(2)}</span>
-              </h1>
-              <p className="text-sm leading-relaxed text-white/80">
-                {t('boost.was', { match: `${heroEvent.home} vs ${heroEvent.away}`, was: hero.was.toFixed(2) })}
-              </p>
-            </>
-          ) : (
-            <h1 className="text-balance text-3xl font-black leading-tight md:text-4xl">{t('home.heroFallback')}</h1>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <Link href="/boosts" className={buttonVariants({ size: 'lg', className: 'font-extrabold' })}>
-              {t('home.betBoost')}
-            </Link>
-            <Link
-              href="/promotions"
-              className={buttonVariants({ size: 'lg', variant: 'outline', className: 'font-extrabold' })}
-            >
-              {t('home.welcome')}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <h1 className="sr-only">Wandabet sports betting</h1>
+      <BannerCarousel banners={banners} label={t('home.featured')} />
 
       <HomeTiles tiles={plan.tiles} t={t} />
 
