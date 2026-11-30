@@ -14,23 +14,40 @@ export type HomeTile =
   | { kind: 'product'; id: ProductId }
   | { kind: 'live'; count: number }
   | { kind: 'boosts'; count: number }
-  | { kind: 'league'; league: string; count: number }
+  | { kind: 'league'; league: string; sport: string; count: number }
+
+export interface LeagueSummary {
+  name: string
+  sport: string
+  count: number
+}
 
 export type HomeSection =
-  | { kind: 'matches'; key: string; title: { key: 'home.liveNow' | 'home.topFootball' } | { text: string }; href: string; matches: Match[]; live?: boolean }
-  | { kind: 'leagues'; leagues: { name: string; count: number }[] }
+  | {
+      kind: 'matches'
+      key: string
+      title: { key: 'home.liveNow' | 'home.topFootball' } | { text: string }
+      href: string
+      matches: Match[]
+      live?: boolean
+      sportId?: string
+    }
+  | { kind: 'leagues'; leagues: LeagueSummary[] }
 
 export interface HomePlan {
   tiles: HomeTile[]
   sections: HomeSection[]
 }
 
-function leaguesByDepth(matches: Match[]) {
-  const counts = new Map<string, number>()
-  for (const m of matches) counts.set(m.league, (counts.get(m.league) ?? 0) + 1)
+function leaguesByDepth(matches: Match[]): LeagueSummary[] {
+  const byName = new Map<string, LeagueSummary>()
+  for (const m of matches) {
+    const entry = byName.get(m.league)
+    if (entry) entry.count += 1
+    else byName.set(m.league, { name: m.league, sport: m.sport, count: 1 })
+  }
   const major = new Set(MAJOR_TOURNAMENTS)
-  return [...counts]
-    .map(([name, count]) => ({ name, count }))
+  return [...byName.values()]
     .sort((a, b) => Number(major.has(b.name)) - Number(major.has(a.name)) || b.count - a.count)
 }
 
@@ -44,23 +61,25 @@ export function planHome(enabled: readonly ProductId[] = ENABLED_PRODUCTS): Home
   const fillers: HomeTile[] = [
     ...(live.length > 0 ? [{ kind: 'live', count: live.length } as const] : []),
     ...(BOOSTS.length > 0 ? [{ kind: 'boosts', count: BOOSTS.length } as const] : []),
-    ...leagues.map((l) => ({ kind: 'league', league: l.name, count: l.count }) as const),
+    ...leagues.map((l) => ({ kind: 'league', league: l.name, sport: l.sport, count: l.count }) as const),
   ]
   while (tiles.length < TILE_SLOTS && fillers.length > 0) tiles.push(fillers.shift()!)
   const tiledLeagues = new Set(tiles.flatMap((t) => (t.kind === 'league' ? [t.league] : [])))
 
   const candidates: Omit<Extract<HomeSection, { kind: 'matches' }>, 'kind'>[] = [
     { key: 'live', title: { key: 'home.liveNow' }, href: '/live', matches: live, live: true },
-    { key: 'football', title: { key: 'home.topFootball' }, href: '/sports', matches: upcoming.filter((m) => m.sport === 'football') },
+    { key: 'football', title: { key: 'home.topFootball' }, href: '/sports', matches: upcoming.filter((m) => m.sport === 'football'), sportId: 'football' },
     ...leagues.map((l) => ({
       key: `league:${l.name}`,
       title: { text: l.name },
+      sportId: l.sport,
       href: `/sports?league=${encodeURIComponent(l.name)}`,
       matches: upcoming.filter((m) => m.league === l.name),
     })),
     ...SPORTS.filter((s) => s.playable && s.id !== 'football').map((s) => ({
       key: `sport:${s.id}`,
       title: { text: s.name },
+      sportId: s.id,
       href: `/sports?sport=${s.id}`,
       matches: upcoming.filter((m) => m.sport === s.id),
     })),

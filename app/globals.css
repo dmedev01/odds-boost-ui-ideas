@@ -137,6 +137,25 @@
   }
 }
 
+/*
+ * Purple panels keep white text in light mode, like in dark mode. Without this,
+ * text inherits the light theme's dark foreground and is hard to read on purple.
+ */
+:root[data-theme='light'] :is(.bg-brand, .bg-brand .text-foreground, .bg-brand.text-foreground) {
+  color: #ffffff;
+}
+:root[data-theme='light'] .bg-brand .text-muted-foreground {
+  color: rgb(255 255 255 / 0.75);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) :is(.bg-brand, .bg-brand .text-foreground, .bg-brand.text-foreground) {
+    color: #ffffff;
+  }
+  :root:not([data-theme='dark']) .bg-brand .text-muted-foreground {
+    color: rgb(255 255 255 / 0.75);
+  }
+}
+
 /* Shows children only in the light theme (explicit or from the phone). */
 @custom-variant light {
   &:where([data-theme='light'] *) {

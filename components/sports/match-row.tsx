@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { OddsButton } from '@/components/betslip/odds-button'
 import { MomentumBar } from '@/components/live/momentum-bar'
+import { SportIcon } from '@/components/sports/sport-icon'
 import { selectionKey } from '@/lib/data/selections'
 import { boostFor, type Match } from '@/lib/data/sports'
 
@@ -96,12 +97,25 @@ export function MatchRow({ match }: { match: Match }) {
   )
 }
 
-export function MatchList({ title, matches, action }: { title: string; matches: Match[]; action?: React.ReactNode }) {
+export function MatchList({
+  title,
+  matches,
+  action,
+  sportId,
+}: {
+  title: string
+  matches: Match[]
+  action?: React.ReactNode
+  sportId?: string
+}) {
   if (matches.length === 0) return null
   return (
     <section className="overflow-hidden rounded-xl bg-surface" aria-label={title}>
       <header className="flex items-center justify-between bg-surface-2 px-3 py-2.5">
-        <h2 className="text-sm font-extrabold">{title}</h2>
+        <h2 className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
+          {sportId && <SportIcon sportId={sportId} size={16} className="text-muted-foreground" />}
+          <span className="truncate">{title}</span>
+        </h2>
         {action}
       </header>
       <ul>

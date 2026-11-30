@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { BannerCarousel } from '@/components/home/banner-carousel'
+import { BoostBanner } from '@/components/home/boost-banner'
 import { HomeTiles, LeagueChips } from '@/components/home/home-tiles'
 import { bannersFor } from '@/lib/data/banners'
 import { isHrefEnabled } from '@/lib/site-config'
@@ -36,13 +37,31 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const plan = planHome()
   const topBoosts = [...BOOSTS].sort((a, b) => b.odds / b.was - a.odds / a.was).slice(0, 3)
   const banners = bannersFor('LPB').filter((b) => isHrefEnabled(b.cta.href))
+  const heroEvent = BOOST_EVENTS[0]
+  const heroPick = heroEvent && [...heroEvent.picks].sort((a, b) => b.odds / b.was - a.odds / a.was)[0]
+  const boostSlide =
+    heroEvent && heroPick && isHrefEnabled('/boosts')
+      ? {
+          id: 'boost',
+          title: t('home.boostsTitle'),
+          content: (
+            <BoostBanner
+              eyebrow={`${heroEvent.league} · ${t('boost.ends', { when: heroEvent.endsIn })}`}
+              headline={t('boost.boostedTo', { pick: heroPick.isDraw ? t('boost.draw') : heroPick.title })}
+              odds={heroPick.odds}
+              detail={t('boost.was', { match: `${heroEvent.home} vs ${heroEvent.away}`, was: heroPick.was.toFixed(2) })}
+              cta={t('home.betBoost')}
+            />
+          ),
+        }
+      : undefined
 
 
   return (
     <div className="flex flex-col gap-5">
       {preview && <HomeDataPreview current={preview} />}
       <h1 className="sr-only">Wandabet sports betting</h1>
-      <BannerCarousel banners={banners} label={t('home.featured')} />
+      <BannerCarousel banners={banners} label={t('home.featured')} lead={boostSlide} />
 
       <HomeTiles tiles={plan.tiles} t={t} />
 
@@ -85,6 +104,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             key={section.key}
             title={'key' in section.title ? t(section.title.key) : section.title.text}
             matches={section.matches}
+            sportId={section.sportId}
             action={
               <Link href={section.href} className="text-xs font-bold text-primary">
                 {section.live ? t('home.viewAllLive') : section.key === 'football' ? t('home.allMatches') : t('home.seeAll')}
