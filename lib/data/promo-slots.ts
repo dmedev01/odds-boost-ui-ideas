@@ -1,6 +1,6 @@
 // House rule: every page gets at most ONE promo slot, and it must relate to
-// the product on that page. The home page has the hero plus one swipeable
-// offers rail fed from PROMOTIONS. Nothing else.
+// the product on that page. The home page has one banner carousel fed from the
+// LPB placement in lib/data/banners.ts. Nothing else.
 export type PromoPlacement = 'sports' | 'jackpot' | 'hippique' | 'lotteries' | 'virtuals' | 'boosts'
 
 export interface PromoSlotContent {
