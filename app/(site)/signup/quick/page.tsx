@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { AuthShell } from '@/components/v4/auth-shell'
-import { Field, Notice, PrimaryButton, StateSwitcher, Steps, TextInput, pickState, type StatePageProps } from '@/components/v4/ui-states'
+import { Field, Notice, OtpCells, PrimaryButton, StateSwitcher, Steps, TextInput, pickState, type StatePageProps } from '@/components/v4/ui-states'
 
 export const metadata: Metadata = { title: 'Quick sign up' }
 
@@ -40,21 +40,8 @@ export default async function QuickSignupPage({ searchParams }: StatePageProps) 
         )}
         {state.startsWith('otp') && (
           <>
-            <p id="sms-code-hint" className="text-sm leading-relaxed text-foreground/80">We sent a 4-digit code by SMS to +237•••••3456.</p>
-            <Field label="Verification code">
-              <TextInput
-                name="code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{4}"
-                maxLength={4}
-                aria-describedby="sms-code-hint"
-                defaultValue={state === 'otp-wrong' ? '1234' : ''}
-                invalid={state !== 'otp'}
-                className="w-full tracking-widest tabular-nums"
-              />
-            </Field>
+            <p className="text-sm leading-relaxed text-foreground/80">We sent a 4-digit code by SMS to +237•••••3456.</p>
+            <OtpCells length={4} value={state === 'otp-wrong' ? '1234' : ''} invalid={state !== 'otp'} />
             {state === 'otp-wrong' && <Notice tone="error" title="Incorrect code">2 attempts left.</Notice>}
             {state === 'otp-expired' && (
               <Notice tone="warning" title="This code has expired" action={<PrimaryButton variant="secondary">Send a new code</PrimaryButton>}>
