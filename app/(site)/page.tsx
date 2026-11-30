@@ -50,7 +50,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           sizes="(min-width: 1024px) 900px, 100vw"
           className="object-cover object-left opacity-70"
         />
-        <div className="relative ml-auto flex min-h-56 max-w-md flex-col justify-center gap-3 bg-gradient-to-l from-brand via-brand/85 to-transparent p-6 md:min-h-72 md:p-8">
+        <div className="relative ml-auto flex min-h-56 max-w-md flex-col justify-center gap-3 bg-gradient-to-l from-brand via-brand/85 to-transparent p-6 text-secondary-foreground md:min-h-72 md:p-8">
           {hero ? (
             <>
               <p className="text-xs font-extrabold uppercase tracking-widest text-primary">

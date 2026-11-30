@@ -124,11 +124,11 @@
  * read, so text uses a darker orange in light mode. Text inside the purple bars
  * (navigation, sticky jackpot/race bars) keeps the brand orange.
  */
-:root[data-theme='light'] :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *) {
+:root[data-theme='light'] :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *, .from-brand *) {
   color: #c2410c;
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *) {
+  :root:not([data-theme='dark']) :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *, .from-brand *) {
     color: #c2410c;
   }
 }

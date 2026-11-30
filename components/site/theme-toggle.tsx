@@ -1,7 +1,7 @@
 'use client'
 
 import { Moon, Sun } from 'lucide-react'
-import { useT } from '@/components/i18n/i18n-provider'
+import { useI18n } from '@/components/i18n/i18n-provider'
 import { THEME_COOKIE, THEME_COLORS, type Theme } from '@/lib/theme'
 
 function currentTheme(): Theme {
@@ -11,7 +11,7 @@ function currentTheme(): Theme {
 }
 
 export function ThemeToggle() {
-  const { t } = useT()
+  const { t } = useI18n()
 
   function toggle() {
     const next: Theme = currentTheme() === 'light' ? 'dark' : 'light'
