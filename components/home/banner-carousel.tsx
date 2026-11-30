@@ -103,19 +103,17 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
           priority={first}
           loading={first ? undefined : 'lazy'}
           sizes="(min-width: 1024px) 900px, 88vw"
-          className="object-cover object-right"
+          className="object-cover object-left"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-brand via-brand/80 to-transparent" aria-hidden="true" />
-        <p className="relative text-[11px] font-extrabold uppercase tracking-widest text-primary">{banner.eyebrow}</p>
-        <h2 className="relative max-w-[70%] text-balance text-2xl font-black leading-tight md:text-4xl">
-          {banner.title}
-        </h2>
-        <p className="relative max-w-[65%] text-pretty text-sm font-bold leading-snug text-boost md:text-lg">
-          {banner.highlight}
-        </p>
-        <span className="relative mt-1 flex w-fit items-center rounded-lg bg-primary px-3 py-1.5 text-sm font-extrabold text-primary-foreground">
-          {banner.cta.label} <ChevronRight className="size-4" aria-hidden="true" />
-        </span>
+        <div className="absolute inset-0 bg-gradient-to-l from-brand via-brand/80 to-transparent" aria-hidden="true" />
+        <div className="relative ml-auto flex w-[70%] max-w-md flex-col gap-1.5">
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-primary">{banner.eyebrow}</p>
+          <h2 className="text-balance text-2xl font-black leading-tight md:text-4xl">{banner.title}</h2>
+          <p className="text-pretty text-sm font-bold leading-snug text-boost md:text-lg">{banner.highlight}</p>
+          <span className="mt-1 flex w-fit items-center rounded-lg bg-primary px-3 py-1.5 text-sm font-extrabold text-primary-foreground">
+            {banner.cta.label} <ChevronRight className="size-4" aria-hidden="true" />
+          </span>
+        </div>
       </div>
       <p className="px-4 py-2 text-xs font-semibold leading-relaxed text-muted-foreground">{banner.terms}</p>
     </Link>
