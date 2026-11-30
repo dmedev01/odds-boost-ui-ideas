@@ -1,17 +1,40 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { LiteImage } from '@/components/lite/lite-mode'
 import type { Banner } from '@/lib/data/banners'
 import { cn } from '@/lib/utils'
 
-export function BannerCarousel({ banners, label }: { banners: Banner[]; label: string }) {
+interface Slide {
+  id: string
+  title: string
+  content: ReactNode
+}
+
+export function BannerCarousel({
+  banners,
+  label,
+  lead,
+}: {
+  banners: Banner[]
+  label: string
+  lead?: Slide
+}) {
   const trackRef = useRef<HTMLUListElement>(null)
   const [index, setIndex] = useState(0)
 
-  if (banners.length === 0) return null
+  const slides: Slide[] = [
+    ...(lead ? [lead] : []),
+    ...banners.map((banner, i) => ({
+      id: banner.id,
+      title: banner.title,
+      content: <BannerSlide banner={banner} first={!lead && i === 0} />,
+    })),
+  ]
+
+  if (slides.length === 0) return null
 
   const slideWidth = () => {
     const track = trackRef.current
@@ -24,11 +47,11 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
     const track = trackRef.current
     if (!track) return
     const next = Math.round(track.scrollLeft / slideWidth())
-    setIndex(Math.min(Math.max(next, 0), banners.length - 1))
+    setIndex(Math.min(Math.max(next, 0), slides.length - 1))
   }
 
   const goTo = (target: number) => {
-    const clamped = Math.min(Math.max(target, 0), banners.length - 1)
+    const clamped = Math.min(Math.max(target, 0), slides.length - 1)
     trackRef.current?.scrollTo({ left: clamped * slideWidth(), behavior: 'smooth' })
   }
 
@@ -39,26 +62,26 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
         onScroll={onScroll}
         className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-3 px-3 lg:mx-0 lg:scroll-px-0 lg:px-0"
       >
-        {banners.map((banner, i) => (
+        {slides.map((slide, i) => (
           <li
-            key={banner.id}
+            key={slide.id}
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${banners.length}: ${banner.title}`}
+            aria-label={`${i + 1} of ${slides.length}: ${slide.title}`}
             className="w-[88%] shrink-0 snap-start lg:w-full"
           >
-            <BannerSlide banner={banner} first={i === 0} />
+            {slide.content}
           </li>
         ))}
       </ul>
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold text-muted-foreground" aria-live="polite">
-          {index + 1} of {banners.length}
+          {index + 1} of {slides.length}
         </p>
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          {banners.map((b, i) => (
+          {slides.map((s, i) => (
             <span
-              key={b.id}
+              key={s.id}
               className={cn('h-1.5 rounded-full transition-all', i === index ? 'w-5 bg-primary' : 'w-1.5 bg-border')}
             />
           ))}
@@ -76,7 +99,7 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
           <button
             type="button"
             onClick={() => goTo(index + 1)}
-            disabled={index === banners.length - 1}
+            disabled={index === slides.length - 1}
             aria-label="Next banner"
             className="flex size-8 items-center justify-center rounded-lg bg-surface ring-1 ring-border hover:ring-primary disabled:opacity-40"
           >
