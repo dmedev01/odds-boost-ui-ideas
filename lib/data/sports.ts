@@ -200,15 +200,37 @@ export function boostFor(matchId: string, slot: '1' | 'X' | '2') {
   return boost && boost.endsAt > Date.now() ? boost : undefined
 }
 
-export const ACCA_BOOST_TIERS = [
-  { legs: 3, pct: 5 },
-  { legs: 5, pct: 10 },
-  { legs: 7, pct: 20 },
-  { legs: 10, pct: 35 },
-]
+/** Mirrors staging/V2: one step per exact pick count, 3 picks +3% up to 15 picks +27%. 16+ picks pay no boost. */
+export const ACCA_BOOST_TIERS = Array.from({ length: 13 }, (_, i) => ({ legs: i + 3, pct: 3 + i * 2 }))
+export const ACCA_BOOST_MIN_LEGS = ACCA_BOOST_TIERS[0].legs
+export const ACCA_BOOST_MAX_LEGS = ACCA_BOOST_TIERS[ACCA_BOOST_TIERS.length - 1].legs
+export const ACCA_BOOST_MAX_PCT = ACCA_BOOST_TIERS[ACCA_BOOST_TIERS.length - 1].pct
+export const ACCA_BOOST_MIN_ODDS = 1.2
+export const ACCA_BOOST_MIN_STAKE = 50
+export const ACCA_BOOST_MAX_STAKE = 100_000
 
-export function accaBoostPct(legs: number) {
-  let pct = 0
-  for (const tier of ACCA_BOOST_TIERS) if (legs >= tier.legs) pct = tier.pct
-  return pct
+export type AccaBoostState = 'build' | 'active' | 'max' | 'over' | 'stake'
+
+export type AccaBoost = {
+  state: AccaBoostState
+  pct: number
+  /** Percentage the picks would earn if the stake were in range. */
+  tierPct: number
+  counted: number
+  lowOdds: number
+  next?: { legs: number; pct: number }
+}
+
+/** Picks under the minimum odds don't count toward the step; the step is looked up by exact count. */
+export function accaBoost(odds: number[], stake: number): AccaBoost {
+  const counted = odds.filter((o) => o >= ACCA_BOOST_MIN_ODDS).length
+  const lowOdds = odds.length - counted
+  const tierPct = ACCA_BOOST_TIERS.find((t) => t.legs === counted)?.pct ?? 0
+  const next = ACCA_BOOST_TIERS.find((t) => t.legs > counted)
+  const base = { tierPct, counted, lowOdds, next }
+
+  if (counted > ACCA_BOOST_MAX_LEGS) return { ...base, state: 'over', pct: 0 }
+  if (counted < ACCA_BOOST_MIN_LEGS) return { ...base, state: 'build', pct: 0 }
+  if (stake < ACCA_BOOST_MIN_STAKE || stake > ACCA_BOOST_MAX_STAKE) return { ...base, state: 'stake', pct: 0 }
+  return { ...base, state: counted === ACCA_BOOST_MAX_LEGS ? 'max' : 'active', pct: tierPct }
 }

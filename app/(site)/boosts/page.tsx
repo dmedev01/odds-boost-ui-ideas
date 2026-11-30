@@ -2,7 +2,16 @@ import type { Metadata } from 'next'
 import { PageHeader } from '@/components/site/page-header'
 import { PromoSlot } from '@/components/site/promo-slot'
 import { BoostCard } from '@/components/sports/boost-card'
-import { ACCA_BOOST_TIERS, BOOSTS } from '@/lib/data/sports'
+import {
+  ACCA_BOOST_MAX_LEGS,
+  ACCA_BOOST_MAX_STAKE,
+  ACCA_BOOST_MIN_LEGS,
+  ACCA_BOOST_MIN_ODDS,
+  ACCA_BOOST_MIN_STAKE,
+  ACCA_BOOST_TIERS,
+  BOOSTS,
+} from '@/lib/data/sports'
+import { formatMoney, formatOdds } from '@/lib/format'
 import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = { title: 'Odds Boosts' }
@@ -53,14 +62,21 @@ export default async function BoostsPage() {
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">{t('boosts.accaBody')}</p>
         </div>
-        <ol className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <ol className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-7">
           {ACCA_BOOST_TIERS.map((tier) => (
-            <li key={tier.legs} className="flex flex-col items-center gap-1 rounded-lg bg-surface-2 p-3">
-              <span className="text-2xl font-black text-boost">+{tier.pct}%</span>
+            <li key={tier.legs} className="flex flex-col items-center gap-0.5 rounded-lg bg-surface-2 px-2 py-3">
+              <span className="text-xl font-black text-boost">+{tier.pct}%</span>
               <span className="text-xs font-bold text-muted-foreground">{t('boosts.legs', { n: tier.legs })}</span>
             </li>
           ))}
         </ol>
+        <ul className="flex flex-col gap-1.5 text-sm leading-relaxed text-muted-foreground">
+          <li>{t('boosts.ruleExact', { min: ACCA_BOOST_MIN_LEGS, max: ACCA_BOOST_MAX_LEGS })}</li>
+          <li>{t('boosts.ruleOdds', { odds: formatOdds(ACCA_BOOST_MIN_ODDS) })}</li>
+          <li>
+            {t('boosts.ruleStake', { min: formatMoney(ACCA_BOOST_MIN_STAKE), max: formatMoney(ACCA_BOOST_MAX_STAKE) })}
+          </li>
+        </ul>
       </section>
     </div>
   )

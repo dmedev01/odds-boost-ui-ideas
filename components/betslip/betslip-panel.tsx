@@ -9,7 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { useLiveBucket } from '@/components/live/live-clock'
 import { placeSportsBet } from '@/app/actions/bets'
 import { resolveSelection } from '@/lib/data/selections'
-import { accaBoostPct } from '@/lib/data/sports'
+import { ACCA_BOOST_MIN_ODDS, accaBoost } from '@/lib/data/sports'
 import { formatMoney, formatOdds, STAKE_MIN } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/components/i18n/i18n-provider'
@@ -65,7 +65,8 @@ export function BetSlipPanel({ className, headerClassName }: { className?: strin
   const summary = summarizeTickets(tickets, stake)
 
   const totalOdds = selections.reduce((acc, s) => acc * s.odds, 1)
-  const bonusPct = effectiveMode === 'multi' ? accaBoostPct(selections.length) : 0
+  const boost = accaBoost(selections.map((s) => s.odds), stake)
+  const bonusPct = effectiveMode === 'multi' ? boost.pct : 0
   const totalStake = stake * count
   const boostExtra = effectiveMode === 'multi' ? ((stake * totalOdds - stake) * bonusPct) / 100 : 0
   const potential =
@@ -195,6 +196,11 @@ export function BetSlipPanel({ className, headerClassName }: { className?: strin
                   <span key={s.odds} className={cn('rounded px-0.5', s.market === 'BOOST' && 'text-boost', s.live && 'odds-flash-up')}>
                     {formatOdds(s.odds)}
                   </span>
+                  {effectiveMode === 'multi' && s.odds < ACCA_BOOST_MIN_ODDS && (
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      Under {formatOdds(ACCA_BOOST_MIN_ODDS)}, no boost
+                    </span>
+                  )}
                 </p>
                 <button
                   type="button"
@@ -209,7 +215,7 @@ export function BetSlipPanel({ className, headerClassName }: { className?: strin
           </ul>
 
           <div className="flex flex-col gap-3 border-t border-border p-3">
-            {effectiveMode === 'multi' && <BoostLadder legs={selections.length} extraWin={boostExtra} />}
+            {effectiveMode === 'multi' && <BoostLadder boost={boost} extraWin={boostExtra} />}
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
               {isCombo ? t('slip.stakePerTicket') : effectiveMode === 'single' && selections.length > 1 ? t('slip.stakePer') : t('slip.stake')}

@@ -8,7 +8,7 @@ import { getUserId } from '@/lib/session'
 import { credit, debit, ensureWallet, InsufficientFundsError, LimitExceededError, newReference } from '@/lib/wallet'
 import { currentBucket } from '@/lib/data/live'
 import { resolveSelection } from '@/lib/data/selections'
-import { accaBoostPct } from '@/lib/data/sports'
+import { accaBoost } from '@/lib/data/sports'
 import { countLines, JACKPOT, JACKPOT_EVENTS, type JackpotPick } from '@/lib/data/jackpot'
 import { getHippiqueBetType, getRace } from '@/lib/data/hippique'
 import { getDrawLottery, getInstantGame } from '@/lib/data/lotteries'
@@ -131,7 +131,7 @@ export async function placeSportsBet(input: {
       } else if (mode === 'multi') {
         const totalOdds = resolved.reduce((acc, s) => acc * s.odds, 1)
         const gross = input.stake * totalOdds
-        const bonusPct = accaBoostPct(resolved.length)
+        const bonusPct = accaBoost(resolved.map((s) => s.odds), input.stake).pct
         const potential = capWin(gross + ((gross - input.stake) * bonusPct) / 100)
         await debit(tx, userId, input.stake, 'bet', `Sports multiple (${resolved.length} legs)`)
         await tx.insert(bets).values({
