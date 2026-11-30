@@ -93,7 +93,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
   if (artwork) {
     const phone = banner.mobileArtwork ?? artwork
     const ratios = {
-      '--banner-ratio-phone': `${phone.width} / ${phone.height}`,
+      '--banner-ratio-phone': '8 / 3',
       '--banner-ratio-desktop': `${artwork.width} / ${artwork.height}`,
     } as React.CSSProperties
     return (
@@ -111,7 +111,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
           priority={first}
           loading={first ? undefined : 'lazy'}
           sizes="88vw"
-          className="size-full object-cover md:hidden"
+          className="size-full object-contain md:hidden"
         />
         <LiteImage
           kb={artwork.kb}
