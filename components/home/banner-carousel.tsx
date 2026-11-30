@@ -92,15 +92,11 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
   const { artwork } = banner
   if (artwork) {
     const phone = banner.mobileArtwork ?? artwork
-    const ratios = {
-      '--banner-ratio-phone': '8 / 3',
-      '--banner-ratio-desktop': `${artwork.width} / ${artwork.height}`,
-    } as React.CSSProperties
+    // Artwork spec: mobile 360x92, tablet 768x195, laptop 1140x290, large 1440x366.
     return (
       <Link
         href={banner.cta.href}
-        className="block aspect-[var(--banner-ratio-phone)] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[var(--banner-ratio-desktop)]"
-        style={ratios}
+        className="block aspect-[360/92] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/195] lg:aspect-[1140/290] 2xl:aspect-[1440/366]"
       >
         <LiteImage
           kb={phone.kb}
@@ -111,7 +107,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
           priority={first}
           loading={first ? undefined : 'lazy'}
           sizes="88vw"
-          className="size-full object-contain md:hidden"
+          className="size-full object-cover md:hidden"
         />
         <LiteImage
           kb={artwork.kb}

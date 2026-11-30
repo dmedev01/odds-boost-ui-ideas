@@ -85,6 +85,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             key={section.key}
             title={'key' in section.title ? t(section.title.key) : section.title.text}
             matches={section.matches}
+            sportId={section.sportId}
             action={
               <Link href={section.href} className="text-xs font-bold text-primary">
                 {section.live ? t('home.viewAllLive') : section.key === 'football' ? t('home.allMatches') : t('home.seeAll')}

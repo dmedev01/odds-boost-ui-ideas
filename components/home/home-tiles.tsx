@@ -2,9 +2,10 @@ import Link from 'next/link'
 import { Dices, Radio, Rocket, Trophy } from 'lucide-react'
 import { BoltIcon } from '@/components/site/bolt-icon'
 import { HorseIcon } from '@/components/site/horse-icon'
+import { SportIcon } from '@/components/sports/sport-icon'
 import { JACKPOT } from '@/lib/data/jackpot'
 import { formatMoney } from '@/lib/format'
-import type { HomeTile } from '@/lib/home-plan'
+import type { HomeTile, LeagueSummary } from '@/lib/home-plan'
 import type { DictKey } from '@/lib/i18n/dictionaries'
 import { PRODUCT_HREF, type ProductId } from '@/lib/site-config'
 
@@ -32,7 +33,7 @@ function describe(tile: HomeTile, t: T) {
         href: `/sports?league=${encodeURIComponent(tile.league)}`,
         label: tile.league,
         sub: t('home.matchesCount', { n: tile.count }),
-        Icon: Trophy,
+        Icon: ({ className }: { className?: string }) => <SportIcon sportId={tile.sport} className={className} />,
       }
   }
 }
@@ -62,7 +63,7 @@ export function HomeTiles({ tiles, t }: { tiles: HomeTile[]; t: T }) {
   )
 }
 
-export function LeagueChips({ leagues, t }: { leagues: { name: string; count: number }[]; t: T }) {
+export function LeagueChips({ leagues, t }: { leagues: LeagueSummary[]; t: T }) {
   return (
     <section aria-labelledby="competitions-heading" className="flex flex-col gap-2">
       <h2 id="competitions-heading" className="text-sm font-extrabold">
@@ -75,6 +76,7 @@ export function LeagueChips({ leagues, t }: { leagues: { name: string; count: nu
               href={`/sports?league=${encodeURIComponent(l.name)}`}
               className="flex items-center gap-2 rounded-full bg-surface px-3 py-2 text-sm font-bold transition-colors hover:bg-surface-2"
             >
+              <SportIcon sportId={l.sport} size={16} className="text-muted-foreground" />
               {l.name}
               <span className="rounded-full bg-surface-2 px-1.5 text-xs text-muted-foreground">{l.count}</span>
             </Link>
