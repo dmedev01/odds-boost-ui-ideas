@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { HomeTiles, LeagueChips } from '@/components/home/home-tiles'
+import { OffersRail } from '@/components/home/offers-rail'
 import { BoostCard } from '@/components/sports/boost-card'
 import { MatchList } from '@/components/sports/match-row'
 import { BOOST_EVENTS, BOOSTS } from '@/lib/data/sports'
@@ -80,6 +81,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       </section>
+
+      <OffersRail />
 
       <HomeTiles tiles={plan.tiles} t={t} />
 
