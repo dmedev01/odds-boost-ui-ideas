@@ -46,7 +46,7 @@
   --surface: #1e1a45;
   --surface-2: #272257;
   --brand: #4e4294;
-  --brand-foreground: #ffffff;
+  --brand-foreground: var(--primary);
   --card: #1e1a45;
   --card-foreground: #ffffff;
   --popover: #1e1a45;
@@ -81,6 +81,7 @@
   --surface: #ffffff;
   --surface-2: #eeecf7;
   --brand: #5b4fa8;
+  --brand-foreground: #ffffff;
   --card: #ffffff;
   --card-foreground: #14112f;
   --popover: #ffffff;
@@ -104,6 +105,7 @@
     --surface: #ffffff;
     --surface-2: #eeecf7;
     --brand: #5b4fa8;
+  --brand-foreground: #ffffff;
     --card: #ffffff;
     --card-foreground: #14112f;
     --popover: #ffffff;
