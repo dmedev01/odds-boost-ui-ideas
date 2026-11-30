@@ -89,6 +89,30 @@ export function BannerCarousel({ banners, label }: { banners: Banner[]; label: s
 }
 
 function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
+  const { artwork } = banner
+  if (artwork) {
+    return (
+      <Link
+        href={banner.cta.href}
+        className="block overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary"
+        style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}
+      >
+        <LiteImage
+          kb={artwork.kb}
+          src={artwork.src}
+          alt={artwork.alt}
+          width={artwork.width}
+          height={artwork.height}
+          priority={first}
+          loading={first ? undefined : 'lazy'}
+          sizes="(min-width: 1024px) 900px, 88vw"
+          className="size-full object-cover"
+        />
+        <span className="sr-only">{banner.cta.label}</span>
+      </Link>
+    )
+  }
+
   return (
     <Link
       href={banner.cta.href}
