@@ -67,6 +67,84 @@
   --radius: 0.625rem;
 }
 
+/*
+ * Light theme. Applies when the player picks it (data-theme="light"), or when
+ * they haven't picked and their phone is set to light. The two blocks must stay
+ * identical: one is the explicit choice, the other follows the phone.
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #f5f4fb;
+  --foreground: #14112f;
+  --surface: #ffffff;
+  --surface-2: #eeecf7;
+  --brand: #5b4fa8;
+  --card: #ffffff;
+  --card-foreground: #14112f;
+  --popover: #ffffff;
+  --popover-foreground: #14112f;
+  --secondary: #5b4fa8;
+  --secondary-foreground: #ffffff;
+  --muted: #eeecf7;
+  --muted-foreground: #5e5a7a;
+  --accent: #e7e4f5;
+  --accent-foreground: #14112f;
+  --destructive: #d92d20;
+  --border: #e3e0f0;
+  --input: #d6d2ea;
+  --success: #15803d;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --background: #f5f4fb;
+    --foreground: #14112f;
+    --surface: #ffffff;
+    --surface-2: #eeecf7;
+    --brand: #5b4fa8;
+    --card: #ffffff;
+    --card-foreground: #14112f;
+    --popover: #ffffff;
+    --popover-foreground: #14112f;
+    --secondary: #5b4fa8;
+    --secondary-foreground: #ffffff;
+    --muted: #eeecf7;
+    --muted-foreground: #5e5a7a;
+    --accent: #e7e4f5;
+    --accent-foreground: #14112f;
+    --destructive: #d92d20;
+    --border: #e3e0f0;
+    --input: #d6d2ea;
+    --success: #15803d;
+  }
+}
+
+/*
+ * Orange buttons keep the brand orange, but orange text on white is too faint to
+ * read, so text uses a darker orange in light mode. Text inside the purple bars
+ * (navigation, sticky jackpot/race bars) keeps the brand orange.
+ */
+:root[data-theme='light'] :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *) {
+  color: #c2410c;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *) {
+    color: #c2410c;
+  }
+}
+
+/* Shows children only in the light theme (explicit or from the phone). */
+@custom-variant light {
+  &:where([data-theme='light'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: light) {
+    &:where(:root:not([data-theme='dark']) *) {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/60;
