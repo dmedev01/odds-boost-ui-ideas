@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Wandabet promo banners</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#14112f; --surface:#1e1a45; --border:#322c6e; --orange:#ec640f; --muted:#aba6d6; --white:#fff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--white); font-family:'Nunito',system-ui,sans-serif; line-height:1.5; padding:20px 16px 32px; }
+  h1 { font-size:20px; font-weight:900; }
+  .lead { color:var(--muted); font-size:14px; margin-top:4px; max-width:70ch; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 12px; }
+  .tabs button { font:inherit; font-size:13px; font-weight:800; color:var(--muted); background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:6px 12px; cursor:pointer; }
+  .tabs button[aria-pressed="true"] { background:var(--orange); border-color:var(--orange); color:var(--white); }
+  .grid { display:flex; flex-direction:column; gap:14px; }
+  figure { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+  figure img { width:100%; height:auto; display:block; border-radius:8px; }
+  figure.mobile img { max-width:360px; }
+  figure.tablet img { max-width:768px; }
+  figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; font-size:13px; color:var(--muted); }
+  figcaption b { color:var(--white); font-weight:800; }
+  table { width:100%; border-collapse:collapse; margin-top:20px; font-size:14px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+  th { color:var(--muted); font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  td code { font-family:ui-monospace,monospace; color:var(--white); }
+  h2 { font-size:16px; font-weight:900; margin-top:24px; }
+  ul { margin:6px 0 0 18px; color:var(--muted); font-size:14px; }
+  ul b { color:var(--white); }
+</style>
+</head>
+<body>
+  <h1>Active promotion banners</h1>
+  <p class="lead">Three promotions, four sizes each, built for the new carousel slot. Files are exported at 2x so they stay sharp on phones; upload the WebP files from the zip.</p>
+
+  <div class="tabs" role="group" aria-label="Promotion">
+    <button type="button" data-p="welcome" aria-pressed="true">Wanda Double-Plus</button>
+    <button type="button" data-p="friday" aria-pressed="false">Friday Bonanza</button>
+    <button type="button" data-p="cash-out" aria-pressed="false">Cash Out</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <h2>Dimensions for future banners</h2>
+  <table>
+    <thead><tr><th>Device</th><th>Screen width</th><th>Ratio</th><th>Upload size (2x)</th></tr></thead>
+    <tbody>
+      <tr><td>Mobile</td><td>below 768px</td><td>3 : 1</td><td><code>720 x 240</code></td></tr>
+      <tr><td>Tablet</td><td>768 to 1023px</td><td>768 : 230</td><td><code>1536 x 460</code></td></tr>
+      <tr><td>Laptop / desktop</td><td>1024 to 1535px</td><td>1140 : 330</td><td><code>2280 x 660</code></td></tr>
+      <tr><td>Larger screens</td><td>1536px and up</td><td>1440 : 400</td><td><code>2880 x 800</code></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Keep words in the left 60%</b> and at least 5% in from every edge. The edges can be cropped slightly and the corners are rounded.</li>
+    <li><b>Put the photo or subject on the right.</b> Neighbouring banners peek in at the sides at half opacity, so the edges should be calm.</li>
+    <li><b>Mobile is short.</b> Use only the headline, the offer, one button and a single terms line ("21+ · T&amp;Cs apply"). Long terms go on the Promotions page.</li>
+    <li><b>WebP, under 120 KB</b> per file (these are 13 to 113 KB). Always show 21+.</li>
+  </ul>
+
+<script>
+  const SIZES = [
+    ['mobile','Mobile','720x240'], ['tablet','Tablet','1536x460'],
+    ['laptop','Laptop / desktop','2280x660'], ['large','Larger screens','2880x800'],
+  ]
+  const grid = document.getElementById('grid')
+  function show(p) {
+    grid.innerHTML = SIZES.map(([s, label, dim]) => `
+      <figure class="${s}">
+        <img src="./webp/${p}-${s}-${dim}.webp" alt="${label} banner" loading="lazy" />
+        <figcaption><b>${label}</b><span>${dim.replace('x',' x ')} · ${p}-${s}-${dim}.webp</span></figcaption>
+      </figure>`).join('')
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)))
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.p)))
+  show('welcome')
+</script>
+</body>
+</html>
