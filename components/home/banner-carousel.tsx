@@ -182,7 +182,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
     return (
       <Link
         href={banner.cta.href}
-        className="block aspect-[360/120] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
+        className="relative block aspect-[360/120] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
       >
         {SCREEN_CLASSES.map(({ screen, className, sizes }) => {
           const art = artworkSet[screen]
@@ -211,7 +211,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
     return (
       <Link
         href={banner.cta.href}
-        className="block aspect-[360/120] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
+        className="relative block aspect-[360/120] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
       >
         <LiteImage
           kb={phone.kb}
