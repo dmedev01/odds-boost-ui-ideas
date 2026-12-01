@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Odds Boost screens: web and mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#14112F; --surface:#1E1A45; --surface-2:#15123A; --border:#2E2860;
+    --nav:#4E4294; --text:#FFFFFF; --muted:#B7B2E0;
+    --boost:#EC640F; --boost-fill:#C2510A; --boost-ink:#FFFFFF; --boost-glow:hsla(23,88%,49%,.35);
+    --win:#12C454; --danger:#EF4444;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#0C0A22;color:var(--text);font-family:Nunito,"Open Sans",sans-serif;font-size:14px;line-height:1.45}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  button:focus-visible{outline:2px solid var(--boost);outline-offset:2px}
+  .tnum{font-variant-numeric:tabular-nums}
+  .ico{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px}
+  .was{color:var(--muted);text-decoration:line-through;font-size:12px;font-weight:600}
+  .pill{display:inline-flex;align-items:center;gap:4px;background:var(--boost-fill);color:var(--boost-ink);font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .pill.ghost{background:transparent;color:var(--boost);border:1px solid color-mix(in srgb,var(--boost) 55%,transparent)}
+  .pill.live{background:var(--danger)}
+  .muted{color:var(--muted)}
+
+  /* page shell */
+  .page{max-width:1320px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:20px}
+  .intro h1{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+  .intro p{margin:0;color:var(--muted);max-width:720px}
+  .tabs{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px;align-self:flex-start}
+  .tabs button{padding:8px 18px;border-radius:999px;font-weight:700;color:var(--muted)}
+  .tabs button[aria-selected=true]{background:var(--boost-fill);color:var(--boost-ink)}
+  [hidden]{display:none!important}
+
+  /* ---------- WEB ---------- */
+  .stage{width:100%;overflow:hidden;border-radius:14px}
+  .browser{width:1280px;transform-origin:0 0;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--bg);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .chrome{height:36px;background:#0F0D27;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--border)}
+  .chrome i{width:11px;height:11px;border-radius:50%;background:#3A3470;display:block}
+  .chrome .url{margin-left:16px;background:var(--surface-2);border-radius:8px;padding:4px 14px;font-size:12px;color:var(--muted);width:420px}
+  .topbar{height:60px;background:var(--nav);display:flex;align-items:center;padding:0 20px;gap:28px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--boost)}
+  .topnav{display:flex;gap:22px;font-weight:700;font-size:14px}
+  .topnav a{color:rgba(255,255,255,.75);text-decoration:none;display:inline-flex;gap:6px;align-items:center;padding:20px 0;border-bottom:3px solid transparent}
+  .topnav a.on{color:#fff;border-color:var(--boost)}
+  .topnav a .n{background:var(--boost-fill);border-radius:99px;font-size:10px;padding:0 6px}
+  .acct{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .bal{background:rgba(0,0,0,.2);border-radius:8px;padding:6px 12px;font-weight:700}
+  .bal small{display:block;font-size:10px;color:var(--muted);font-weight:600;line-height:1}
+  .btn{border-radius:8px;padding:9px 16px;font-weight:800}
+  .btn.primary{background:var(--win);color:#04170c}
+  .btn.boost{background:var(--boost-fill);color:var(--boost-ink);box-shadow:0 4px 16px var(--boost-glow)}
+  .btn.outline{border:1px solid var(--border);color:var(--text)}
+
+  .layout{display:grid;grid-template-columns:220px 1fr 320px;gap:16px;padding:16px 20px 24px;align-items:start}
+  .side{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}
+  .side h4{margin:8px 10px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-weight:600}
+  .side a .c{margin-left:auto;font-size:11px;color:var(--muted)}
+  .side a.hot{background:color-mix(in srgb,var(--boost) 14%,transparent);color:var(--boost)}
+  .side a.hot .c{color:var(--boost);font-weight:800}
+
+  .center{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .heroes{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+  .hero{position:relative;overflow:hidden;border-radius:14px;border:1px solid color-mix(in srgb,var(--boost) 45%,var(--border));
+    background:radial-gradient(130% 140% at 100% 0%,color-mix(in srgb,var(--boost) 26%,transparent),transparent 55%),var(--surface);padding:18px;display:flex;flex-direction:column;gap:12px}
+  .hero.small{background:var(--surface);border-color:var(--border)}
+  .row{display:flex;align-items:center;gap:8px}
+  .between{justify-content:space-between}
+  .hero h3{margin:0;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+  .hero.small h3{font-size:16px}
+  .jump{display:flex;align-items:baseline;gap:10px}
+  .jump .old{font-size:20px;color:var(--muted);text-decoration:line-through}
+  .jump .new{font-size:34px;font-weight:800;color:var(--boost);line-height:1}
+  .hero.small .jump .new{font-size:26px}
+  .gain{font-size:12px;color:var(--win);font-weight:800}
+  .meter{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+  .meter span{display:block;height:100%;background:linear-gradient(90deg,var(--boost-fill),var(--boost))}
+  .tiny{font-size:12px;color:var(--muted)}
+  .tiny b{color:var(--text)}
+
+  .sec-h{display:flex;align-items:center;justify-content:space-between}
+  .sec-h h2{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
+  .sec-h a{color:var(--boost);font-weight:700;font-size:13px;text-decoration:none}
+  .chips{display:flex;gap:8px}
+  .chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:700;font-size:12px;color:var(--muted)}
+  .chip[aria-pressed=true]{border-color:var(--boost);color:var(--boost)}
+  .rail{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .mini{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .mini .sp{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .mini .sel{font-weight:700;line-height:1.25}
+  .oddbtn{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--boost) 12%,var(--surface-2));border:1px solid var(--boost);border-radius:8px;padding:6px 10px;font-weight:800;color:var(--boost)}
+  .oddbtn[aria-pressed=true]{background:var(--boost-fill);color:#fff}
+
+  .table{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .thead,.ev{display:grid;grid-template-columns:1fr 90px 90px 90px 60px;gap:8px;align-items:center;padding:10px 14px}
+  .thead{background:var(--surface-2);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .thead span:not(:first-child){text-align:center}
+  .ev{border-top:1px solid var(--border)}
+  .ev.has-boost{background:linear-gradient(90deg,color-mix(in srgb,var(--boost) 9%,transparent),transparent 40%)}
+  .ev .t{display:flex;flex-direction:column;gap:2px}
+  .ev .t b{font-weight:700}
+  .ev .t small{color:var(--muted);font-size:11px;display:flex;gap:6px;align-items:center}
+  .o{position:relative;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+  .o:hover{border-color:var(--nav)}
+  .o.b{border-color:var(--boost);color:var(--boost);background:color-mix(in srgb,var(--boost) 10%,var(--surface-2));box-shadow:0 0 0 3px var(--boost-glow)}
+  .o.b .was{font-size:10px;line-height:1}
+  .o .corner{position:absolute;top:-7px;right:-6px;background:var(--boost-fill);color:#fff;border-radius:99px;width:18px;height:18px;display:grid;place-items:center}
+  .o .corner svg{width:11px;height:11px}
+  .o[aria-pressed=true]{background:var(--nav);color:#fff;border-color:#fff}
+  .o.b[aria-pressed=true]{background:var(--boost-fill);color:#fff}
+  .o.b[aria-pressed=true] .was{color:rgba(255,255,255,.75)}
+  .more{text-align:center;color:var(--muted);font-size:12px;font-weight:700}
+
+  .right{display:flex;flex-direction:column;gap:12px;position:sticky;top:0}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--surface-2);font-weight:800}
+  .panel-h .cnt{background:var(--boost-fill);border-radius:99px;font-size:11px;padding:1px 8px}
+  .panel-b{padding:14px;display:flex;flex-direction:column;gap:12px}
+  .leg{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)}
+  .leg.b{border-color:color-mix(in srgb,var(--boost) 60%,var(--border))}
+  .leg .top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+  .leg .mk{font-size:12px;color:var(--muted)}
+  .leg .pr{display:flex;gap:6px;align-items:baseline;justify-content:flex-end}
+  .leg .pr b{color:var(--boost)}
+  .stake{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+  .stake span{color:var(--muted);font-size:12px}
+  .stake b{margin-left:auto;font-size:16px}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .quick button{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:6px 0;font-weight:700;font-size:12px}
+  .rets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ret{background:var(--surface-2);border-radius:10px;padding:8px 10px}
+  .ret .k{font-size:11px;color:var(--muted)}
+  .ret .v{font-size:17px;font-weight:800}
+  .ret.g{background:color-mix(in srgb,var(--win) 12%,var(--surface-2))}
+  .ret.g .v{color:var(--win)}
+  .extra{font-size:12px;color:var(--win);font-weight:700}
+  .cap{font-size:11px;color:var(--muted)}
+  .full{width:100%;padding:12px;border-radius:10px}
+  .tok{display:flex;align-items:center;gap:10px;border:1px dashed color-mix(in srgb,var(--boost) 55%,transparent);background:color-mix(in srgb,var(--boost) 6%,transparent);border-radius:10px;padding:10px}
+  .tok .ic{width:32px;height:32px;border-radius:8px;background:var(--boost-fill);display:grid;place-items:center;flex:none}
+  .tok .tt{font-weight:700;font-size:13px;line-height:1.2}
+  .tok .dd{font-size:11px;color:var(--muted)}
+  .tok button{margin-left:auto;border:1px solid var(--boost);color:var(--boost);border-radius:7px;padding:4px 10px;font-weight:700;font-size:12px}
+  .lb{width:100%;border-collapse:collapse;font-size:13px}
+  .lb td{padding:7px 0;border-top:1px solid var(--border)}
+  .lb tr:first-child td{border-top:0}
+  .lb td:last-child{text-align:right;font-weight:800}
+  .lb .me td{color:var(--boost)}
+
+  /* ---------- MOBILE ---------- */
+  .phones{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+  .phone-wrap{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .phone-cap{text-align:center;max-width:300px}
+  .phone-cap b{display:block;font-size:14px}
+  .phone-cap span{font-size:12px;color:var(--muted)}
+  .phone{width:300px;height:640px;border-radius:40px;padding:10px;background:#05040F;box-shadow:0 0 0 1px #2E2860,0 30px 60px rgba(0,0,0,.55);position:relative}
+  .screen{width:100%;height:100%;border-radius:31px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:99px;background:#05040F;z-index:5}
+  .status{height:40px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 6px;font-size:11px;font-weight:800;background:var(--nav)}
+  .m-top{background:var(--nav);display:flex;align-items:center;gap:8px;padding:6px 14px 12px;flex:none}
+  .m-top .logo{font-size:17px}
+  .m-top .bal{margin-left:auto;padding:4px 10px;font-size:12px}
+  .m-top .back{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
+  .m-body{flex:1;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:12px}
+  .m-tabs{display:flex;gap:6px;overflow:hidden;flex:none}
+  .m-tabs .chip{font-size:11px;padding:4px 10px;white-space:nowrap}
+  .m-hero{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid color-mix(in srgb,var(--boost) 45%,var(--border));
+    background:radial-gradient(130% 140% at 100% 0%,color-mix(in srgb,var(--boost) 28%,transparent),transparent 60%),var(--surface)}
+  .m-hero h3{margin:0;font-size:16px;line-height:1.2}
+  .m-hero .jump .new{font-size:28px}
+  .m-hero .jump .old{font-size:16px}
+  .dots{display:flex;gap:4px;justify-content:center}
+  .dots i{width:6px;height:6px;border-radius:99px;background:var(--border);display:block}
+  .dots i.on{width:16px;background:var(--boost)}
+  .m-rail{display:flex;gap:8px;overflow:hidden}
+  .m-rail .mini{min-width:150px;padding:10px}
+  .m-rail .mini .sel{font-size:13px}
+  .m-ev{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .m-ev.b{border-color:color-mix(in srgb,var(--boost) 55%,var(--border))}
+  .m-ev .h{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .m-ev .tm{font-weight:700;font-size:13px}
+  .m-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .m-odds .o{height:42px;font-size:13px}
+  .m-odds .o small{font-size:10px;color:var(--muted);font-weight:600;line-height:1}
+  .m-odds .o.b small{color:var(--boost)}
+  .tabbar{flex:none;height:62px;background:var(--surface-2);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:8px}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;color:var(--muted);text-decoration:none;position:relative}
+  .tabbar a.on{color:var(--boost)}
+  .tabbar a .bd{position:absolute;top:6px;right:16px;background:var(--boost-fill);color:#fff;border-radius:99px;font-size:9px;padding:0 5px;line-height:15px}
+  .tabbar svg{width:20px;height:20px}
+
+  .m-event-h{background:var(--surface);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+  .m-event-h .vs{display:flex;align-items:center;gap:14px;font-weight:800}
+  .crest{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+  .mkt{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .mkt-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:800;font-size:13px}
+  .mkt-b{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}
+  .mkt-b.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+  .line{display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px}
+  .line.b{border-color:var(--boost);background:color-mix(in srgb,var(--boost) 10%,var(--surface-2))}
+  .line .pr{display:flex;align-items:baseline;gap:6px;font-weight:800}
+  .line.b .pr b{color:var(--boost)}
+  .boost-banner{display:flex;gap:10px;align-items:center;background:var(--boost-fill);border-radius:10px;padding:10px 12px;font-size:12px;font-weight:700}
+
+  .dim{position:absolute;inset:0;background:rgba(5,4,15,.6);z-index:3}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-radius:20px 20px 0 0;border-top:1px solid var(--border);padding:8px 14px 18px;display:flex;flex-direction:column;gap:10px}
+  .grab{width:40px;height:4px;border-radius:99px;background:var(--border);align-self:center}
+  .sheet h4{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
+  .toggle{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--boost) 10%,var(--surface-2));border:1px solid color-mix(in srgb,var(--boost) 50%,var(--border));border-radius:10px;padding:10px}
+  .switch{margin-left:auto;width:36px;height:20px;border-radius:99px;background:var(--boost-fill);position:relative;flex:none}
+  .switch::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+
+  .celebrate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;
+    background:radial-gradient(80% 50% at 50% 35%,color-mix(in srgb,var(--win) 22%,transparent),transparent 70%)}
+  .badge-big{width:76px;height:76px;border-radius:22px;background:var(--boost-fill);display:grid;place-items:center;box-shadow:0 10px 40px var(--boost-glow)}
+  .badge-big svg{width:38px;height:38px}
+  .celebrate h3{margin:0;font-size:22px}
+  .won{font-size:36px;font-weight:800;color:var(--win);line-height:1}
+  .breakdown{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+  .breakdown div{display:flex;justify-content:space-between}
+  .breakdown .hl{color:var(--boost);font-weight:800}
+  .streak{width:100%;display:flex;flex-direction:column;gap:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
+  <symbol id="live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10"/></symbol>
+  <symbol id="slip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="trophy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></symbol>
+</svg>
+
+<div class="page">
+  <div class="intro">
+    <h1>Odds Boost: web and mobile screens</h1>
+    <p>Full-page mockups in the WandaBet theme showing where boosts live across the journey: discovery, event page, bet slip, and settlement.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Platform">
+    <button role="tab" id="tab-web" aria-controls="panel-web" aria-selected="true">Web</button>
+    <button role="tab" id="tab-mob" aria-controls="panel-mob" aria-selected="false">Mobile</button>
+  </div>
+
+  <!-- ================= WEB ================= -->
+  <section id="panel-web" role="tabpanel" aria-labelledby="tab-web">
+    <div class="stage" id="stage">
+      <div class="browser" id="browser">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><div class="url">wandabet.com/sports/boosts</div></div>
+
+        <div class="topbar">
+          <div class="logo">Wanda<span>Bet</span></div>
+          <nav class="topnav" aria-label="Main">
+            <a href="#">Sports</a>
+            <a href="#">Live</a>
+            <a href="#" class="on"><svg class="ico" style="color:var(--boost)"><use href="#bolt"/></svg>Odds Boosts <span class="n">12</span></a>
+            <a href="#">Casino</a>
+            <a href="#">Promotions</a>
+          </nav>
+          <div class="acct">
+            <div class="bal"><small>Balance</small><span class="tnum">$248.50</span></div>
+            <button class="btn primary">Deposit</button>
+          </div>
+        </div>
+
+        <div class="layout">
+          <!-- left -->
+          <aside class="side" aria-label="Sports">
+            <h4>Featured</h4>
+            <a href="#" class="hot"><svg class="ico"><use href="#bolt"/></svg>Odds Boosts<span class="c">12</span></a>
+            <a href="#"><svg class="ico"><use href="#live"/></svg>Live now<span class="c">38</span></a>
+            <h4>Sports</h4>
+            <a href="#">Football<span class="c" style="color:var(--boost)">5</span></a>
+            <a href="#">Basketball<span class="c" style="color:var(--boost)">3</span></a>
+            <a href="#">Tennis<span class="c" style="color:var(--boost)">2</span></a>
+            <a href="#">Cricket<span class="c" style="color:var(--boost)">1</span></a>
+            <a href="#">Ice Hockey<span class="c" style="color:var(--boost)">1</span></a>
+            <a href="#">Esports<span class="c">0</span></a>
+            <a href="#">MMA<span class="c">0</span></a>
+          </aside>
+
+          <!-- center -->
+          <div class="center">
+            <div class="heroes">
+              <article class="hero">
+                <div class="row between">
+                  <span class="pill"><svg class="ico" style="width:11px;height:11px"><use href="#bolt"/></svg>Super Boost</span>
+                  <span class="tiny"><svg class="ico" style="width:12px;height:12px"><use href="#clock"/></svg> Ends in <b class="tnum" id="cd">02:14:37</b></span>
+                </div>
+                <div>
+                  <div class="tiny">Premier League · Sat 17:30</div>
+                  <h3>Arsenal to win &amp; both teams to score vs Chelsea</h3>
+                </div>
+                <div class="row between">
+                  <div class="jump tnum"><span class="old">3.20</span><span class="new">5.00</span><span class="gain">+56%</span></div>
+                  <button class="btn boost" data-pick="ars">Add to slip</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <div class="meter"><span style="width:72%"></span></div>
+                  <div class="row between tiny"><span><b>7,214</b> players in</span><span>Max stake $25</span></div>
+                </div>
+              </article>
+
+              <article class="hero small">
+                <div class="row between">
+                  <span class="pill ghost"><svg class="ico" style="width:11px;height:11px"><use href="#bolt"/></svg>Boost of the day</span>
+                  <span class="pill live">Live</span>
+                </div>
+                <div>
+                  <div class="tiny">NBA · Q3 6:12</div>
+                  <h3>LeBron James 30+ points</h3>
+                </div>
+                <div class="row between">
+                  <div class="jump tnum"><span class="old">2.40</span><span class="new">3.50</span></div>
+                  <button class="oddbtn" data-pick="lbj">Add</button>
+                </div>
+                <div class="tiny">Currently on <b>21 pts</b></div>
+              </article>
+            </div>
+
+            <div class="sec-h">
+              <h2><svg class="ico" style="color:var(--boost)"><use href="#bolt"/></svg>More boosts today</h2>
+              <div class="chips">
+                <button class="chip" aria-pressed="true">All 12</button>
+                <button class="chip" aria-pressed="false">Starting soon</button>
+                <button class="chip" aria-pressed="false">Parlays</button>
+                <button class="chip" aria-pressed="false">Player props</button>
+              </div>
+            </div>
+            <div class="rail">
+              <div class="mini"><span class="sp">Tennis · 14:00</span><span class="sel">Alcaraz to win in straight sets</span><div class="row between"><span class="was">1.90</span><button class="oddbtn tnum" data-pick="alc">2.60</button></div></div>
+              <div class="mini"><span class="sp">La Liga · 20:00</span><span class="sel">Mbappé &amp; Vinícius both to score</span><div class="row between"><span class="was">4.50</span><button class="oddbtn tnum" data-pick="mbv">7.00</button></div></div>
+              <div class="mini"><span class="sp">Cricket · 09:30</span><span class="sel">India to win by 50+ runs</span><div class="row between"><span class="was">3.00</span><button class="oddbtn tnum" data-pick="ind">4.25</button></div></div>
+              <div class="mini"><span class="sp">NHL · 01:00</span><span class="sel">Oilers to win &amp; 6+ goals</span><div class="row between"><span class="was">2.75</span><button class="oddbtn tnum" data-pick="edm">3.80</button></div></div>
+            </div>
+
+            <div class="sec-h"><h2>Premier League · Matchday 14</h2><a href="#">All matches</a></div>
+            <div class="table" role="table" aria-label="Premier League matches">
+              <div class="thead" role="row"><span>Match</span><span>1</span><span>X</span><span>2</span><span></span></div>
+              <div class="ev has-boost" role="row">
+                <div class="t"><b>Arsenal vs Chelsea</b><small>Sat 17:30 <span class="pill" style="font-size:9px;padding:1px 6px">Boosted</span></small></div>
+                <button class="o b tnum" data-pick="ars1" aria-label="Arsenal boosted 2.60, was 2.10"><span class="corner" aria-hidden="true"><svg><use href="#bolt"/></svg></span><span class="was">2.10</span>2.60</button>
+                <button class="o tnum">3.40</button><button class="o tnum">3.30</button><span class="more">+142</span>
+              </div>
+              <div class="ev" role="row">
+                <div class="t"><b>Liverpool vs Man City</b><small>Sun 16:30</small></div>
+                <button class="o tnum">2.45</button><button class="o tnum">3.60</button><button class="o tnum">2.70</button><span class="more">+156</span>
+              </div>
+              <div class="ev has-boost" role="row">
+                <div class="t"><b>Spurs vs Newcastle</b><small>Sun 14:00 <span class="pill" style="font-size:9px;padding:1px 6px">Boosted</span></small></div>
+                <button class="o tnum">2.30</button><button class="o tnum">3.50</button><button class="o b tnum" data-pick="new2" aria-label="Newcastle boosted 3.75, was 2.90"><span class="corner" aria-hidden="true"><svg><use href="#bolt"/></svg></span><span class="was">2.90</span>3.75</button><span class="more">+131</span>
+              </div>
+              <div class="ev" role="row">
+                <div class="t"><b>Aston Villa vs Brighton</b><small>Sat 15:00</small></div>
+                <button class="o tnum">2.05</button><button class="o tnum">3.55</button><button class="o tnum">3.60</button><span class="more">+118</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- right -->
+          <aside class="right">
+            <section class="panel" aria-label="Bet slip">
+              <div class="panel-h"><span>Bet slip</span><span class="cnt" id="slipCount">1</span></div>
+              <div class="panel-b">
+                <div class="leg b">
+                  <div class="top"><span>Arsenal &amp; BTTS</span><span class="pill" style="font-size:9px">Boost</span></div>
+                  <div class="mk">Arsenal vs Chelsea · Super Boost</div>
+                  <div class="pr tnum"><span class="was">3.20</span><b>5.00</b></div>
+                </div>
+                <div class="stake"><span>Stake</span><b class="tnum">$20.00</b></div>
+                <div class="quick"><button>$5</button><button>$10</button><button>$20</button><button>Max</button></div>
+                <div class="rets">
+                  <div class="ret"><div class="k">Normal return</div><div class="v tnum was" style="font-size:15px">$64.00</div></div>
+                  <div class="ret g"><div class="k">Boosted return</div><div class="v tnum">$100.00</div></div>
+                </div>
+                <div class="extra">+$36.00 extra from your boost</div>
+                <div class="cap">Max stake on this boost: $25 · 1 of 1 boosts used today</div>
+                <button class="btn boost full">Place boosted bet</button>
+              </div>
+            </section>
+
+            <section class="panel" aria-label="Your boost tokens">
+              <div class="panel-h"><span>My boost tokens</span><span class="tiny">2 available</span></div>
+              <div class="panel-b">
+                <div class="tok"><span class="ic"><svg class="ico"><use href="#bolt"/></svg></span><div><div class="tt">+25% Profit Boost</div><div class="dd">Any football bet · exp. 2d</div></div><button>Use</button></div>
+                <div class="tok"><span class="ic"><svg class="ico"><use href="#bolt"/></svg></span><div><div class="tt">+50% Parlay Boost</div><div class="dd">4+ legs · exp. 6h</div></div><button>Use</button></div>
+              </div>
+            </section>
+
+            <section class="panel" aria-label="Weekly boost leaderboard">
+              <div class="panel-h"><span style="display:flex;gap:6px;align-items:center"><svg class="ico" style="color:var(--boost)"><use href="#trophy"/></svg>Boost Race</span><span class="tiny">$5,000 pool</span></div>
+              <div class="panel-b" style="gap:4px">
+                <table class="lb">
+                  <tr><td>1. kingbet_99</td><td class="tnum">$4,210</td></tr>
+                  <tr><td>2. luckyleo</td><td class="tnum">$3,880</td></tr>
+                  <tr><td>3. ozzy.w</td><td class="tnum">$2,945</td></tr>
+                  <tr class="me"><td>14. You</td><td class="tnum">$612</td></tr>
+                </table>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MOBILE ================= -->
+  <section id="panel-mob" role="tabpanel" aria-labelledby="tab-mob" hidden>
+    <div class="phones">
+
+      <!-- 1 Home -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="screen"><div class="notch"></div>
+          <div class="status"><span>9:41</span><span>5G</span></div>
+          <div class="m-top"><div class="logo">Wanda<span>Bet</span></div><div class="bal tnum">$248.50</div></div>
+          <div class="m-body">
+            <div class="m-tabs">
+              <span class="chip" aria-pressed="true" style="display:inline-flex;gap:4px;align-items:center"><svg class="ico" style="width:12px;height:12px"><use href="#bolt"/></svg>Boosts</span>
+              <span class="chip">Football</span><span class="chip">Basketball</span><span class="chip">Tennis</span>
+            </div>
+            <div class="m-hero">
+              <div class="row between"><span class="pill"><svg class="ico" style="width:10px;height:10px"><use href="#bolt"/></svg>Super Boost</span><span class="tiny tnum"><b>02:14:37</b></span></div>
+              <div><div class="tiny">Premier League · Sat 17:30</div><h3>Arsenal to win &amp; both teams to score</h3></div>
+              <div class="row between"><div class="jump tnum"><span class="old">3.20</span><span class="new">5.00</span></div><button class="btn boost" style="padding:8px 12px;font-size:13px">Add</button></div>
+              <div class="meter"><span style="width:72%"></span></div>
+              <div class="tiny"><b>7,214</b> players in · Max $25</div>
+            </div>
+            <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="sec-h"><h2 style="font-size:14px">More boosts</h2><a href="#" style="font-size:12px">See all 12</a></div>
+            <div class="m-rail">
+              <div class="mini"><span class="sp">Tennis</span><span class="sel">Alcaraz straight sets</span><div class="row between"><span class="was">1.90</span><span class="oddbtn tnum" style="padding:4px 8px">2.60</span></div></div>
+              <div class="mini"><span class="sp">La Liga</span><span class="sel">Mbappé &amp; Vini to score</span><div class="row between"><span class="was">4.50</span><span class="oddbtn tnum" style="padding:4px 8px">7.00</span></div></div>
+            </div>
+          </div>
+          <nav class="tabbar" aria-label="App">
+            <a href="#"><svg><use href="#home"/></svg>Home</a>
+            <a href="#"><svg><use href="#live"/></svg>Live</a>
+            <a href="#" class="on"><svg><use href="#bolt"/></svg>Boosts<span class="bd">12</span></a>
+            <a href="#"><svg><use href="#slip"/></svg>My bets</a>
+            <a href="#"><svg><use href="#user"/></svg>Account</a>
+          </nav>
+        </div></div>
+        <div class="phone-cap"><b>1. Home and discovery</b><span>Swipeable Super Boost hero, a dedicated Boosts tab with a live count, and a horizontal rail.</span></div>
+      </div>
+
+      <!-- 2 Event -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="screen"><div class="notch"></div>
+          <div class="status"><span>9:41</span><span>5G</span></div>
+          <div class="m-top"><span class="back"><svg class="ico"><use href="#chev"/></svg>Premier League</span></div>
+          <div class="m-body">
+            <div class="m-event-h">
+              <div class="tiny">Sat 17:30 · Emirates Stadium</div>
+              <div class="vs"><span class="crest" style="background:#DB0007">ARS</span>vs<span class="crest" style="background:#034694">CHE</span></div>
+            </div>
+            <div class="boost-banner"><svg class="ico"><use href="#bolt"/></svg>2 boosted markets on this match</div>
+            <div class="mkt">
+              <div class="mkt-h"><span>Match result</span><span class="pill ghost" style="font-size:9px">Boosted</span></div>
+              <div class="mkt-b m-odds">
+                <button class="o b tnum" aria-label="Arsenal boosted 2.60, was 2.10"><span class="corner" aria-hidden="true"><svg><use href="#bolt"/></svg></span><small>ARS</small>2.60</button>
+                <button class="o tnum"><small>Draw</small>3.40</button>
+                <button class="o tnum"><small>CHE</small>3.30</button>
+              </div>
+            </div>
+            <div class="mkt">
+              <div class="mkt-h"><span>Specials</span><span class="tiny">3</span></div>
+              <div class="mkt-b">
+                <div class="line b"><span>Arsenal &amp; BTTS</span><span class="pr tnum"><span class="was">3.20</span><b>5.00</b></span></div>
+                <div class="line"><span>Saka to score anytime</span><span class="pr tnum">2.75</span></div>
+                <div class="line"><span>Over 2.5 goals</span><span class="pr tnum">1.80</span></div>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar" aria-label="App">
+            <a href="#"><svg><use href="#home"/></svg>Home</a>
+            <a href="#"><svg><use href="#live"/></svg>Live</a>
+            <a href="#" class="on"><svg><use href="#bolt"/></svg>Boosts<span class="bd">12</span></a>
+            <a href="#"><svg><use href="#slip"/></svg>My bets</a>
+            <a href="#"><svg><use href="#user"/></svg>Account</a>
+          </nav>
+        </div></div>
+        <div class="phone-cap"><b>2. Event page</b><span>A banner tells users the match has boosts, and boosted prices are marked in orange inside each market.</span></div>
+      </div>
+
+      <!-- 3 Bet slip sheet -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="screen"><div class="notch"></div>
+          <div class="status"><span>9:41</span><span>5G</span></div>
+          <div class="m-top"><span class="back"><svg class="ico"><use href="#chev"/></svg>Arsenal vs Chelsea</span></div>
+          <div class="m-body" aria-hidden="true">
+            <div class="m-event-h"><div class="vs"><span class="crest" style="background:#DB0007">ARS</span>vs<span class="crest" style="background:#034694">CHE</span></div></div>
+          </div>
+          <div class="dim"></div>
+          <div class="sheet" role="dialog" aria-label="Bet slip">
+            <div class="grab"></div>
+            <h4>Bet slip <span class="pill" style="font-size:9px">1 boosted</span></h4>
+            <div class="leg b">
+              <div class="top"><span>Arsenal &amp; BTTS</span><span class="pr tnum" style="display:flex;gap:6px;align-items:baseline"><span class="was">3.20</span><b style="color:var(--boost)">5.00</b></span></div>
+              <div class="mk">Super Boost · Max stake $25</div>
+            </div>
+            <div class="stake"><span>Stake</span><b class="tnum">$20.00</b></div>
+            <div class="toggle"><span class="ic" style="width:28px;height:28px;border-radius:8px;background:var(--boost-fill);display:grid;place-items:center"><svg class="ico" style="width:14px;height:14px"><use href="#bolt"/></svg></span><div><div style="font-weight:700;font-size:13px">Add +25% profit token</div><div class="tiny">Stack on top of this boost</div></div><span class="switch" role="switch" aria-checked="true" aria-label="Use profit token"></span></div>
+            <div class="rets">
+              <div class="ret"><div class="k">Normal</div><div class="v tnum was" style="font-size:14px">$64.00</div></div>
+              <div class="ret g"><div class="k">You win</div><div class="v tnum">$120.00</div></div>
+            </div>
+            <div class="extra">+$56.00 extra from boosts</div>
+            <button class="btn boost full">Place boosted bet · $20</button>
+          </div>
+        </div></div>
+        <div class="phone-cap"><b>3. Bet slip sheet</b><span>A bottom sheet that shows the normal return next to the boosted return, plus a toggle to add a boost token on top.</span></div>
+      </div>
+
+      <!-- 4 Settled -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="screen"><div class="notch"></div>
+          <div class="status"><span>9:41</span><span>5G</span></div>
+          <div class="celebrate">
+            <div class="badge-big"><svg><use href="#bolt"/></svg></div>
+            <div><div class="tiny" style="text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--win)">Boosted bet won</div><h3>Arsenal &amp; BTTS</h3></div>
+            <div class="won tnum">$120.00</div>
+            <div class="breakdown tnum">
+              <div><span class="muted">Normal payout</span><span>$64.00</span></div>
+              <div><span class="muted">Odds boost</span><span class="hl">+$36.00</span></div>
+              <div><span class="muted">Profit token</span><span class="hl">+$20.00</span></div>
+            </div>
+            <div class="streak">
+              <div class="row between tiny"><span>Boost Race rank</span><span><b>#14</b> <span style="color:var(--win)">up 9</span></span></div>
+              <div class="meter"><span style="width:58%"></span></div>
+              <div class="tiny" style="text-align:left">$388 more to reach the top 10 prize</div>
+            </div>
+            <div style="display:flex;gap:8px;width:100%">
+              <button class="btn outline" style="flex:1">Share</button>
+              <button class="btn boost" style="flex:1">Next boost</button>
+            </div>
+          </div>
+        </div></div>
+        <div class="phone-cap"><b>4. Win celebration</b><span>Shows how much extra the boost paid and how far the user moved up the leaderboard, so they come back.</span></div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+  const tabs=[...document.querySelectorAll('[role=tab]')];
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});
+    fit();
+  }));
+  tabs.forEach((t,i)=>t.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];n.focus();n.click();}
+  }));
+
+  const stage=document.getElementById('stage'),browser=document.getElementById('browser');
+  function fit(){
+    if(stage.offsetParent===null)return;
+    const s=Math.min(1,stage.clientWidth/1280);
+    browser.style.transform=`scale(${s})`;
+    stage.style.height=browser.offsetHeight*s+'px';
+  }
+  new ResizeObserver(fit).observe(stage);
+  window.addEventListener('load',fit);
+
+  document.querySelectorAll('.chips .chip').forEach(c=>c.addEventListener('click',()=>{
+    c.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));
+  }));
+  let count=1;
+  document.querySelectorAll('#panel-web .o, #panel-web .oddbtn').forEach(b=>{
+    b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>{
+      const on=b.getAttribute('aria-pressed')!=='true';
+      b.setAttribute('aria-pressed',on);count+=on?1:-1;
+      document.getElementById('slipCount').textContent=Math.max(count,0);
+    });
+  });
+
+  let secs=2*3600+14*60+37;const cd=document.getElementById('cd');
+  setInterval(()=>{secs=Math.max(0,secs-1);const h=String(Math.floor(secs/3600)).padStart(2,'0'),m=String(Math.floor(secs%3600/60)).padStart(2,'0'),s=String(secs%60).padStart(2,'0');cd.textContent=`${h}:${m}:${s}`;},1000);
+</script>
+</body>
+</html>

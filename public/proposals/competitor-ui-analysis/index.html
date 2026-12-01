@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WandaBet — Competitor UI teardown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#14112F; --surface:#1E1A45; --nav:#4E4294; --boost:#EC640F; --win:#12C454;
+    --text:#F3F1FF; --muted:#A9A3D6; --line:rgba(255,255,255,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 48px;display:flex;flex-direction:column;gap:36px}
+  h1{font-size:clamp(26px,4vw,40px);font-weight:900;line-height:1.15;text-wrap:balance}
+  h2{font-size:22px;font-weight:900;display:flex;align-items:center;gap:10px}
+  h3{font-size:16px;font-weight:800}
+  .eyebrow{color:var(--boost);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .muted{color:var(--muted)}
+  .hl{color:var(--boost)}
+  section{display:flex;flex-direction:column;gap:16px}
+  .lead{max-width:720px;color:var(--muted);font-size:16px;text-wrap:pretty}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:700 14px Nunito;cursor:pointer}
+  .tab[aria-selected=true]{background:var(--nav);color:var(--text);border-color:transparent}
+  .panel{background:var(--surface);border-radius:16px;padding:20px;display:none;gap:18px;flex-direction:column}
+  .panel.on{display:flex}
+  .comp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted)}
+  .cols{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+  .box{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .box h4{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .good h4{color:var(--win)} .bad h4{color:var(--boost)}
+  ul.list{list-style:none;display:flex;flex-direction:column;gap:6px}
+  ul.list li{padding-left:16px;position:relative;color:var(--text)}
+  ul.list li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:2px;background:var(--muted)}
+  .good li::before{background:var(--win)} .bad li::before{background:var(--boost)}
+  .take{background:rgba(236,100,15,.1);border-radius:10px;padding:12px 14px;font-weight:700}
+
+  /* matrix */
+  .table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+  table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{background:var(--nav);font-weight:800;position:sticky;top:0}
+  tbody tr:nth-child(odd){background:rgba(255,255,255,.02)}
+  td.feat{font-weight:700}
+  .y{color:var(--win);font-weight:800}.n{color:var(--muted)}.p{color:#F5B25A;font-weight:700}
+  th.us,td.us{background:rgba(236,100,15,.12)}
+  thead th.us{background:var(--boost)}
+
+  /* ideas */
+  .ideas{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:860px){.ideas{grid-template-columns:1fr 1fr}}
+  .idea{background:var(--surface);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .idea .why{font-size:13px;color:var(--muted)}
+  .idea .why b{color:var(--text)}
+  .mock{background:var(--bg);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
+
+  /* mock: boost ladder */
+  .ladder{display:flex;gap:4px;align-items:flex-end;height:64px}
+  .rung{flex:1;border-radius:4px 4px 0 0;background:rgba(255,255,255,.08);display:flex;align-items:flex-end;justify-content:center;font-size:10px;font-weight:800;color:var(--muted);padding-bottom:3px}
+  .rung.on{background:var(--boost);color:var(--text)}
+  .rung.next{background:rgba(236,100,15,.35);color:var(--text);outline:2px dashed var(--boost);outline-offset:-2px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+  .big{font-size:20px;font-weight:900}
+  .btn{background:var(--boost);color:var(--text);border:0;border-radius:10px;padding:10px 14px;font:800 14px Nunito;cursor:pointer}
+  .btn.ghost{background:var(--nav)}
+  .chip{background:var(--surface);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+
+  /* mock: pulse */
+  .pulse{display:flex;gap:2px;height:28px;align-items:flex-end}
+  .pulse span{flex:1;background:var(--nav);border-radius:2px}
+  .pulse span.hot{background:var(--boost)}
+  /* mock: odds move */
+  .odd{background:var(--surface);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;font-weight:800;font-size:14px;flex:1}
+  .up{color:var(--win)} .down{color:#FF6B6B}
+  /* toggle */
+  .switch{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;cursor:pointer}
+  .switch input{appearance:none;width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.15);position:relative;cursor:pointer;transition:.2s}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--text);transition:.2s}
+  .switch input:checked{background:var(--win)}
+  .switch input:checked::after{left:21px}
+  .lite .heavy{display:none}
+  .meter{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--win);transition:width .3s}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:760px){.road{grid-template-columns:repeat(3,1fr)}}
+  .phase{background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--nav)}
+  .phase.now{border-top-color:var(--boost)}
+  .note{font-size:12px;color:var(--muted)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--boost);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="eyebrow">Competitor teardown · Nov 2026</span>
+    <h1>How WandaBet can <span class="hl">look and feel different</span> from betPawa, Betclic and the rest</h1>
+    <p class="lead">I reviewed the live mobile sites (betPawa Cameroon and SportyBet loaded; Betclic blocked our region with a 403, so its notes come from published features) and checked recent reviews. Most African operators compete on <b>speed and plainness</b>, while European operators compete on <b>polish and personalisation</b>. Nobody does both well, and that is where WandaBet can position itself.</p>
+  </header>
+
+  <!-- Competitors -->
+  <section aria-labelledby="c-title">
+    <h2 id="c-title">1. What competitors do</h2>
+    <div class="tabs" role="tablist" aria-label="Competitors">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p-pawa" id="t-pawa">betPawa</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-clic" id="t-clic">Betclic</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-sporty" id="t-sporty">SportyBet</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-1x" id="t-1x">1xBet</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-pb" id="t-pb">Premier Bet</button>
+    </div>
+
+    <div class="panel on" role="tabpanel" id="p-pawa" aria-labelledby="t-pawa">
+      <div class="comp-head"><div><h3>betPawa</h3><p class="muted">The utilitarian incumbent in Cameroon. Green on white, flat, built for low data use.</p></div><span class="tag">Direct competitor · CM</span></div>
+      <div class="cols">
+        <div class="box good"><h4>Works well</h4><ul class="list">
+          <li>Very light pages that load fast on 3G</li>
+          <li>A persistent footer reminder ("Add legs for up to 1250% Win Bonus") that encourages building accumulators</li>
+          <li>"Popular Match Combos" carousel with ready-made 3-leg slips</li>
+          <li>1UP / 2UP early-payout toggle shown directly on the match list</li>
+          <li>Simple 5-tab bottom nav: Menu, Sports, Betslip, Join, Account</li>
+        </ul></div>
+        <div class="box bad"><h4>Gaps</h4><ul class="list">
+          <li>The "up to 1250%" bonus is mostly marketing: the top tier needs 50+ legs, and the UI never shows the next realistic rung</li>
+          <li>No visual hierarchy: every match card looks the same, so nothing stands out</li>
+          <li>No odds-movement cues, stats or match context</li>
+          <li>Feels generic and has little brand personality</li>
+        </ul></div>
+      </div>
+      <p class="take">Takeaway: match their speed, and beat them on honesty and clarity about bonuses.</p>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-clic" aria-labelledby="t-clic" hidden>
+      <div class="comp-head"><div><h3>Betclic</h3><p class="muted">The French benchmark for polish. Dense, well organised and personalised.</p></div><span class="tag">UX benchmark · FR/Africa</span></div>
+      <div class="cols">
+        <div class="box good"><h4>Works well</h4><ul class="list">
+          <li>"Cotes boostées" are their own strong section with struck-through old odds</li>
+          <li>MyCombi bet builder for building same-match combos</li>
+          <li>MultiBoost raises accumulator winnings automatically</li>
+          <li>"For You" tab with personalised offers</li>
+          <li>Social features (Le Kop): share bets and follow friends</li>
+        </ul></div>
+        <div class="box bad"><h4>Gaps</h4><ul class="list">
+          <li>Built for European phones and data plans, so it is heavy on budget Android devices</li>
+          <li>No mobile money flows</li>
+          <li>Built around a French and European sports calendar</li>
+          <li>Social features stay inside the app, not on WhatsApp</li>
+        </ul></div>
+      </div>
+      <p class="take">Takeaway: borrow their boost presentation and bet builder, and rebuild them for 3G and mobile money.</p>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-sporty" aria-labelledby="t-sporty" hidden>
+      <div class="comp-head"><div><h3>SportyBet</h3><p class="muted">The performance leader across Africa. Red and white, with a busy home screen.</p></div><span class="tag">Direct competitor · CM</span></div>
+      <div class="cols">
+        <div class="box good"><h4>Works well</h4><ul class="list">
+          <li>Small app (~15 MB) that runs well on cheap phones</li>
+          <li>Story-style game tiles at the top (Lucky Number, crash games)</li>
+          <li>Floating betslip button with a count badge</li>
+          <li>Live list shows odds-movement arrows</li>
+        </ul></div>
+        <div class="box bad"><h4>Gaps</h4><ul class="list">
+          <li>A country picker blocks the first visit (it appeared before any content)</li>
+          <li>Very cluttered: games, sports and promos all compete above the fold</li>
+          <li>Live view is dark while the rest is light, which feels inconsistent</li>
+        </ul></div>
+      </div>
+      <p class="take">Takeaway: skip the first-visit gate. Detect the locale and let people browse straight away.</p>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-1x" aria-labelledby="t-1x" hidden>
+      <div class="comp-head"><div><h3>1xBet</h3><p class="muted">Huge market depth. Everything and the kitchen sink.</p></div><span class="tag">Breadth benchmark</span></div>
+      <div class="cols">
+        <div class="box good"><h4>Works well</h4><ul class="list">
+          <li>Widest market coverage plus live streaming</li>
+          <li>Many payment methods</li>
+        </ul></div>
+        <div class="box bad"><h4>Gaps</h4><ul class="list">
+          <li>Large app (80–200 MB) and heavy data use</li>
+          <li>Overwhelming for new bettors: too many menus and banners</li>
+          <li>Trust perception issues in several markets</li>
+        </ul></div>
+      </div>
+      <p class="take">Takeaway: you can't win on market breadth, so win on curation and trust.</p>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-pb" aria-labelledby="t-pb" hidden>
+      <div class="comp-head"><div><h3>Premier Bet</h3><p class="muted">Strong retail and lottery heritage in francophone Africa.</p></div><span class="tag">Direct competitor · CM</span></div>
+      <div class="cols">
+        <div class="box good"><h4>Works well</h4><ul class="list">
+          <li>Premier Bet Zone PWA that strips heavy graphics for 3G</li>
+          <li>Strong connection to retail shops and lotteries</li>
+        </ul></div>
+        <div class="box bad"><h4>Gaps</h4><ul class="list">
+          <li>The "lite" experience is a separate product rather than a mode</li>
+          <li>Dated visual design</li>
+          <li>Online and shop tickets feel disconnected</li>
+        </ul></div>
+      </div>
+      <p class="take">Takeaway: make lite mode a one-tap toggle, and link online and retail tickets with a QR code.</p>
+    </div>
+  </section>
+
+  <!-- Matrix -->
+  <section aria-labelledby="m-title">
+    <h2 id="m-title">2. Feature matrix</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">UI capability</th><th scope="col">betPawa</th><th scope="col">Betclic</th><th scope="col">SportyBet</th><th scope="col">1xBet</th><th scope="col">Premier Bet</th><th scope="col" class="us">WandaBet target</th></tr></thead>
+        <tbody>
+          <tr><td class="feat">Boosted odds with old odds struck through</td><td class="n">—</td><td class="y">Yes</td><td class="p">Partial</td><td class="p">Partial</td><td class="n">—</td><td class="us y">Yes + live countdown</td></tr>
+          <tr><td class="feat">Accumulator bonus shows the next tier</td><td class="p">Banner only</td><td class="y">Yes</td><td class="p">Partial</td><td class="n">—</td><td class="n">—</td><td class="us y">Boost ladder</td></tr>
+          <tr><td class="feat">Bet builder (same match)</td><td class="p">Combos</td><td class="y">MyCombi</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">—</td><td class="us y">Yes</td></tr>
+          <tr><td class="feat">Lite / data-saver mode</td><td class="y">Always</td><td class="n">—</td><td class="y">Light app</td><td class="p">Web only</td><td class="p">Separate PWA</td><td class="us y">One-tap toggle</td></tr>
+          <tr><td class="feat">Odds-movement indicators</td><td class="n">—</td><td class="y">Yes</td><td class="y">Live only</td><td class="y">Yes</td><td class="n">—</td><td class="us y">Everywhere</td></tr>
+          <tr><td class="feat">Share slip to WhatsApp</td><td class="p">Code</td><td class="p">In-app social</td><td class="p">Code</td><td class="p">Code</td><td class="n">—</td><td class="us y">Image card + deep link</td></tr>
+          <tr><td class="feat">Mobile money inside the bet slip</td><td class="p">Separate page</td><td class="n">—</td><td class="p">Separate page</td><td class="p">Separate page</td><td class="p">Separate page</td><td class="us y">Top up from the slip</td></tr>
+          <tr><td class="feat">Horse racing (PMU) with a visual combo picker</td><td class="n">—</td><td class="y">Yes (FR)</td><td class="n">—</td><td class="p">Basic</td><td class="p">Basic</td><td class="us y">Yes</td></tr>
+          <tr><td class="feat">Responsible-gaming tools in the UI</td><td class="p">Settings</td><td class="y">Yes</td><td class="p">Settings</td><td class="n">—</td><td class="p">Settings</td><td class="us y">Visible in the slip</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">"Partial" means the feature exists but is hidden, limited, or only available in some areas. Based on the live mobile web in Nov 2026 plus published feature lists.</p>
+  </section>
+
+  <!-- Ideas -->
+  <section aria-labelledby="i-title">
+    <h2 id="i-title">3. Six ways WandaBet can stand out</h2>
+    <p class="lead">Each one targets a gap in the matrix. The mockups are interactive, so you can click them.</p>
+    <div class="ideas">
+
+      <article class="idea">
+        <h3>A. The Boost Ladder <span class="hl">(signature element)</span></h3>
+        <p class="why"><b>Gap:</b> betPawa advertises "up to 1250%" but never shows where you stand. <b>Our move:</b> a visible ladder in the slip that shows your current tier and how close the next one is.</p>
+        <div class="mock">
+          <div class="ladder" id="ladder" aria-hidden="true"></div>
+          <div class="row"><span class="muted"><span id="legs">4</span> selections · boost <b class="hl" id="pct">+10%</b></span><span class="chip" id="nextTxt">1 more leg → +15%</span></div>
+          <div class="row"><span class="muted">Potential win</span><span class="big" id="win">41 250 FCFA</span></div>
+          <div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost" id="minus" aria-label="Remove a leg">− Leg</button><button class="btn" id="plus" aria-label="Add a leg">+ Add leg</button></div>
+        </div>
+      </article>
+
+      <article class="idea">
+        <h3>B. Lite mode as a toggle, not a separate app</h3>
+        <p class="why"><b>Gap:</b> Premier Bet runs a separate PWA, and 1xBet is too heavy. <b>Our move:</b> one switch in the header that removes images and animations and shows the data saved.</p>
+        <div class="mock" id="liteMock">
+          <label class="switch"><input type="checkbox" id="lite" /> Data saver</label>
+          <div class="heavy" style="height:70px;border-radius:8px;background:linear-gradient(120deg,var(--nav),var(--surface));display:flex;align-items:center;padding:12px;font-weight:800">Hero banner · 380 KB</div>
+          <div class="row"><span>Arsenal v Chelsea</span><span style="display:flex;gap:6px"><span class="chip">1.32</span><span class="chip">4.90</span><span class="chip">9.50</span></span></div>
+          <div class="row"><span class="muted">Page weight</span><b id="kb">620 KB</b></div>
+          <div class="meter" aria-hidden="true"><i id="kbBar" style="width:100%"></i></div>
+        </div>
+      </article>
+
+      <article class="idea">
+        <h3>C. Odds that show they're moving</h3>
+        <p class="why"><b>Gap:</b> betPawa shows flat odds. <b>Our move:</b> every odds button gets a small up or down tick and a short flash when the price changes, so the page feels live without needing video.</p>
+        <div class="mock">
+          <div class="row"><b>PSG v Bayern</b><span class="chip" style="color:var(--boost)">LIVE 54'</span></div>
+          <div style="display:flex;gap:6px" id="oddsRow"></div>
+          <div class="pulse" aria-label="Match momentum">
+            <span style="height:30%"></span><span style="height:45%"></span><span style="height:40%"></span><span class="hot" style="height:80%"></span><span class="hot" style="height:95%"></span><span style="height:50%"></span><span style="height:35%"></span><span class="hot" style="height:70%"></span><span style="height:40%"></span><span style="height:55%"></span><span class="hot" style="height:90%"></span><span style="height:30%"></span>
+          </div>
+          <p class="note">Momentum bar: orange means an attacking spell, which is a good moment to show a live boost.</p>
+        </div>
+      </article>
+
+      <article class="idea">
+        <h3>D. WhatsApp-first slip sharing</h3>
+        <p class="why"><b>Gap:</b> competitors share a booking code that people paste by hand. <b>Our move:</b> generate a branded image of the slip with a deep link, so one tap copies the slip, which makes every share free advertising.</p>
+        <div class="mock">
+          <div style="background:var(--surface);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;border-left:0">
+            <div class="row"><b>wandabet</b><span class="chip" style="background:var(--boost)">Boosted 7.50</span></div>
+            <div class="row"><span>3 selections</span><span class="muted">Code WB-7Q2K</span></div>
+            <div class="row"><span class="muted">Stake 2 000</span><b class="up">Win 31 400 FCFA</b></div>
+          </div>
+          <div class="row" style="justify-content:flex-start;gap:8px"><button class="btn" style="background:var(--win)" id="share">Share to WhatsApp</button><span class="note" id="shareMsg" aria-live="polite"></span></div>
+        </div>
+      </article>
+
+      <article class="idea">
+        <h3>E. Top up from inside the slip</h3>
+        <p class="why"><b>Gap:</b> on every competitor, a low balance takes you to a separate deposit page, and many users drop off there. <b>Our move:</b> an MTN MoMo or Orange Money prompt inside the slip, pre-filled with the shortfall.</p>
+        <div class="mock">
+          <div class="row"><span class="muted">Stake</span><b>5 000 FCFA</b></div>
+          <div class="row"><span class="muted">Balance</span><b style="color:#FF6B6B">3 200 FCFA</b></div>
+          <div class="row" style="background:rgba(236,100,15,.1);border-radius:8px;padding:10px"><span>Short by <b>1 800 FCFA</b></span><span style="display:flex;gap:6px"><button class="btn" style="padding:6px 10px;font-size:12px">MTN MoMo</button><button class="btn ghost" style="padding:6px 10px;font-size:12px">Orange</button></span></div>
+          <p class="note">A USSD push is sent to the phone, and the bet is placed once the payment confirms, with no page change.</p>
+        </div>
+      </article>
+
+      <article class="idea">
+        <h3>F. Trust and responsible gaming, visible</h3>
+        <p class="why"><b>Gap:</b> limits are buried in settings. <b>Our move:</b> a small "today" bar in the slip showing amount staked against your own limit, plus instant withdrawal timing shown up front. This builds trust, which is 1xBet's weak point.</p>
+        <div class="mock">
+          <div class="row"><span class="muted">Staked today</span><b>12 000 / 20 000 FCFA</b></div>
+          <div class="meter" aria-hidden="true"><i style="width:60%;background:var(--boost)"></i></div>
+          <div class="row"><span class="chip">Withdrawals avg 4 min</span><span class="chip">Licensed · CM</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Visual identity -->
+  <section aria-labelledby="v-title">
+    <h2 id="v-title">4. Visual identity: owning a colour</h2>
+    <div class="cols">
+      <div class="box"><h4 class="muted">The market today</h4><ul class="list">
+        <li>betPawa: green on white</li><li>SportyBet: red on white</li><li>Premier Bet: blue on white</li><li>1xBet: blue on white</li>
+      </ul></div>
+      <div class="box good"><h4>WandaBet's opening</h4><ul class="list">
+        <li>Deep indigo with a fire-orange accent: no major competitor in Cameroon uses it, so it is instantly recognisable</li>
+        <li>Orange means "boosted", and only boosted items use it, which trains users to scan for orange</li>
+        <li>Green is only for winnings and success, never for decoration</li>
+        <li>Dark UI also uses less battery on the AMOLED screens common on Tecno and Infinix phones</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section aria-labelledby="r-title">
+    <h2 id="r-title">5. Suggested order to build</h2>
+    <div class="road">
+      <div class="phase now"><span class="eyebrow">Phase 1 · Core</span><h3>Boost Ladder + odds movement</h3><p class="muted">Cheapest to build and the most visible difference. Both live in the existing bet slip and match rows.</p></div>
+      <div class="phase"><span class="eyebrow" style="color:var(--muted)">Phase 2 · Growth</span><h3>WhatsApp share + top-up from the slip</h3><p class="muted">Lowers drop-off and creates word-of-mouth acquisition. Needs a mobile money provider (MTN, Orange).</p></div>
+      <div class="phase"><span class="eyebrow" style="color:var(--muted)">Phase 3 · Moat</span><h3>Lite toggle, bet builder, RG tools</h3><p class="muted">Performance work plus pricing engine support for same-match combos.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // tabs
+  const tabs=[...document.querySelectorAll('.tab')];
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(x=>{x.setAttribute('aria-selected','false');const p=document.getElementById(x.getAttribute('aria-controls'));p.classList.remove('on');p.hidden=true});
+    t.setAttribute('aria-selected','true');const p=document.getElementById(t.getAttribute('aria-controls'));p.classList.add('on');p.hidden=false;
+  }));
+
+  // boost ladder
+  const tiers=[[3,5],[4,10],[5,15],[6,20],[8,30],[10,45],[12,60],[15,80]];
+  let legs=4; const ladder=document.getElementById('ladder');
+  const pctFor=n=>{let p=0;for(const [l,v] of tiers) if(n>=l)p=v;return p};
+  function renderLadder(){
+    ladder.innerHTML='';const cur=pctFor(legs);const next=tiers.find(([l])=>l>legs);
+    tiers.forEach(([l,v],i)=>{const d=document.createElement('div');d.className='rung'+(legs>=l?' on':'')+(next&&next[0]===l?' next':'');d.style.height=(25+i*10)+'%';d.textContent='+'+v+'%';ladder.appendChild(d)});
+    document.getElementById('legs').textContent=legs;
+    document.getElementById('pct').textContent='+'+cur+'%';
+    document.getElementById('nextTxt').textContent=next?`${next[0]-legs} more leg${next[0]-legs>1?'s':''} → +${next[1]}%`:'Max boost reached';
+    const odds=Math.pow(1.85,legs);const win=Math.round(2000*odds*(1+cur/100));
+    document.getElementById('win').textContent=win.toLocaleString('fr-FR')+' FCFA';
+  }
+  document.getElementById('plus').onclick=()=>{if(legs<15){legs++;renderLadder()}};
+  document.getElementById('minus').onclick=()=>{if(legs>1){legs--;renderLadder()}};
+  renderLadder();
+
+  // lite
+  document.getElementById('lite').addEventListener('change',e=>{
+    document.getElementById('liteMock').classList.toggle('lite',e.target.checked);
+    document.getElementById('kb').textContent=e.target.checked?'95 KB · −85%':'620 KB';
+    document.getElementById('kbBar').style.width=e.target.checked?'15%':'100%';
+  });
+
+  // odds movement
+  const row=document.getElementById('oddsRow');let odds=[['1',2.10],['X',3.40],['2',3.25]];
+  function drawOdds(dir){row.innerHTML='';odds.forEach(([k,v],i)=>{const d=document.createElement('div');d.className='odd';const c=dir[i];d.innerHTML=`<span class="muted">${k}</span><span class="${c>0?'up':c<0?'down':''}">${v.toFixed(2)} ${c>0?'▲':c<0?'▼':''}</span>`;row.appendChild(d)})}
+  drawOdds([0,0,0]);
+  setInterval(()=>{const dir=odds.map(()=>Math.floor(Math.random()*3)-1);odds=odds.map(([k,v],i)=>[k,Math.max(1.05,v+dir[i]*0.05)]);drawOdds(dir)},1800);
+
+  // share
+  document.getElementById('share').onclick=()=>{document.getElementById('shareMsg').textContent='Image card + link wa.me/?text=wandabet.cm/s/WB-7Q2K'};
+</script>
+</body>
+</html>
