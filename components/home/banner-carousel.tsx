@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { LiteImage } from '@/components/lite/lite-mode'
-import type { Banner } from '@/lib/data/banners'
+import type { Banner, BannerScreen } from '@/lib/data/banners'
 import { cn } from '@/lib/utils'
 
 const AUTOPLAY_MS = 5000
@@ -168,8 +168,43 @@ export function BannerCarousel({
   )
 }
 
+// Only the file for the current screen is shown; lazy images hidden with display:none are not downloaded.
+const SCREEN_CLASSES: { screen: BannerScreen; className: string; sizes: string }[] = [
+  { screen: 'mobile', className: 'md:hidden', sizes: '88vw' },
+  { screen: 'tablet', className: 'hidden md:block lg:hidden', sizes: '88vw' },
+  { screen: 'laptop', className: 'hidden lg:block 2xl:hidden', sizes: '900px' },
+  { screen: 'large', className: 'hidden 2xl:block', sizes: '1200px' },
+]
+
 function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
-  const { artwork } = banner
+  const { artwork, artworkSet } = banner
+  if (artworkSet) {
+    return (
+      <Link
+        href={banner.cta.href}
+        className="block aspect-[360/120] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
+      >
+        {SCREEN_CLASSES.map(({ screen, className, sizes }) => {
+          const art = artworkSet[screen]
+          return (
+            <LiteImage
+              key={screen}
+              kb={art.kb}
+              src={art.src}
+              alt={art.alt}
+              width={art.width}
+              height={art.height}
+              priority={first && screen === 'mobile'}
+              loading={first && screen === 'mobile' ? undefined : 'lazy'}
+              sizes={sizes}
+              className={cn('size-full object-cover', className)}
+            />
+          )
+        })}
+        <span className="sr-only">{banner.cta.label}</span>
+      </Link>
+    )
+  }
   if (artwork) {
     const phone = banner.mobileArtwork ?? artwork
     // Artwork spec: mobile 360x120, tablet 768x230, laptop 1140x330, large 1440x400.

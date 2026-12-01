@@ -25,6 +25,32 @@ export interface Banner {
    * back to the desktop artwork.
    */
   mobileArtwork?: BannerArtwork
+  /**
+   * One finished file per screen size, at 2x the slot size: mobile 720x240,
+   * tablet 1536x460, laptop 2280x660, large 2880x800. Takes priority over
+   * `artwork` and `mobileArtwork` when set.
+   */
+  artworkSet?: BannerArtworkSet
+}
+
+export type BannerScreen = 'mobile' | 'tablet' | 'laptop' | 'large'
+export type BannerArtworkSet = Record<BannerScreen, BannerArtwork>
+
+const ARTWORK_SIZES: Record<BannerScreen, { width: number; height: number }> = {
+  mobile: { width: 720, height: 240 },
+  tablet: { width: 1536, height: 460 },
+  laptop: { width: 2280, height: 660 },
+  large: { width: 2880, height: 800 },
+}
+
+function promoArtwork(id: string, alt: string, kb: Record<BannerScreen, number>): BannerArtworkSet {
+  const screens = Object.keys(ARTWORK_SIZES) as BannerScreen[]
+  return Object.fromEntries(
+    screens.map((screen) => [
+      screen,
+      { src: `/images/banners/promo/${id}-${screen}.webp`, ...ARTWORK_SIZES[screen], kb: kb[screen], alt },
+    ]),
+  ) as BannerArtworkSet
 }
 
 export interface BannerArtwork {
@@ -46,6 +72,11 @@ export const BANNERS: Banner[] = [
     cta: { label: 'Join now', href: '/sign-up' },
     image: '/images/hero-football.png',
     imageKb: 380,
+    artworkSet: promoArtwork(
+      'welcome',
+      'Wanda Double-Plus: 200% first deposit bonus. Join now. Min. deposit 500 FCFA, max. bonus 150,000 FCFA, wager 3x in 30 days, 21+, T&Cs apply.',
+      { mobile: 20, tablet: 49, laptop: 74, large: 92 },
+    ),
     artwork: {
       src: '/images/banners/art-0.webp',
       width: 1800,
@@ -71,6 +102,11 @@ export const BANNERS: Banner[] = [
     cta: { label: 'See terms', href: '/promotions' },
     image: '/images/banners/friday.png',
     imageKb: 320,
+    artworkSet: promoArtwork(
+      'friday',
+      'Friday Bonanza: 100% back as a free bet, up to 10,000 FCFA. See terms. Friday sports tickets from 500 FCFA, 3 or more picks each at odds 1.40 or higher, 21+, T&Cs apply.',
+      { mobile: 20, tablet: 58, laptop: 90, large: 110 },
+    ),
     artwork: {
       src: '/images/banners/art-2.webp',
       width: 1800,
@@ -96,6 +132,11 @@ export const BANNERS: Banner[] = [
     cta: { label: 'My bets', href: '/my-bets' },
     image: '/images/banners/cash-out.png',
     imageKb: 300,
+    artworkSet: promoArtwork(
+      'cash-out',
+      'Cash Out: lock in your winnings before full time. My bets. On eligible tickets, the offer can change while matches play, 21+, bet responsibly.',
+      { mobile: 13, tablet: 34, laptop: 52, large: 65 },
+    ),
     artwork: {
       src: '/images/banners/art-1.webp',
       width: 1800,
