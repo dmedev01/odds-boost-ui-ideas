@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { AuthForm } from '@/components/auth/auth-form'
+import { safeNextPath } from '@/lib/data/virtuals'
 import { getSession } from '@/lib/session'
 
 export const metadata: Metadata = { title: 'Log in' }
 
-export default async function SignInPage() {
-  const session = await getSession()
-  if (session?.user) redirect('/')
-  return <AuthForm mode="sign-in" />
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  const [session, { next }] = await Promise.all([getSession(), searchParams])
+  const nextPath = safeNextPath(next)
+  if (session?.user) redirect(nextPath ?? '/')
+  return <AuthForm mode="sign-in" next={nextPath} />
 }

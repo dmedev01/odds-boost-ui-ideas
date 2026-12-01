@@ -1,53 +1,32 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Clock } from 'lucide-react'
-import { PageHeader } from '@/components/site/page-header'
 import { PromoSlot } from '@/components/site/promo-slot'
-import { RocketCrash } from '@/components/virtuals/rocket-crash'
-import { VIRTUAL_GAMES } from '@/lib/data/catalog'
+import { VirtualsLobby } from '@/components/virtuals/virtuals-lobby'
+import { getProvider, parseVirtualType } from '@/lib/data/virtuals'
+import { getSession } from '@/lib/session'
 import { isProductEnabled } from '@/lib/site-config'
 
 export const metadata: Metadata = { title: 'Virtuals & crash games' }
 
-const CATEGORIES = ['Crash', 'Virtual Sports', 'Instant Win'] as const
-
-export default function VirtualsPage() {
+export default async function VirtualsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!isProductEnabled('virtuals')) notFound()
+  const [params, session] = await Promise.all([searchParams, getSession()])
+  const providerParam = typeof params.provider === 'string' && getProvider(params.provider) ? params.provider : null
+  const query = typeof params.q === 'string' ? params.q.slice(0, 60) : ''
+
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        eyebrow="Powered by Eurovirtual"
-        title="Virtuals & Crash"
-        description="Non-stop virtual leagues, races and crash games. Rounds settle in seconds, 24/7."
-        image="/images/virtuals.png"
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-black">Virtuals</h1>
+      <VirtualsLobby
+        guest={!session?.user}
+        initialType={parseVirtualType(params.type)}
+        initialProvider={providerParam}
+        initialQuery={query}
       />
-
       <PromoSlot placement="virtuals" />
-
-      <RocketCrash />
-
-      {CATEGORIES.map((cat) => (
-        <section key={cat} aria-labelledby={`cat-${cat}`} className="flex flex-col gap-3">
-          <h2 id={`cat-${cat}`} className="text-lg font-black">
-            {cat}
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-            {VIRTUAL_GAMES.filter((g) => g.category === cat).map((g) => (
-              <li key={g.id} className="flex flex-col gap-2 rounded-xl bg-surface p-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-extrabold">{g.name}</h3>
-                  <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-extrabold uppercase">Eurovirtual</span>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground">{g.description}</p>
-                <p className="mt-auto flex items-center gap-1 text-xs font-bold text-primary">
-                  <Clock className="size-3" aria-hidden="true" />
-                  {g.cycle}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
+        21+ · Results are random and decided by the provider · Play responsibly
+      </p>
     </div>
   )
 }

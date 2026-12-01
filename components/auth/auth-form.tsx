@@ -9,7 +9,7 @@ import { authClient } from '@/lib/auth-client'
 const field =
   'h-11 w-full rounded-lg bg-surface-2 px-3 text-sm font-semibold outline-none ring-1 ring-border placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary'
 
-export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
+export function AuthForm({ mode, next }: { mode: 'sign-in' | 'sign-up'; next?: string | null }) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -38,7 +38,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       setError(signUp ? 'Could not create your account. Please check your details.' : 'Invalid email or password.')
       return
     }
-    router.push('/')
+    router.push(next ?? '/')
     router.refresh()
   }
 
@@ -90,7 +90,10 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       </form>
       <p className="text-center text-sm text-muted-foreground">
         {signUp ? 'Already have an account? ' : 'New here? '}
-        <Link href={signUp ? '/sign-in' : '/sign-up'} className="font-bold text-primary">
+        <Link
+          href={`${signUp ? '/sign-in' : '/sign-up'}${next ? `?next=${encodeURIComponent(next)}` : ''}`}
+          className="font-bold text-primary"
+        >
           {signUp ? 'Log in' : 'Join now'}
         </Link>
       </p>
