@@ -102,7 +102,7 @@ export function BannerCarousel({
       <ul
         ref={trackRef}
         onScroll={onScroll}
-        className="no-scrollbar -mx-3 flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto px-3 md:gap-3 lg:mx-0 lg:scroll-px-0 lg:px-0"
+        className="no-scrollbar -mx-3 flex snap-x snap-mandatory scroll-px-3 gap-1.5 overflow-x-auto px-3 md:gap-3 lg:mx-0 lg:scroll-px-0 lg:px-0"
       >
         {slides.map((slide, i) => (
           <li
@@ -110,7 +110,7 @@ export function BannerCarousel({
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${count}: ${slide.title}`}
             className={cn(
-              'w-[86%] shrink-0 snap-center transition-opacity duration-300 lg:w-[90%]',
+              'w-[94%] shrink-0 snap-center transition-opacity duration-300 lg:w-[95%]',
               i === index ? 'opacity-100' : 'opacity-50',
             )}
           >
@@ -170,8 +170,8 @@ export function BannerCarousel({
 
 // Only the file for the current screen is shown; lazy images hidden with display:none are not downloaded.
 const SCREEN_CLASSES: { screen: BannerScreen; className: string; sizes: string }[] = [
-  { screen: 'mobile', className: 'md:hidden', sizes: '88vw' },
-  { screen: 'tablet', className: 'hidden md:block lg:hidden', sizes: '88vw' },
+  { screen: 'mobile', className: 'md:hidden', sizes: '94vw' },
+  { screen: 'tablet', className: 'hidden md:block lg:hidden', sizes: '94vw' },
   { screen: 'laptop', className: 'hidden lg:block 2xl:hidden', sizes: '900px' },
   { screen: 'large', className: 'hidden 2xl:block', sizes: '1200px' },
 ]
