@@ -57,23 +57,34 @@ export function BannerCarousel({
 
   if (count === 0) return null
 
-  const slideWidth = () => {
-    const track = trackRef.current
-    const first = track?.firstElementChild as HTMLElement | null
-    if (!track || !first) return 1
-    return first.offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0')
-  }
+  // First and last slides sit flush with the page edge; middle slides are centred so both neighbours peek.
+  const centredLeft = (track: HTMLElement, slide: HTMLElement) =>
+    slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2
 
   const onScroll = () => {
     const track = trackRef.current
     if (!track) return
-    const next = Math.round(track.scrollLeft / slideWidth())
-    setIndex(Math.min(Math.max(next, 0), slides.length - 1))
+    const items = Array.from(track.children) as HTMLElement[]
+    const maxLeft = track.scrollWidth - track.clientWidth
+    let nearest = 0
+    let best = Infinity
+    items.forEach((item, i) => {
+      const target = Math.min(Math.max(centredLeft(track, item), 0), maxLeft)
+      const distance = Math.abs(target - track.scrollLeft)
+      if (distance < best) {
+        best = distance
+        nearest = i
+      }
+    })
+    setIndex(nearest)
   }
 
   const goTo = (target: number) => {
+    const track = trackRef.current
     const clamped = Math.min(Math.max(target, 0), slides.length - 1)
-    trackRef.current?.scrollTo({ left: clamped * slideWidth(), behavior: 'smooth' })
+    const slide = track?.children[clamped] as HTMLElement | undefined
+    if (!track || !slide) return
+    track.scrollTo({ left: centredLeft(track, slide), behavior: 'smooth' })
   }
 
   return (
@@ -91,7 +102,7 @@ export function BannerCarousel({
       <ul
         ref={trackRef}
         onScroll={onScroll}
-        className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-[7%] md:gap-3 lg:mx-0 lg:px-[5%]"
+        className="no-scrollbar -mx-3 flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto px-3 md:gap-3 lg:mx-0 lg:scroll-px-0 lg:px-0"
       >
         {slides.map((slide, i) => (
           <li
@@ -161,11 +172,11 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
   const { artwork } = banner
   if (artwork) {
     const phone = banner.mobileArtwork ?? artwork
-    // Artwork spec: mobile 360x92, tablet 768x195, laptop 1140x290, large 1440x366.
+    // Artwork spec: mobile 360x120, tablet 768x230, laptop 1140x330, large 1440x400.
     return (
       <Link
         href={banner.cta.href}
-        className="block aspect-[360/92] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/195] lg:aspect-[1140/290] 2xl:aspect-[1440/366]"
+        className="block aspect-[360/120] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
       >
         <LiteImage
           kb={phone.kb}

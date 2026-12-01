@@ -14,7 +14,7 @@ export function BoostBanner({ eyebrow, headline, odds, detail, cta }: BoostBanne
   return (
     <Link
       href="/boosts"
-      className="relative flex aspect-[360/92] overflow-hidden rounded-xl bg-brand text-secondary-foreground ring-1 ring-border hover:ring-primary md:aspect-[768/195] lg:aspect-[1140/290] 2xl:aspect-[1440/366]"
+      className="relative flex aspect-[360/120] overflow-hidden rounded-xl bg-brand text-secondary-foreground ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
     >
       <LiteImage
         kb={380}
