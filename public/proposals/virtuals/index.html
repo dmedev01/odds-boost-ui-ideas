@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtuals – UI proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#14112f;--card:#1e1a45;--muted:#272257;--accent:#312b6b;--border:#322c6e;--brand:#4e4294;--primary:#ec640f;--fg:#fff;--mfg:#aba6d6;--ok:#22c55e;--bad:#f87171}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;padding:24px 16px 48px}
+  .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+  h1{font-size:24px;font-weight:900;line-height:1.2}
+  .lead{color:var(--mfg);max-width:700px;font-size:14px}
+  .pick{display:flex;flex-wrap:wrap;gap:8px}
+  .pick button{font:inherit;font-weight:800;font-size:13px;color:var(--mfg);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:7px 14px;cursor:pointer}
+  .pick button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+  .phone{width:360px;max-width:100%;flex-shrink:0;border:1px solid var(--border);border-radius:28px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;height:740px}
+  .desk{width:100%;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg)}
+  .notes{flex:1;min-width:280px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+  .notes h2{font-size:17px;font-weight:900}
+  .notes p,.notes li{color:var(--mfg)}
+  .notes ul,.notes ol{display:flex;flex-direction:column;gap:6px;padding-left:18px}
+  .notes b{color:#fff}
+  .notes code,.url code{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#fff;background:var(--accent);border-radius:5px;padding:1px 5px}
+  .q{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .q h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mfg);font-weight:800}
+  .q li{font-size:13px}
+  table{border-collapse:collapse;font-size:13px;width:100%}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mfg)}
+  td{color:var(--mfg)} td:first-child{white-space:nowrap}
+  .bad{color:var(--bad);font-weight:800}
+  /* app chrome */
+  .url{display:flex;align-items:center;gap:6px;background:#0d0b22;padding:7px 12px;font-size:12px;color:var(--mfg)}
+  .url span{flex:1;background:var(--card);border-radius:999px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .url b{color:#fff;font-weight:700}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg)}
+  .logo{display:flex;align-items:center;gap:6px;font-weight:900;font-style:italic;font-size:17px}
+  .logo i{width:26px;height:26px;border-radius:7px;background:var(--primary);display:grid;place-items:center;font-style:normal;font-size:15px}
+  .bal{background:var(--accent);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+  .btn{font:inherit;font-weight:800;border:0;border-radius:10px;background:var(--primary);color:#fff;padding:10px 14px;font-size:14px;cursor:pointer;text-align:center}
+  .btn.ghost{background:var(--accent)}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  .scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:12px}
+  .scroll::-webkit-scrollbar{display:none}
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:13px;color:var(--mfg)}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .chips span{flex-shrink:0;font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--border);color:var(--mfg);display:flex;gap:6px;align-items:center}
+  .chips span.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .chips em{font-style:normal;font-size:11px;opacity:.75}
+  .ph{display:flex;align-items:center;gap:10px}
+  .pl{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:13px;flex-shrink:0}
+  .ph .t{flex:1;display:flex;flex-direction:column;line-height:1.25}
+  .ph .t b{font-size:15px;font-weight:900}
+  .ph .t span{font-size:12px;color:var(--mfg)}
+  .ph a{font-size:12px;font-weight:800;color:var(--primary);text-decoration:none;white-space:nowrap}
+  .row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px;scroll-snap-type:x mandatory}
+  .row .tile{width:42%;flex-shrink:0;scroll-snap-align:start}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .art{aspect-ratio:16/11;background:var(--muted) center/cover no-repeat;position:relative}
+  .art .tag{position:absolute;left:6px;top:6px;font-size:10px;font-weight:900;background:rgba(20,17,47,.85);border-radius:6px;padding:2px 6px}
+  .tile .meta{padding:8px 9px 10px;display:flex;flex-direction:column;gap:1px}
+  .tile .meta b{font-size:13px;line-height:1.3}
+  .tile .meta span{font-size:11px;color:var(--mfg)}
+  .rg{font-size:11px;color:var(--mfg);text-align:center}
+  .bottom{display:flex;justify-content:space-around;border-top:1px solid var(--border);padding:8px 0 10px;font-size:10px;font-weight:800;color:var(--mfg)}
+  .bottom .on{color:var(--primary)}
+  .crumb{font-size:12px;color:var(--mfg);display:flex;gap:6px;align-items:center}
+  .crumb b{color:#fff}
+  /* game */
+  .gbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--border)}
+  .ib{width:32px;height:32px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-weight:900;flex-shrink:0}
+  .ib svg{width:16px;height:16px}
+  .gbar .t{flex:1;display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .gbar .t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gbar .t span{font-size:11px;color:var(--mfg)}
+  .frame{flex:1;background:#0d0b22 center/cover no-repeat;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+  .frame .lbl{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(13,11,34,.8);padding:3px 8px;border-radius:6px;color:var(--mfg);white-space:nowrap}
+  .gfoot{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:11px;color:var(--mfg);border-top:1px solid var(--border);background:var(--card)}
+  .gfoot b{color:#fff;font-variant-numeric:tabular-nums}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);border-radius:18px 18px 0 0;padding:14px 14px 18px;display:flex;flex-direction:column;gap:10px}
+  .sheet .h{width:36px;height:4px;border-radius:4px;background:var(--accent);align-self:center}
+  .sheet .link{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mfg)}
+  .sheet .link span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ok{font-size:12px;color:var(--ok);font-weight:800}
+  .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+  .center h3{font-size:18px;font-weight:900}
+  .center p{font-size:14px;color:var(--mfg);max-width:270px}
+  .center .btn{width:100%;max-width:270px}
+  /* v2 */
+  .v2img{width:300px;max-width:100%;border:1px solid var(--border);border-radius:20px;display:block}
+  /* desktop */
+  .dtop{display:flex;align-items:center;justify-content:space-between;padding:10px 18px}
+  .dnav{background:var(--brand);display:flex;gap:20px;padding:9px 18px;font-size:13px;font-weight:800;overflow:hidden}
+  .dnav .on{color:#fff;border-bottom:2px solid var(--primary)}
+  .dnav span{color:#e5e2ff;white-space:nowrap}
+  .dbody{display:flex;gap:16px;padding:16px 18px}
+  .dside{width:190px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;align-self:flex-start}
+  .dbox{background:var(--card);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700}
+  .dbox h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mfg);padding:2px 8px 6px}
+  .dbox span{padding:6px 8px;border-radius:8px;color:var(--mfg);display:flex;justify-content:space-between}
+  .dbox span.on{background:var(--accent);color:#fff}
+  .dmain{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .dmain .grid{grid-template-columns:repeat(5,1fr)}
+  .trio{display:flex;gap:16px;flex-wrap:wrap}
+  .trio figure{display:flex;flex-direction:column;gap:8px}
+  .trio figcaption{font-size:13px;font-weight:800;color:var(--mfg)}
+  .trio .phone{width:340px;height:680px}
+  .demo{font-size:11px;font-weight:900;letter-spacing:.06em;background:#facc15;color:#14112f;border-radius:6px;padding:3px 7px}
+  .dbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#3a3200;color:#fde68a;font-size:12px}
+  .dbar b{color:#fde68a}
+  .art .tag.dm{left:auto;right:6px;background:#facc15;color:#14112f}
+  .hidden{display:none!important}
+  @media (max-width:760px){.dside{display:none}.dmain .grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>Virtuals – what bettors see on V4</h1>
+    <p class="lead">Based on the V2 page at test.wandabet.cm/euro-virtual. Games are grouped by provider, and every game has its own link, so the back button, sharing, banners and push notifications all open the right game. One tap opens a game. Shown in the site's dark theme, phone first. The games are the 7 that V2 has today.</p>
+  </header>
+
+  <nav class="pick" aria-label="Screens">
+    <button aria-pressed="true" data-s="v2">V2 today</button>
+    <button aria-pressed="false" data-s="lobby">1. Lobby by provider</button>
+    <button aria-pressed="false" data-s="prov">2. Provider page</button>
+    <button aria-pressed="false" data-s="game">3. Game from a link</button>
+    <button aria-pressed="false" data-s="guest">4. Logged out + demo</button>
+    <button aria-pressed="false" data-s="gone">5. Link to a missing game</button>
+    <button aria-pressed="false" data-s="desk">6. Desktop lobby</button>
+  </nav>
+
+  <!-- V2 -->
+  <section class="stage" data-v="v2">
+    <img class="v2img" src="./v2/lobby.jpg" alt="V2 Euro Virtuals page on a phone: search, All Games / Crash Games / Virtual Sport chips, and game tiles with Demo and Play buttons">
+    <div class="notes">
+      <h2>What V2 does today</h2>
+      <table>
+        <thead><tr><th>Area</th><th>V2</th><th>Problem for the player</th></tr></thead>
+        <tbody>
+          <tr><td>Grouping</td><td>By type only: Crash Games, Virtual Sport</td><td>There's no way to see or filter by provider. Some games are in the wrong group: <b>Euro World Cup</b> (football) is under Crash and <b>AviaRa</b> (crash) is under Virtual Sport.</td></tr>
+          <tr><td>Opening a game</td><td>Opens in a full-screen overlay. The address stays <code>/euro-virtual?context=virtual</code></td><td><span class="bad">No direct link.</span> You can't share a game, bookmark it, or link to it from a banner or a push. Refreshing drops you back on the lobby.</td></tr>
+          <tr><td>Back button</td><td>Leaves the page</td><td>Players expect it to close the game.</td></tr>
+          <tr><td>Two buttons per tile</td><td>Demo + Play</td><td>The tap target is small, and it isn't clear which one uses money. Demo shows on every tile, even if a provider has no demo.</td></tr>
+          <tr><td>Errors</td><td>The provider's raw error page shows (we got a CloudFront 403 in Demo)</td><td>A technical page with no way back and no word about the balance.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 1 LOBBY -->
+  <section class="stage hidden" data-v="lobby">
+    <div class="phone">
+      <div class="url"><span><b>wandabet.cm</b>/virtuals</span></div>
+      <div class="top"><div class="logo"><i>W</i>wandabet</div><div class="bal">12 500 FCFA</div></div>
+      <div class="scroll">
+        <h2 style="font-size:20px;font-weight:900">Virtuals</h2>
+        <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search games or providers</div>
+        <div class="chips" aria-label="Type"><span class="on">All</span><span>Crash</span><span>Virtual sports</span></div>
+        <div data-provsections="phone"></div>
+        <p class="rg">21+ · Results are random and decided by the provider · Play responsibly</p>
+      </div>
+      <div class="bottom"><span>Home</span><span>Sports</span><span>Jackpot</span><span class="on">Virtuals</span><span>My Bets</span></div>
+    </div>
+    <div class="notes">
+      <h2>Lobby, grouped by provider</h2>
+      <ul>
+        <li><b>One section per provider:</b> logo, name, number of games, and "See all" to open that provider's page.</li>
+        <li><b>Each row scrolls sideways</b> with the next tile partly showing, so players can tell there's more, the same as the home banners. A provider with one game shows just that tile.</li>
+        <li><b>The type chips still work</b> (All / Crash / Virtual sports) and filter inside each provider. A provider with nothing left after filtering is hidden.</li>
+        <li><b>Search</b> matches game and provider names.</li>
+        <li><b>One tap opens the game.</b> The tile is the button. No Demo/Play pair. For logged-out players, the free demo is offered on the game page (see screen 4).</li>
+        <li><b>Every filter is in the link</b> too: <code>/virtuals?type=crash</code>.</li>
+      </ul>
+      <div class="q"><h3>Open decisions</h3><ul><li>Provider order: by most played, or a fixed order set in the back office?</li><li>Provider names come from the game feed. Spribe for Aviator is known; confirm the provider for AviaRa and for the Euro Virtuals games.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 2 PROVIDER PAGE -->
+  <section class="stage hidden" data-v="prov">
+    <div class="phone">
+      <div class="url"><span><b>wandabet.cm</b>/virtuals/euro-virtuals</span></div>
+      <div class="top"><div class="logo"><i>W</i>wandabet</div><div class="bal">12 500 FCFA</div></div>
+      <div class="scroll">
+        <div class="crumb"><span>Virtuals</span>&rsaquo;<b>Euro Virtuals</b></div>
+        <div class="ph" data-provhead="euro"></div>
+        <div class="chips"><span class="on">All <em>5</em></span><span>Crash <em>1</em></span><span>Virtual sports <em>4</em></span></div>
+        <div class="grid" data-provgrid="euro"></div>
+        <div class="sec" style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:15px;font-weight:900">Other providers</h3></div>
+        <div class="chips"><span>Spribe <em>1</em></span><span>Provider TBC <em>1</em></span></div>
+      </div>
+      <div class="bottom"><span>Home</span><span>Sports</span><span>Jackpot</span><span class="on">Virtuals</span><span>My Bets</span></div>
+    </div>
+    <div class="notes">
+      <h2>Provider page</h2>
+      <p>Opened from "See all" or shared as a link, for example a banner for a new provider launch.</p>
+      <ul>
+        <li>The provider's own games in a 2-column grid, with the same type chips showing counts.</li>
+        <li>A short "Other providers" row at the bottom, so it never dead-ends.</li>
+        <li>The breadcrumb and the back button both return to the lobby at the same scroll position.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 GAME FROM LINK -->
+  <section class="stage hidden" data-v="game">
+    <div class="phone">
+      <div class="url"><span><b>wandabet.cm</b>/virtuals/spribe/aviator</span></div>
+      <div class="gbar">
+        <span class="ib" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></span>
+        <div class="t"><b>Aviator</b><span>Spribe · Real money</span></div>
+        <span class="bal">12 500 FCFA</span>
+        <span class="ib" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></span>
+      </div>
+      <div class="frame" style="background-image:url(./img/plane.jpg)">
+        <span class="lbl">Provider game loads here</span>
+        <div class="sheet">
+          <span class="h"></span>
+          <b style="font-size:15px">Share Aviator</b>
+          <div class="link"><span>wandabet.cm/virtuals/spribe/aviator</span><span class="btn sm">Copy</span></div>
+          <span class="ok">Link copied</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><span class="btn ghost sm" style="padding:9px">WhatsApp</span><span class="btn ghost sm" style="padding:9px">More…</span></div>
+        </div>
+      </div>
+      <div class="gfoot"><span>Playing for <b data-up>00:00</b></span><span>Limits &amp; time-out</span></div>
+    </div>
+    <div class="notes">
+      <h2>A game opened from a direct link</h2>
+      <p>Each game is its own page, not an overlay. Opening it from the lobby, a banner, a push, WhatsApp or a bookmark all land here.</p>
+      <ul>
+        <li><b>The link names the provider and the game:</b> <code>/virtuals/spribe/aviator</code>. It's short and readable and stays the same over time.</li>
+        <li><b>Back</b> (on screen or the phone's button) returns to wherever the player came from. Opened from outside the site, it goes to the lobby.</li>
+        <li><b>Refresh</b> reloads the same game.</li>
+        <li><b>Share</b> uses the phone's share menu. On desktop it copies the link and shows "Link copied".</li>
+        <li>The provider game fills the space between a thin top bar (back, name, provider, "Real money", balance, share) and a session-time line.</li>
+      </ul>
+      <table>
+        <thead><tr><th>Link</th><th>Opens</th></tr></thead>
+        <tbody>
+          <tr><td><code>/virtuals</code></td><td>Lobby</td></tr>
+          <tr><td><code>/virtuals?type=crash</code></td><td>Lobby filtered to crash games</td></tr>
+          <tr><td><code>/virtuals/euro-virtuals</code></td><td>Provider page</td></tr>
+          <tr><td><code>/virtuals/spribe/aviator</code></td><td>The game (asks to log in if needed)</td></tr>
+          <tr><td><code>/virtuals/spribe/aviator?mode=demo</code></td><td>The free demo, if the provider has one. No login needed</td></tr>
+        </tbody>
+      </table>
+      <div class="q"><h3>Open decisions</h3><ul><li>Do virtual bets show up in My Bets?</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 4 GUEST -->
+  <section class="hidden" data-v="guest" style="display:flex;flex-direction:column;gap:16px">
+    <div class="trio">
+      <figure>
+        <figcaption>A · Game has a demo</figcaption>
+        <div class="phone">
+          <div class="url"><span><b>wandabet.cm</b>/virtuals/spribe/aviator</span></div>
+          <div class="gbar">
+            <span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></span>
+            <div class="t"><b>Aviator</b><span>Spribe</span></div>
+            <span class="btn sm">Log in</span>
+          </div>
+          <div class="frame" style="background-image:url(./img/plane.jpg)"><div class="center" style="position:absolute;inset:0;background:rgba(13,11,34,.82)">
+            <h3>Aviator</h3>
+            <p>Log in to play with your Wandabet balance, or try the free demo first.</p>
+            <span class="btn">Log in to play</span>
+            <span class="btn ghost">Try free demo</span>
+            <p style="font-size:12px">Demo uses play credits from the provider. You can&apos;t win or lose real money.</p>
+            <span class="btn ghost sm" style="background:none;color:var(--mfg)">Create account</span>
+            <p style="font-size:11px">21+ only</p>
+          </div></div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>B · Demo running</figcaption>
+        <div class="phone">
+          <div class="url"><span><b>wandabet.cm</b>/virtuals/spribe/aviator?mode=demo</span></div>
+          <div class="gbar">
+            <span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></span>
+            <div class="t"><b>Aviator</b><span>Spribe</span></div>
+            <span class="demo">DEMO</span>
+          </div>
+          <div class="dbar"><span><b>Free demo.</b> No real money.</span><span class="btn sm">Play for real</span></div>
+          <div class="frame" style="background-image:url(./img/plane.jpg)"><span class="lbl">Provider demo loads here</span></div>
+          <div class="gfoot"><span>Demo credits are not your balance</span><span>Log in</span></div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>C · Game has no demo</figcaption>
+        <div class="phone">
+          <div class="url"><span><b>wandabet.cm</b>/virtuals/provider/aviara</span></div>
+          <div class="gbar">
+            <span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></span>
+            <div class="t"><b>AviaRa</b><span>Provider TBC</span></div>
+            <span class="btn sm">Log in</span>
+          </div>
+          <div class="frame" style="background-image:url(./img/plane.jpg);filter:hue-rotate(120deg)"><div class="center" style="position:absolute;inset:0;background:rgba(13,11,34,.82);filter:hue-rotate(-120deg)">
+            <h3>Log in to play AviaRa</h3>
+            <p>This game has no free demo. After you log in, it opens straight away.</p>
+            <span class="btn">Log in to play</span><span class="btn ghost">Create account</span>
+            <p style="font-size:11px">21+ only</p>
+          </div></div>
+        </div>
+      </figure>
+    </div>
+    <div class="notes">
+      <h2>Direct link while logged out, with demo</h2>
+      <ul>
+        <li><b>Logged-out players can play the demo</b> when the provider offers one. Whether a game has a demo comes from the provider feed, per game.</li>
+        <li><b>A:</b> the link opens the game page. "Log in to play" is the main button, "Try free demo" sits right under it. One game page, no Demo/Play pair on every tile.</li>
+        <li><b>B:</b> the demo has its own link (<code>?mode=demo</code>), so a banner or a shared link can open the demo directly. A "DEMO" tag and a "Free demo. No real money." strip stay on screen the whole time, so it's never confused with real play. The Wandabet balance is not shown.</li>
+        <li><b>"Play for real"</b> asks them to log in, then reloads the same game without <code>?mode=demo</code>.</li>
+        <li><b>C:</b> games without a demo just ask the player to log in. A demo link to such a game opens this screen.</li>
+        <li>After logging in or signing up, the player lands back on the same game. The lobby and provider pages stay browsable without logging in.</li>
+        <li>In the logged-out lobby, tiles of games with a demo show a small "Demo" tag, so players know what they can try.</li>
+      </ul>
+      <div class="q"><h3>Open decisions</h3><ul><li>Can logged-in players open demos too? Suggested: yes, from the same game page, with the same DEMO strip.</li><li>Should the 21+ age confirmation show before the demo starts? Suggested: yes, the same age notice as the rest of the site.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 5 GONE -->
+  <section class="stage hidden" data-v="gone">
+    <div class="phone">
+      <div class="url"><span><b>wandabet.cm</b>/virtuals/euro-virtuals/euro-crash</span></div>
+      <div class="gbar">
+        <span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></span>
+        <div class="t"><b>Euro Crash</b><span>Euro Virtuals</span></div>
+        <span class="bal">12 500 FCFA</span>
+      </div>
+      <div class="scroll">
+        <div class="center" style="flex:none;padding:24px 8px 8px">
+          <h3>Euro Crash isn't available right now</h3>
+          <p>It may be under maintenance or no longer offered. Your balance is safe, and any bet already placed will settle.</p>
+          <span class="btn">Try again</span>
+        </div>
+        <div class="ph"><div class="t"><b>More from Euro Virtuals</b></div><a>See all &rsaquo;</a></div>
+        <div class="row" data-row="more"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>Link to a game that's off or removed</h2>
+      <p>Old links live on in WhatsApp groups and past pushes, so they must never show a raw error.</p>
+      <ul>
+        <li>The same screen covers "provider not responding", "in maintenance" and "removed". No error codes for the player.</li>
+        <li>It says the balance is safe, then offers other games from the same provider.</li>
+        <li>If the provider itself is gone, the lobby opens instead.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 DESKTOP -->
+  <section class="stage hidden" data-v="desk">
+    <div class="desk">
+      <div class="dtop"><div class="logo"><i>W</i>wandabet</div><span class="bal">12 500 FCFA</span></div>
+      <div class="dnav"><span>Home</span><span>Sports</span><span>Live</span><span>Jackpot</span><span>Hippique</span><span class="on">Virtuals</span><span>Lotteries</span></div>
+      <div class="dbody">
+        <div class="dside">
+          <div class="search" style="padding:7px 10px">Search</div>
+          <div class="dbox"><h4>Providers</h4><span class="on">All <em style="font-style:normal">7</em></span><span>Euro Virtuals <em style="font-style:normal">5</em></span><span>Spribe <em style="font-style:normal">1</em></span><span>Provider TBC <em style="font-style:normal">1</em></span></div>
+          <div class="dbox"><h4>Type</h4><span class="on">All</span><span>Crash</span><span>Virtual sports</span></div>
+        </div>
+        <div class="dmain" data-provsections="desk"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>Desktop lobby</h2>
+      <ul>
+        <li>Providers and types become a side list with counts. Each provider section shows its games in a row of 5.</li>
+        <li>The game page on desktop hides the bet-slip column, so the provider game gets the full width.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+const P={
+  euro:{n:'Euro Virtuals',slug:'euro-virtuals',ini:'EV',bg:'#ec640f'},
+  spribe:{n:'Spribe',slug:'spribe',ini:'S',bg:'#c2283a'},
+  tbc:{n:'Provider TBC',slug:'provider',ini:'?',bg:'#4e4294'}
+};
+const G=[
+  {n:'Virtual League',p:'euro',type:'Virtual sports',img:'football'},
+  {n:'Swift League',p:'euro',type:'Virtual sports',img:'swift'},
+  {n:'Instant Football (EPL)',p:'euro',type:'Virtual sports',img:'instant'},
+  {n:'Euro World Cup',p:'euro',type:'Virtual sports',img:'worldcup'},
+  {n:'Euro Crash',p:'euro',type:'Crash',img:'crash'},
+  {n:'Aviator',p:'spribe',type:'Crash',img:'plane'},
+  {n:'AviaRa',p:'tbc',type:'Crash',img:'plane',f:'hue-rotate(120deg)',nodemo:true}
+];
+const tile=(g,guest)=>`<div class="tile"><div class="art" style="background-image:url(./img/${g.img}.jpg)${g.f?';filter:'+g.f:''}"><span class="tag">${g.type}</span>${guest&&!g.nodemo?'<span class="tag dm">Demo</span>':''}</div><div class="meta"><b>${g.n}</b><span>${P[g.p].n}</span></div></div>`;
+const games=k=>G.filter(g=>g.p===k);
+const head=(k,link=true)=>{const p=P[k],c=games(k).length;return `<span class="pl" style="background:${p.bg}">${p.ini}</span><div class="t"><b>${p.n}</b><span>${c} game${c>1?'s':''}</span></div>${link&&c>1?'<a>See all &rsaquo;</a>':''}`};
+document.querySelectorAll('[data-provsections]').forEach(el=>{
+  const desk=el.dataset.provsections==='desk';
+  el.style.cssText='display:flex;flex-direction:column;gap:14px';
+  el.innerHTML=Object.keys(P).map(k=>`<div style="display:flex;flex-direction:column;gap:10px"><div class="ph">${head(k)}</div><div class="${desk?'grid':games(k).length>1?'row':'grid'}">${games(k).map(g=>tile(g)).join('')}</div></div>`).join('');
+});
+document.querySelectorAll('[data-provhead]').forEach(el=>el.innerHTML=head(el.dataset.provhead,false));
+document.querySelectorAll('[data-provgrid]').forEach(el=>el.innerHTML=games(el.dataset.provgrid).map(g=>tile(g)).join(''));
+document.querySelectorAll('[data-row="more"]').forEach(el=>el.innerHTML=games('euro').filter(g=>g.n!=='Euro Crash').map(g=>tile(g)).join(''));
+const start=Date.now(),fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+setInterval(()=>document.querySelectorAll('[data-up]').forEach(e=>e.textContent=fmt(Math.floor((Date.now()-start)/1000)+192)),1000);
+document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.pick button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('[data-v]').forEach(s=>s.classList.toggle('hidden',s.dataset.v!==b.dataset.s));
+}));
+</script>
+</body>
+</html>

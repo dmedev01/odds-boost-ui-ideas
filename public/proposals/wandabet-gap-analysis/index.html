@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wandabet: current site vs new build</title>
+<style>
+  :root{--bg:#120f24;--card:#1d1938;--line:#2c2752;--fg:#f2f0fa;--muted:#a59fc4;--orange:#f2661a;--purple:#5b4fa8;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Geist,system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;font-size:14px;padding:20px}
+  .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+  h1{font-size:22px;line-height:1.25;text-wrap:balance}
+  h2{font-size:15px;display:flex;align-items:center;gap:8px}
+  .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);font-weight:600}
+  p.lede{color:var(--muted);max-width:70ch}
+  .score{display:flex;flex-wrap:wrap;gap:10px}
+  .score div{flex:1 1 180px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:2px}
+  .score b{font-size:26px;font-family:"Geist Mono",monospace}
+  .score span{color:var(--muted);font-size:13px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .tabs button[aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;background:#17142e}
+  td.area{color:var(--muted);font-size:12px;white-space:nowrap}
+  td.feat{font-weight:500}
+  td.note{color:var(--muted);font-size:13px}
+  .pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .yes{background:#1f3b2e;color:#7fe0a8}.no{background:#3a1f26;color:#ff8f9f}.part{background:#3a2e17;color:#ffc46b}
+  .scroll{overflow-x:auto}
+  .cols{display:flex;flex-wrap:wrap;gap:12px}
+  .col{flex:1 1 300px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .col ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .col li{padding-left:14px;position:relative;color:#d9d5ee}
+  .col li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:2px;background:var(--orange)}
+  .col.p li::before{background:var(--purple)}
+  ol.plan{list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+  ol.plan li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 48px;position:relative;counter-increment:s}
+  ol.plan li::before{content:counter(s);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:6px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+  ol.plan b{display:block}
+  ol.plan span{color:var(--muted);font-size:13px}
+  .caveat{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <span class="eyebrow">Gap analysis · test.wandabet.flexbet-software.com</span>
+    <h1>The new build wins on experience. The current site still wins on coverage and operator features.</h1>
+    <p class="lede">I went through every public page on the current site: home, live, sports, virtuals, promotions, calendar, results, how-to, rules and play limits. Then I checked each feature against the new build.</p>
+  </header>
+
+  <section class="score" aria-label="Summary">
+    <div><b id="c-both">0</b><span>Features both have</span></div>
+    <div><b id="c-new">0</b><span>Only in the new build</span></div>
+    <div><b id="c-cur">0</b><span>Only on the current site (gaps)</span></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2>Feature by feature</h2>
+    <div class="tabs" role="group" aria-label="Filter features">
+      <button aria-pressed="true" data-f="all">All</button>
+      <button aria-pressed="false" data-f="gap">Gaps to close</button>
+      <button aria-pressed="false" data-f="new">New-build advantages</button>
+      <button aria-pressed="false" data-f="both">Parity</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Area</th><th>Feature</th><th>Current site</th><th>New build</th><th>Notes</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="col">
+      <h2>UI problems on the current site</h2>
+      <ul>
+        <li>Two promo banners above the fold, both for the same 200% bonus (hero carousel plus a sidebar banner under the slip).</li>
+        <li>The hero text gets cut off at desktop width ("Wanda Double-").</li>
+        <li>An age-gate modal covers the page on every first visit, before the user has seen anything.</li>
+        <li>League names in the sidebar are truncated ("UEFA Champions L…").</li>
+        <li>Emoji fire icons on boosted odds. They render differently on each phone.</li>
+        <li>The home page is one long scroll: banner, ticker, counters, game tiles, boosts, live, last-minute, then leagues. The first odds appear about 600px down.</li>
+        <li>The live page shows only "No live matches" with no fallback to upcoming games.</li>
+      </ul>
+    </div>
+    <div class="col p">
+      <h2>What the current site does well</h2>
+      <ul>
+        <li>Booking code in the slip. In West Africa this is the main way people share bets.</li>
+        <li>A winners ticker and "4 300 online" counter for social proof.</li>
+        <li>"Last minute bets" with 45 min to 4 h filters. It is simple and works well.</li>
+        <li>Boost cards show old odds against boosted odds with an expiry countdown.</li>
+        <li>Demo mode on every virtual game lowers the barrier for first-time players.</li>
+        <li>A French/English toggle. This matters a lot in Cameroon.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2>Recommended order to close the gaps</h2>
+    <ol class="plan">
+      <li><b>Connect the Flexbet feed</b><span>The new build runs on sample data for 3 sports. The current site has 26 sports and more than 1,100 football events. Nothing else matters until real odds flow through the new UI.</span></li>
+      <li><b>French + English</b><span>This is required for the Cameroon market. The current site already has it.</span></li>
+      <li><b>Booking codes and Check Ticket</b><span>Add a short code (e.g. WB-1AIX) next to our share link, a code input in the slip, and a public ticket checker. We already generate the code, so this mostly reuses existing work.</span></li>
+      <li><b>Cash out</b><span>The current site promotes it. Users will notice if it disappears.</span></li>
+      <li><b>Wider markets</b><span>Double chance and over/under totals inline on every match row, like the current site's live grid.</span></li>
+      <li><b>Results, calendar, rules and help pages</b><span>These are mostly content pages. They matter for licensing and trust.</span></li>
+      <li><b>Live chat, notifications and the age gate</b><span>Move the age confirmation into sign-up instead of showing a modal on the first visit.</span></li>
+    </ol>
+  </section>
+
+  <p class="caveat">Not checked: anything behind login on the current site (deposits, self-control settings, bet history, cash-out flow), because I don't have a test account. Third-party games (Aviator, AviaRa, Euro Crash) come from providers; the new build has an in-house rocket-crash demo in that slot instead.</p>
+</div>
+
+<script>
+const rows=[
+ ["Navigation","Sports betting (prematch)","yes","part","New build has football, basketball, tennis on sample data; current has 26 sports"],
+ ["Navigation","Live betting","yes","yes","New build adds live clock, momentum bar, odds-drift arrows"],
+ ["Navigation","Live multiview / dashboard","yes","no","Current offers Event view, Dashboard, Multiview"],
+ ["Navigation","Virtual games","yes","part","Current: 7 provider games with demo mode. New: in-house crash demo"],
+ ["Navigation","Mega Jackpot (15 matches)","no","yes","Strong differentiator for the market"],
+ ["Navigation","Hippique (horse racing)","no","yes","Current lists horse racing only in its calendar"],
+ ["Navigation","Lotteries (draw + instant)","no","yes",""],
+ ["Navigation","Calendar","yes","no",""],
+ ["Navigation","Results","yes","no",""],
+ ["Navigation","How-to guides","yes","no","Account creation, deposit, how to bet, withdrawals"],
+ ["Bet slip","Booking code load","yes","part","New build has share links with a code; no code input field yet"],
+ ["Bet slip","Check ticket","yes","no",""],
+ ["Bet slip","Shared slip reprices to live odds","no","yes","/s/[code] page with 'Add all to my slip'"],
+ ["Bet slip","Boost Ladder (visual acca bonus)","part","yes","Current has an accumulator bonus as a promo page only"],
+ ["Bet slip","Top up from the slip (MoMo / Orange)","no","yes","No trip to a deposit page needed"],
+ ["Bet slip","Cash out","yes","no","Listed on the current promotions page"],
+ ["Bet slip","Server-side live price check","part","yes","New build rejects stale odds and shows the new price"],
+ ["Markets","1X2","yes","yes",""],
+ ["Markets","Double chance / totals inline","yes","part","New build shows one over/under column"],
+ ["Markets","Odds Boost page","yes","yes","Both show old vs boosted odds"],
+ ["Markets","Last-minute bets filter","yes","no",""],
+ ["Promotions","Promotions page","yes","yes","Current: first deposit, acca, Friday Bonanza, cash out, referral"],
+ ["Promotions","Referral bonus","yes","no",""],
+ ["Promotions","Promo placement","part","yes","Current: 2+ banners per screen. New: one slot per page"],
+ ["Account","Sign in / register","yes","yes",""],
+ ["Account","Wallet deposit / withdraw","yes","yes","Not checked behind login on the current site"],
+ ["Account","My bets / history","yes","yes",""],
+ ["Account","Self-set deposit & stake limits","part","yes","Current has a self-control page; new enforces limits server-side"],
+ ["Trust","Rules / T&C / FAQ / play limits","yes","no","Required for licensing"],
+ ["Trust","Age restriction","yes","part","Current uses a blocking modal; new checks age at sign-up"],
+ ["Trust","Live chat support","yes","no",""],
+ ["Trust","Winners ticker / online counter","yes","no","Social proof. Consider adding, kept small"],
+ ["UX","French / English","yes","no","Critical for Cameroon"],
+ ["UX","Dark / light theme","yes","part","New build is dark only"],
+ ["UX","Notifications","yes","no",""],
+ ["UX","Data-saver mode","no","yes","Hides images, slows polling; good for 3G users"],
+ ["UX","Mobile bottom nav + slip drawer","part","yes",""],
+];
+const label={yes:"Yes",no:"No",part:"Partial"};
+const kind=r=>r[2]!=="no"&&r[3]==="no"?"gap":(r[2]==="no"||(r[2]==="part"&&r[3]==="yes"))?"new":(r[2]==="yes"&&r[3]==="part")?"gap":"both";
+const tb=document.getElementById("rows");
+function render(f){
+  tb.innerHTML=rows.filter(r=>f==="all"||kind(r)===f).map(r=>`<tr><td class="area">${r[0]}</td><td class="feat">${r[1]}</td><td><span class="pill ${r[2]}">${label[r[2]]}</span></td><td><span class="pill ${r[3]}">${label[r[3]]}</span></td><td class="note">${r[4]}</td></tr>`).join("");
+}
+const c={gap:0,new:0,both:0};rows.forEach(r=>c[kind(r)]++);
+document.getElementById("c-cur").textContent=c.gap;
+document.getElementById("c-new").textContent=c.new;
+document.getElementById("c-both").textContent=c.both;
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  render(b.dataset.f);
+}));
+render("all");
+</script>
+</body>
+</html>

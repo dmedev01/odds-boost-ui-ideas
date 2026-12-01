@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prediction League – UI proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#14112f; --card:#1e1a45; --muted:#272257; --accent:#312b6b; --border:#322c6e;
+    --fg:#ffffff; --mfg:#aba6d6; --primary:#ec640f; --secondary:#4e4294; --success:#12c454; --danger:#f0564b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;font-size:14px}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:20px}
+  .intro h1{font-size:22px;font-weight:900;line-height:1.2}
+  .intro p{color:var(--mfg);max-width:680px;margin-top:6px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-weight:700;font-size:13px;color:var(--mfg)}
+  .tab[aria-selected="true"]{background:var(--secondary);color:var(--fg);border-color:var(--secondary)}
+  .stage{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+  .phone{width:360px;max-width:100%;height:720px;border-radius:28px;border:1px solid var(--border);background:var(--bg);overflow:hidden;display:flex;flex-direction:column;flex-shrink:0;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .notes{flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px}
+  .notes h2{font-size:17px;font-weight:800}
+  .notes ul{display:flex;flex-direction:column;gap:8px;padding-left:18px;color:var(--mfg)}
+  .notes li strong{color:var(--fg)}
+  .note-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+  .note-box h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mfg);font-weight:800;margin-bottom:6px}
+
+  /* phone chrome */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--secondary)}
+  .topbar .t{font-weight:900;font-size:15px}
+  .pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14)}
+  .scr{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .nav{display:flex;border-top:1px solid var(--border);background:var(--card)}
+  .nav button{flex:1;padding:8px 0 10px;font-size:11px;font-weight:700;color:var(--mfg);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .nav button[aria-current="page"]{color:var(--primary)}
+  .nav svg{width:20px;height:20px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lbl{font-size:12px;color:var(--mfg);font-weight:600}
+  .big{font-size:26px;font-weight:900;line-height:1.1}
+  .h{font-weight:800;font-size:15px}
+  .bar{height:8px;border-radius:99px;background:var(--muted);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--primary);border-radius:99px}
+  .btn{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;padding:11px;border-radius:10px;background:var(--primary);font-weight:800}
+  .btn.ghost{background:var(--muted);color:var(--fg)}
+  .btn[disabled]{background:var(--muted);color:var(--mfg);cursor:not-allowed}
+  .chips{display:flex;gap:6px;overflow-x:auto}
+  .chip{flex-shrink:0;padding:5px 11px;border-radius:999px;background:var(--muted);font-size:12px;font-weight:700;color:var(--mfg)}
+  .chip.on{background:var(--secondary);color:var(--fg)}
+  .opts{display:grid;gap:6px}
+  .opts.c3{grid-template-columns:repeat(3,1fr)}
+  .opts.c2{grid-template-columns:repeat(2,1fr)}
+  .opt{padding:9px 6px;border-radius:9px;background:var(--muted);font-weight:700;font-size:13px;text-align:center;border:1px solid transparent}
+  .opt.sel{background:rgba(236,100,15,.16);border-color:var(--primary);color:var(--fg)}
+  .opt[disabled]{opacity:.55;cursor:not-allowed}
+  .q{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .pts{font-size:12px;font-weight:800;color:var(--primary)}
+  .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+  .tag.ok{background:rgba(18,196,84,.15);color:var(--success)}
+  .tag.no{background:rgba(240,86,75,.15);color:var(--danger)}
+  .tag.void{background:var(--muted);color:var(--mfg)}
+  .tag.wait{background:rgba(78,66,148,.4);color:#d6d1ff}
+  .tag.lock{background:var(--muted);color:var(--mfg)}
+  .small{font-size:12px;color:var(--mfg)}
+  .seg{display:flex;background:var(--muted);border-radius:10px;padding:3px}
+  .seg button{flex:1;padding:6px;border-radius:8px;font-size:12px;font-weight:800;color:var(--mfg)}
+  .seg button.on{background:var(--secondary);color:var(--fg)}
+  .lb{display:flex;flex-direction:column}
+  .lb .r{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border)}
+  .lb .r:last-child{border-bottom:0}
+  .rk{width:26px;font-weight:900;color:var(--mfg);text-align:center}
+  .av{width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+  .me{background:rgba(236,100,15,.12);border:1px solid var(--primary);border-radius:12px}
+  .tier{display:flex;align-items:center;gap:10px}
+  .tier .ic{width:38px;height:38px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tier .ic svg{width:20px;height:20px;color:var(--primary)}
+  .tier .mid{flex:1;min-width:0}
+  .tier .cta{padding:7px 12px;border-radius:9px;background:var(--primary);font-weight:800;font-size:12px;white-space:nowrap}
+  .tier .cta[disabled]{background:var(--muted);color:var(--mfg)}
+  .sheet-bg{position:absolute;inset:0;background:rgba(10,8,30,.7);display:none;align-items:flex-end}
+  .sheet-bg.open{display:flex}
+  .sheet{width:100%;background:var(--card);border-top-left-radius:20px;border-top-right-radius:20px;padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--border)}
+  .kv{display:flex;flex-direction:column;gap:6px}
+  .kv div{display:flex;justify-content:space-between;font-size:13px}
+  .kv span:first-child{color:var(--mfg)}
+  .banner{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:13px}
+  .banner.info{background:rgba(78,66,148,.35);border:1px solid var(--secondary)}
+  .banner.warn{background:rgba(240,86,75,.12);border:1px solid rgba(240,86,75,.5)}
+  .banner.ok{background:rgba(18,196,84,.12);border:1px solid rgba(18,196,84,.5)}
+  .div-list{display:flex;flex-direction:column;gap:6px}
+  .div-item{display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--muted);font-size:13px;font-weight:700}
+  .div-item.cur{background:rgba(236,100,15,.14);border:1px solid var(--primary)}
+  .div-item.done{color:var(--mfg)}
+
+  /* V4 site chrome */
+  .v4h{order:-3;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--border)}
+  .v4h .logo{width:28px;height:28px;border-radius:7px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:900}
+  .v4h .wm{font-weight:900;font-style:italic;font-size:17px;flex:1}
+  .v4h .bal{font-size:12px;font-weight:800;padding:5px 10px;border-radius:8px;background:var(--muted)}
+  .topbar{order:-2}
+  .ltabs{order:-1;display:flex;gap:4px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--border);overflow-x:auto}
+  .ltabs button{flex-shrink:0;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;color:var(--mfg)}
+  .ltabs button[aria-current="page"]{background:var(--primary);color:var(--fg)}
+  .scr{order:0}
+  .nav{order:1}
+  @media (max-width:640px){ .phone{height:680px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <h1>Prediction League – what bettors see on V4</h1>
+    <p>Six player screens inside the Wandabet V4 site, designed for phones first and shown in the site's dark theme. Pick a screen below, or use the league tabs inside the phone. Every number is example data until the business sets points, tiers and caps.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Screens" id="tabs"></div>
+
+  <div class="stage">
+    <div id="frame"></div>
+    <aside class="notes" id="notes" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>',
+  pred:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+  lb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11M16 21V7M12 21V3"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>',
+  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+  ticket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z"/></svg>',
+  rocket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19c0-3 2-5 2-5l3 3s-2 2-5 2zM14 4c4 0 6 2 6 6l-7 7-6-6z"/></svg>',
+};
+
+const state = { screen:'home', picks:{q1:'1', q2:'Yes'}, period:'Week', sheet:null, redeemStep:'confirm' };
+
+const screens = [
+  {id:'home', label:'1. League home'},
+  {id:'predict', label:'2. Predict'},
+  {id:'results', label:'3. My results'},
+  {id:'leaderboard', label:'4. Leaderboard'},
+  {id:'rewards', label:'5. Rewards'},
+  {id:'profile', label:'6. Division'},
+];
+
+const notes = {
+  home:['League home','Answers "what can I do today, and where do I stand?" before anything else.',[
+    '<strong>Free to play</strong> is said once, at the top. No stake field appears anywhere in the league.',
+    '<strong>Two balances, labelled clearly:</strong> "Ready to spend" and "Waiting for full time". This matches the rule that points unlock after full time plus a delay, so a player never wonders why they can\'t redeem.',
+    '<strong>One main action:</strong> the count of open questions with the next closing time.',
+    'Entry points: a "Prediction League" item in the sports menu and a home carousel slide when <code>B_ENABLE_PREDICTION_LEAGUE</code> is on.']],
+  predict:['Predict','One match per card, every question answered with one tap. Nothing to confirm or submit.',[
+    '<strong>Tap to save.</strong> Each answer saves immediately and shows "Saved". You can change it until kickoff. This fits the "one answer per player per question" rule without adding a submit step.',
+    '<strong>Points are fixed and shown on each question</strong> (+10, +15, +50), because they are set when the question is created.',
+    '<strong>Closing time is shown on every match.</strong> At kickoff the card turns grey with a "Closed at kickoff" tag and the answers can\'t be changed.',
+    'Filters: Today, Daily 15, Specials (tournament winner, Golden Boot), by competition.',
+    'No odds are shown. This isn\'t a bet, and showing odds would blur that.']],
+  results:['My results','Every prediction ends in one of four plain states.',[
+    '<strong>Correct</strong> (+points), <strong>Wrong</strong> (0), <strong>Void</strong> (match cancelled, with the reason), <strong>Waiting</strong> (match not settled yet).',
+    'Points still waiting show "Spendable from 21:45". That\'s the full-time-plus-delay rule shown to the player as a time.',
+    'A result reversed by the feed shows as "Result corrected: −10 pts" with a short reason. Points are never removed silently.']],
+  leaderboard:['Leaderboard','Day, Week, Month and Season, with your own row pinned.',[
+    'Your row stays pinned at the bottom even when you\'re ranked 1,284th, so you never have to scroll to find yourself.',
+    'The tie-break rule is shown under the table (to be decided, e.g. more correct answers first, then earliest answer).',
+    'The week reset uses the brand\'s timezone and is shown as "Resets Sunday 23:59 WAT".',
+    'Private leagues (Phase 3) become a fifth tab later without a redesign.']],
+  rewards:['Rewards','Swap points for a free bet, with the cost and terms stated before anything happens.',[
+    '<strong>Every tier shows its points, the free bet amount and the product</strong> (Sport, SmartSoft, EuroVirtual). Tiers you can\'t afford yet show "Need 400 more" instead of a disabled button with no explanation.',
+    '<strong>The confirm sheet says it plainly:</strong> points are taken now, the free bet goes to your bonus balance (not cash), and when it expires.',
+    'Tap "Confirm swap" to see the three outcomes: <strong>credited</strong>, <strong>activating at provider</strong> (virtual only: "may take a few minutes", never refunded), and <strong>failed</strong> ("your points are back").',
+    'Budget cap reached: "Rewards are paused for today, back tomorrow at 00:00". Points are never taken in that case.',
+    'A tier that is switched off simply isn\'t listed, so players never see a reward they can\'t get.']],
+  profile:['Division and streaks','Progress without the noise.',[
+    'Divisions from Bronze to Legend, with the exact points needed for the next one.',
+    'The current streak and its bonus are shown as plain text ("3 correct in a row: +20 pts").',
+    'Achievements arrive in Phase 3. This screen leaves room for them.',
+    'Notification settings for NOMMOS SMS live here (results, rank changes, rewards), each with its own switch.']],
+};
+
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+
+function nav(cur){
+  const items=[['home','Overview'],['predict','Predict'],['results','My results'],['leaderboard','Ranking'],['rewards','Rewards'],['profile','Division']];
+  const league=`<nav class="ltabs" aria-label="Prediction League">${items.map(([id,l])=>`<button data-go="${id}" ${cur===id?'aria-current="page"':''}>${l}</button>`).join('')}</nav>`;
+  const site=[['Home',I.home],['Sports',I.pred],['Jackpot',I.gift],['Virtuals',I.rocket],['My Bets',I.ticket]];
+  return `${league}<nav class="nav" aria-label="Site">${site.map(([l,ic])=>`<button ${l==='Sports'?'aria-current="page"':''}>${ic}${l}</button>`).join('')}</nav>`;
+}
+function screenTop(title, extra=''){ return `<div class="v4h"><span class="logo">W</span><span class="wm">wandabet</span><span class="bal">12 500 FCFA</span></div><div class="topbar"><span class="t">${title}</span>${extra}</div>`; }
+
+function home(){
+  return `${screenTop('Prediction League','<span class="pill">Free to play</span>')}
+  <div class="scr">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="row"><div><div class="lbl">Ready to spend</div><div class="big">2,340 <span style="font-size:14px;font-weight:700;color:var(--mfg)">pts</span></div></div>
+      <div style="text-align:right"><div class="lbl">Waiting for full time</div><div class="h">+60 pts</div></div></div>
+      <div><div class="row small"><span>Silver</span><span>660 pts to Gold</span></div><div class="bar" style="margin-top:4px"><i style="width:72%"></i></div></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="row"><span class="h">Today</span><span class="small">Next closes 19:30</span></div>
+      <div class="small">8 open questions across 3 matches. You've answered 2.</div>
+      <button class="btn" data-go="predict">Make predictions</button>
+    </div>
+    <div class="row" style="gap:8px">
+      <button class="card" data-go="leaderboard" style="flex:1;text-align:left"><div class="lbl">This week</div><div class="h">#142</div><div class="small" style="color:var(--success)">Up 18 places</div></button>
+      <button class="card" data-go="profile" style="flex:1;text-align:left"><div class="lbl">Streak</div><div class="h">3 correct</div><div class="small">2 more for +20 pts</div></button>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <div class="row"><span class="h">Latest results</span><button class="small" data-go="results" style="color:var(--primary);font-weight:800">See all</button></div>
+      <div class="row"><span>Coton Sport vs Canon · 1X2</span><span class="tag ok">+10</span></div>
+      <div class="row"><span>Union Douala vs PWD · BTTS</span><span class="tag no">0</span></div>
+    </div>
+  </div>${nav('home')}`;
+}
+
+function qBlock(id, title, pts, opts, cols, locked){
+  const pick=state.picks[id];
+  return `<div class="q"><div class="row"><span style="font-weight:700">${title}</span><span class="pts">+${pts} pts</span></div>
+  <div class="opts ${cols}">${opts.map(o=>`<button class="opt ${pick===o?'sel':''}" data-pick="${id}" data-val="${o}" ${locked?'disabled':''} aria-pressed="${pick===o}">${o}</button>`).join('')}</div>
+  ${pick&&!locked?'<div class="small" style="color:var(--success);font-weight:700">Saved. You can change it until kickoff</div>':''}</div>`;
+}
+function predict(){
+  return `${screenTop('Predict','<span class="pill">8 open</span>')}
+  <div class="scr">
+    <div class="chips"><span class="chip on">Today</span><span class="chip">Daily 15</span><span class="chip">Specials</span><span class="chip">Elite One</span><span class="chip">Premier League</span></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="row"><span class="h">Coton Sport vs Canon Yaoundé</span></div>
+      <div class="small">Elite One · Closes at kickoff 19:30</div>
+      ${qBlock('q1','Match result',10,['1','X','2'],'c3')}
+      ${qBlock('q2','Both teams to score',15,['Yes','No'],'c2')}
+      ${qBlock('q3','Correct score',50,['1-0','2-1','1-1','Other'],'c2')}
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px;opacity:.8">
+      <div class="row"><span class="h">Arsenal vs Chelsea</span><span class="tag lock">Closed at kickoff</span></div>
+      <div class="small">Premier League · Kicked off 17:30</div>
+      <div class="q"><div class="row"><span style="font-weight:700">Match result</span><span class="small">Your answer: 1</span></div></div>
+    </div>
+  </div>${nav('predict')}`;
+}
+
+function results(){
+  const r=[['Coton Sport vs Canon','Match result · You said 1','ok','+10 pts'],['Union Douala vs PWD','Both teams to score · You said Yes','no','0 pts'],['Arsenal vs Chelsea','Match result · You said 1','wait','Waiting'],['Fovu vs Dynamo','Match cancelled. Question void','void','Void'],['Real vs Barça','Result corrected by the feed','no','−10 pts']];
+  return `${screenTop('My results')}
+  <div class="scr">
+    <div class="banner info"><span>60 pts are waiting for full time. They become spendable from <strong>21:45</strong>.</span></div>
+    <div class="card lb">${r.map(([m,d,t,v])=>`<div class="r" style="justify-content:space-between"><div style="min-width:0"><div style="font-weight:700">${m}</div><div class="small">${d}</div></div><span class="tag ${t}">${v}</span></div>`).join('')}</div>
+    <div class="small">Corrections happen when the official result changes after full time. We always show the reason.</div>
+  </div>${nav('results')}`;
+}
+
+function leaderboard(){
+  const rows=[['1','AM','Aïcha M.','1,920'],['2','JT','Jean T.','1,880'],['3','PN','Paul N.','1,845'],['4','SB','Sandrine B.','1,790'],['5','KE','Koffi E.','1,760']];
+  return `${screenTop('Leaderboard')}
+  <div class="scr">
+    <div class="seg" role="tablist">${['Day','Week','Month','Season'].map(p=>`<button class="${state.period===p?'on':''}" data-period="${p}">${p}</button>`).join('')}</div>
+    <div class="small">${state.period==='Week'?'Resets Sunday 23:59 WAT':state.period==='Day'?'Resets tonight 23:59 WAT':state.period==='Month'?'Resets 31 Dec 23:59 WAT':'Season ends 31 May'}</div>
+    <div class="card lb">${rows.map(([k,a,n,p])=>`<div class="r"><span class="rk">${k}</span><span class="av">${a}</span><span style="flex:1;font-weight:700">${n}</span><span style="font-weight:800">${p}</span></div>`).join('')}</div>
+    <div class="lb me"><div class="r" style="border:0"><span class="rk" style="color:var(--primary)">142</span><span class="av">YOU</span><span style="flex:1;font-weight:800">You</span><span style="font-weight:800">620</span></div></div>
+    <div class="small">Ties: more correct answers ranks higher, then whoever answered first. (To be confirmed.)</div>
+  </div>${nav('leaderboard')}`;
+}
+
+function rewards(){
+  const tiers=[[2000,'50 FCFA free bet','Sport · valid 7 days',I.ticket,true],[5000,'150 FCFA free bet','SmartSoft · JetX · valid 3 days',I.rocket,false],[10000,'400 FCFA free bet','Sport · valid 7 days',I.ticket,false]];
+  return `${screenTop('Rewards')}
+  <div class="scr">
+    <div class="card row"><div><div class="lbl">Ready to spend</div><div class="big">2,340 pts</div></div><div style="text-align:right" class="small">+60 waiting<br/>from 21:45</div></div>
+    <div class="card lb">${tiers.map(([p,t,s,ic,ok])=>`<div class="r tier"><span class="ic">${ic}</span><div class="mid"><div style="font-weight:800">${t}</div><div class="small">${s}</div><div class="pts">${p.toLocaleString('en')} pts</div></div>${ok?`<button class="cta" data-sheet="${p}">Swap</button>`:`<button class="cta" disabled>Need ${(p-2340).toLocaleString('en')} more</button>`}</div>`).join('')}</div>
+    <div class="small">Free bets go to your bonus balance. They aren't cash and can't be withdrawn. Winnings from a free bet are paid as normal winnings.</div>
+  </div>${nav('rewards')}
+  <div class="sheet-bg ${state.sheet?'open':''}" data-close>
+    <div class="sheet" role="dialog" aria-label="Confirm swap" onclick="event.stopPropagation()">${sheetBody()}</div>
+  </div>`;
+}
+function sheetBody(){
+  const s=state.redeemStep;
+  if(s==='confirm') return `<div class="h">Swap 2,000 points?</div>
+    <div class="kv"><div><span>You get</span><span>50 FCFA sport free bet</span></div><div><span>Points taken now</span><span>2,000</span></div><div><span>Points left</span><span>340</span></div><div><span>Expires</span><span>7 days after credit</span></div><div><span>Minimum odds</span><span>To be confirmed</span></div></div>
+    <button class="btn" data-step="done">Confirm swap</button><button class="btn ghost" data-close>Cancel</button>
+    <div class="small" style="text-align:center">Preview outcomes: <button data-step="activating" style="color:var(--primary);font-weight:800">virtual</button> · <button data-step="failed" style="color:var(--primary);font-weight:800">failed</button> · <button data-step="capped" style="color:var(--primary);font-weight:800">cap reached</button></div>`;
+  if(s==='done') return `<div class="banner ok"><span><strong>Free bet added.</strong> 50 FCFA is in your bonus balance. Use it from the bet slip before 8 Dec.</span></div><button class="btn" data-close>Go to bet slip</button>`;
+  if(s==='activating') return `<div class="banner info"><span><strong>Activating at SmartSoft.</strong> Your 150 FCFA JetX free bet can take a few minutes to appear in the game. No need to try again.</span></div><button class="btn ghost" data-close>Close</button>`;
+  if(s==='failed') return `<div class="banner warn"><span><strong>We couldn't add the free bet.</strong> Your 2,000 points are back in your balance. Please try again later.</span></div><button class="btn ghost" data-close>Close</button>`;
+  return `<div class="banner warn"><span><strong>Rewards are paused for today.</strong> The daily limit has been reached. Swaps open again at 00:00. Your points weren't touched.</span></div><button class="btn ghost" data-close>Close</button>`;
+}
+
+function profile(){
+  const d=[['Bronze','0','done'],['Silver','1,000','cur'],['Gold','3,000',''],['Platinum','7,000',''],['Diamond','15,000',''],['Legend','30,000','']];
+  return `${screenTop('My division')}
+  <div class="scr">
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Season points</div><div class="big">2,340</div><div class="bar"><i style="width:67%"></i></div><div class="small">660 more points to reach Gold</div></div>
+    <div class="div-list">${d.map(([n,p,c])=>`<div class="div-item ${c}"><span>${n}${c==='cur'?' · You':''}</span><span>${p} pts</span></div>`).join('')}</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="h">Streak</div><div class="small">3 correct in a row. Get 5 in a row for +20 pts.</div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="h">SMS updates</div><div class="row small"><span>Results and rank changes</span><span class="tag ok">On</span></div><div class="row small"><span>Rewards available</span><span class="tag ok">On</span></div></div>
+  </div>${nav('profile')}`;
+}
+
+const renderers={home,predict,results,leaderboard,rewards,profile};
+
+function render(){
+  const tabs=document.getElementById('tabs');
+  tabs.innerHTML=screens.map(s=>`<button role="tab" class="tab" aria-selected="${state.screen===s.id}" data-go="${s.id}">${s.label}</button>`).join('');
+  const frame=document.getElementById('frame');
+  frame.className='phone';
+  frame.innerHTML=renderers[state.screen]();
+  const [t,lead,items]=notes[state.screen];
+  document.getElementById('notes').innerHTML=`<h2>${t}</h2><p style="color:var(--mfg)">${lead}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul>
+  <div class="note-box"><h3>Open decisions that change this screen</h3><p class="small">${({home:'Who can take part (verified accounts only?).',predict:'Points per question type, and which markets each brand actually settles (story 1).',results:'Delay before points become spendable.',leaderboard:'Tie-break rule and division thresholds.',rewards:'Tier values, free bet expiry, wagering, where min odds are checked, daily and monthly caps.',profile:'Division thresholds, streak bonus, NOMMOS vs own SMS for opt-out.'})[state.screen]}</p></div>`;
+}
+
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){state.screen=g.dataset.go;state.sheet=null;render();return;}
+  const p=e.target.closest('[data-pick]'); if(p){state.picks[p.dataset.pick]=p.dataset.val;render();return;}
+  const per=e.target.closest('[data-period]'); if(per){state.period=per.dataset.period;render();return;}
+  const sh=e.target.closest('[data-sheet]'); if(sh){state.sheet=sh.dataset.sheet;state.redeemStep='confirm';render();return;}
+  const st=e.target.closest('[data-step]'); if(st){state.redeemStep=st.dataset.step;render();return;}
+  if(e.target.closest('[data-close]')){state.sheet=null;render();}
+});
+render();
+</script>
+</body>
+</html>
