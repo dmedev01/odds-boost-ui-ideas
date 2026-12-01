@@ -22,7 +22,7 @@ export function BoostBanner({ eyebrow, headline, odds, detail, cta }: BoostBanne
         alt=""
         fill
         priority
-        sizes="(min-width: 1024px) 900px, 88vw"
+        sizes="(min-width: 1024px) 900px, 94vw"
         className="object-cover object-left opacity-70"
       />
       <div className="relative ml-auto flex w-3/4 flex-col justify-center gap-0.5 bg-gradient-to-l from-brand via-brand/90 to-transparent py-2 pl-8 pr-3 md:w-3/5 md:gap-2 md:px-6 md:py-4 lg:px-8">
