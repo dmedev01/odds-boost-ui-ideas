@@ -1,11 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { LiteImage } from '@/components/lite/lite-mode'
 import type { Banner } from '@/lib/data/banners'
 import { cn } from '@/lib/utils'
+
+const AUTOPLAY_MS = 5000
 
 interface Slide {
   id: string
@@ -24,6 +26,10 @@ export function BannerCarousel({
 }) {
   const trackRef = useRef<HTMLUListElement>(null)
   const [index, setIndex] = useState(0)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [stopped, setStopped] = useState(false)
+  const [tick, setTick] = useState(0)
 
   const slides: Slide[] = [
     ...(lead ? [lead] : []),
@@ -34,7 +40,22 @@ export function BannerCarousel({
     })),
   ]
 
-  if (slides.length === 0) return null
+  const count = slides.length
+  const paused = hovered || focused || stopped
+
+  useEffect(() => {
+    if (paused || count < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setTimeout(() => {
+      if (document.hidden) setTick((t) => t + 1)
+      else goTo((index + 1) % count)
+    }, AUTOPLAY_MS)
+    return () => window.clearTimeout(timer)
+    // goTo only reads the track ref; the timer restarts whenever the slide changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, paused, count, tick])
+
+  if (count === 0) return null
 
   const slideWidth = () => {
     const track = trackRef.current
@@ -56,18 +77,31 @@ export function BannerCarousel({
   }
 
   return (
-    <section aria-roledescription="carousel" aria-label={label} className="flex flex-col gap-2">
+    <section
+      aria-roledescription="carousel"
+      aria-label={label}
+      className="flex flex-col gap-2"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
+      }}
+    >
       <ul
         ref={trackRef}
         onScroll={onScroll}
-        className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-3 px-3 lg:mx-0 lg:scroll-px-0 lg:px-0"
+        className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-[7%] md:gap-3 lg:mx-0 lg:px-[5%]"
       >
         {slides.map((slide, i) => (
           <li
             key={slide.id}
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${slides.length}: ${slide.title}`}
-            className="w-[88%] shrink-0 snap-start lg:w-full"
+            aria-label={`${i + 1} of ${count}: ${slide.title}`}
+            className={cn(
+              'w-[86%] shrink-0 snap-center transition-opacity duration-300 lg:w-[90%]',
+              i === index ? 'opacity-100' : 'opacity-50',
+            )}
           >
             {slide.content}
           </li>
@@ -75,9 +109,21 @@ export function BannerCarousel({
       </ul>
 
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-bold text-muted-foreground" aria-live="polite">
-          {index + 1} of {slides.length}
-        </p>
+        <div className="flex items-center gap-2">
+          {count > 1 && (
+            <button
+              type="button"
+              onClick={() => setStopped((s) => !s)}
+              aria-label={stopped ? 'Play banners' : 'Pause banners'}
+              className="flex size-7 items-center justify-center rounded-md bg-surface text-muted-foreground ring-1 ring-border hover:text-foreground hover:ring-primary"
+            >
+              {stopped ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
+            </button>
+          )}
+          <p className="text-xs font-bold text-muted-foreground" aria-live={paused ? 'polite' : 'off'}>
+            {index + 1} of {count}
+          </p>
+        </div>
         <div className="flex items-center gap-1.5" aria-hidden="true">
           {slides.map((s, i) => (
             <span
