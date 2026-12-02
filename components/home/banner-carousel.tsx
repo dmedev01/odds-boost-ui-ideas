@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
-import { BannerFrame, BannerHighlight } from '@/components/home/banner-frame'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { BannerCloneContext, BannerFrame, BannerHighlight } from '@/components/home/banner-frame'
 import type { LocalizedBanner } from '@/lib/data/banners'
 import { cn } from '@/lib/utils'
 
@@ -11,8 +11,40 @@ const AUTOPLAY_MS = 5000
 interface Slide {
   id: string
   title: string
+  photoSide?: 'left' | 'right'
   content: ReactNode
 }
+
+interface TrackItem {
+  key: string
+  slide: Slide
+  real: number
+  clone: boolean
+  snap: boolean
+}
+
+/** Scroll offset that lines a slide up with the track's start padding. */
+function snapLeft(track: HTMLElement, position: number) {
+  const item = track.children[position] as HTMLElement | undefined
+  if (!item) return 0
+  const padding = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0
+  return Math.min(Math.max(item.offsetLeft - padding, 0), track.scrollWidth - track.clientWidth)
+}
+
+function nearestPosition(track: HTMLElement, snapCount: number) {
+  let nearest = 0
+  let best = Infinity
+  for (let p = 0; p < snapCount; p++) {
+    const distance = Math.abs(snapLeft(track, p) - track.scrollLeft)
+    if (distance < best) {
+      best = distance
+      nearest = p
+    }
+  }
+  return nearest
+}
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function BannerCarousel({
   banners,
@@ -24,10 +56,11 @@ export function BannerCarousel({
   lead?: Slide
 }) {
   const trackRef = useRef<HTMLUListElement>(null)
+  const touchingRef = useRef(false)
+  const [mounted, setMounted] = useState(false)
   const [index, setIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const [stopped, setStopped] = useState(false)
   const [tick, setTick] = useState(0)
 
   const slides: Slide[] = [
@@ -40,57 +73,108 @@ export function BannerCarousel({
   ]
 
   const count = slides.length
-  const paused = hovered || focused || stopped
+  // Copies of the last slide before the first, and of the first two after the last, let the
+  // track keep moving forward from the last slide to the first; once it settles on a copy it
+  // jumps to the real slide, which looks identical. Copies are added after hydration so the
+  // server-rendered first slide never moves.
+  const looped = mounted && count > 1
+  const snapCount = looped ? count + 2 : count
+  const realSlides = slides.map((slide, real) => ({ key: slide.id, slide, real, clone: false, snap: true }))
+  const items: TrackItem[] = looped
+    ? [
+        { key: 'clone-start', slide: slides[count - 1], real: count - 1, clone: true, snap: true },
+        ...realSlides,
+        { key: 'clone-end', slide: slides[0], real: 0, clone: true, snap: true },
+        { key: 'clone-end-2', slide: slides[1], real: 1, clone: true, snap: false },
+      ]
+    : realSlides
+
+  useEffect(() => setMounted(true), [])
+
+  useLayoutEffect(() => {
+    const track = trackRef.current
+    if (looped && track) track.scrollLeft = snapLeft(track, 1)
+  }, [looped])
 
   useEffect(() => {
-    if (paused || count < 2) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setTimeout(() => {
-      if (document.hidden) setTick((t) => t + 1)
-      else goTo((index + 1) % count)
-    }, AUTOPLAY_MS)
-    return () => window.clearTimeout(timer)
-    // goTo only reads the track ref; the timer restarts whenever the slide changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, paused, count, tick])
-
-  if (count === 0) return null
-
-  // First and last slides sit flush with the page edge; middle slides are centred so both neighbours peek.
-  const centredLeft = (track: HTMLElement, slide: HTMLElement) =>
-    slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2
-
-  const onScroll = () => {
     const track = trackRef.current
     if (!track) return
-    const items = Array.from(track.children) as HTMLElement[]
-    const maxLeft = track.scrollWidth - track.clientWidth
-    let nearest = 0
-    let best = Infinity
-    items.forEach((item, i) => {
-      const target = Math.min(Math.max(centredLeft(track, item), 0), maxLeft)
-      const distance = Math.abs(target - track.scrollLeft)
-      if (distance < best) {
-        best = distance
-        nearest = i
+    const realOf = (p: number) => (looped ? (p - 1 + count) % count : p)
+
+    const settle = () => {
+      if (touchingRef.current || !looped) return
+      const p = nearestPosition(track, snapCount)
+      if (p === 0 || p === count + 1) {
+        track.scrollTo({ left: snapLeft(track, p === 0 ? count : 1), behavior: 'instant' })
       }
-    })
-    setIndex(nearest)
+    }
+
+    const hasScrollEnd = 'onscrollend' in window
+    let timer = 0
+    const settleSoon = () => {
+      if (hasScrollEnd) return
+      window.clearTimeout(timer)
+      timer = window.setTimeout(settle, 150)
+    }
+    const onScroll = () => {
+      setIndex(realOf(nearestPosition(track, snapCount)))
+      settleSoon()
+    }
+    const onTouchStart = () => {
+      touchingRef.current = true
+    }
+    const onTouchEnd = () => {
+      touchingRef.current = false
+      settleSoon()
+    }
+
+    track.addEventListener('scroll', onScroll, { passive: true })
+    track.addEventListener('scrollend', settle)
+    track.addEventListener('touchstart', onTouchStart, { passive: true })
+    track.addEventListener('touchend', onTouchEnd, { passive: true })
+    track.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    return () => {
+      window.clearTimeout(timer)
+      track.removeEventListener('scroll', onScroll)
+      track.removeEventListener('scrollend', settle)
+      track.removeEventListener('touchstart', onTouchStart)
+      track.removeEventListener('touchend', onTouchEnd)
+      track.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [looped, count, snapCount])
+
+  const step = (direction: 1 | -1) => {
+    const track = trackRef.current
+    if (!track) return
+    let p = nearestPosition(track, snapCount)
+    if (looped && (p === 0 || p === count + 1)) {
+      p = p === 0 ? count : 1
+      track.scrollTo({ left: snapLeft(track, p), behavior: 'instant' })
+    }
+    const target = looped ? p + direction : Math.min(Math.max(p + direction, 0), count - 1)
+    track.scrollTo({ left: snapLeft(track, target), behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
   }
 
-  const goTo = (target: number) => {
-    const track = trackRef.current
-    const clamped = Math.min(Math.max(target, 0), slides.length - 1)
-    const slide = track?.children[clamped] as HTMLElement | undefined
-    if (!track || !slide) return
-    track.scrollTo({ left: centredLeft(track, slide), behavior: 'smooth' })
-  }
+  const paused = hovered || focused
+
+  useEffect(() => {
+    if (paused || count < 2 || prefersReducedMotion()) return
+    const timer = window.setTimeout(() => {
+      if (document.hidden || touchingRef.current) setTick((t) => t + 1)
+      else step(1)
+    }, AUTOPLAY_MS)
+    return () => window.clearTimeout(timer)
+    // step only reads the track ref; the timer restarts whenever the slide changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, paused, count, tick, looped])
+
+  if (count === 0) return null
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label={label}
-      className="flex flex-col gap-2"
+      className="relative"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -100,70 +184,73 @@ export function BannerCarousel({
     >
       <ul
         ref={trackRef}
-        onScroll={onScroll}
-        className="no-scrollbar -mx-3 flex snap-x snap-mandatory scroll-px-3 gap-1.5 overflow-x-auto px-3 md:gap-3 lg:mx-0 lg:scroll-px-0 lg:px-0"
+        className="no-scrollbar relative -mx-3 flex snap-x snap-mandatory scroll-px-3 gap-3 overflow-x-auto px-3 lg:mx-0 lg:scroll-px-0 lg:px-0"
       >
-        {slides.map((slide, i) => (
+        {items.map(({ key, slide, real, clone, snap }) => (
           <li
-            key={slide.id}
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${count}: ${slide.title}`}
+            key={key}
+            aria-roledescription={clone ? undefined : 'slide'}
+            aria-label={clone ? undefined : `${real + 1} of ${count}: ${slide.title}`}
+            aria-hidden={clone || undefined}
+            inert={clone}
             className={cn(
-              'flex w-[94%] shrink-0 snap-center transition-opacity duration-300 lg:w-[95%]',
-              i === index ? 'opacity-100' : 'opacity-50',
+              'relative flex w-[94%] shrink-0 transition-opacity duration-300 lg:w-[95%]',
+              snap && 'snap-start snap-always',
+              real === index ? 'opacity-100' : 'opacity-50',
             )}
           >
-            {slide.content}
+            {clone ? <BannerCloneContext value={true}>{slide.content}</BannerCloneContext> : slide.content}
+            {count > 1 && <SlideDots count={count} active={real} side={slide.photoSide ?? 'right'} />}
           </li>
         ))}
       </ul>
 
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          {count > 1 && (
-            <button
-              type="button"
-              onClick={() => setStopped((s) => !s)}
-              aria-label={stopped ? 'Play banners' : 'Pause banners'}
-              className="flex size-7 items-center justify-center rounded-md bg-surface text-muted-foreground ring-1 ring-border hover:text-foreground hover:ring-primary"
-            >
-              {stopped ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
-            </button>
-          )}
-          <p className="text-xs font-bold text-muted-foreground" aria-live={paused ? 'polite' : 'off'}>
-            {index + 1} of {count}
-          </p>
-        </div>
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          {slides.map((s, i) => (
-            <span
-              key={s.id}
-              className={cn('h-1.5 rounded-full transition-all', i === index ? 'w-5 bg-primary' : 'w-1.5 bg-border')}
-            />
-          ))}
-        </div>
-        <div className="hidden items-center gap-1 lg:flex">
-          <button
-            type="button"
-            onClick={() => goTo(index - 1)}
-            disabled={index === 0}
-            aria-label="Previous banner"
-            className="flex size-8 items-center justify-center rounded-lg bg-surface ring-1 ring-border hover:ring-primary disabled:opacity-40"
-          >
-            <ChevronLeft className="size-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => goTo(index + 1)}
-            disabled={index === slides.length - 1}
-            aria-label="Next banner"
-            className="flex size-8 items-center justify-center rounded-lg bg-surface ring-1 ring-border hover:ring-primary disabled:opacity-40"
-          >
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+      {count > 1 && (
+        <>
+          <ArrowButton side="left" label="Previous banner" onClick={() => step(-1)} />
+          <ArrowButton side="right" label="Next banner" onClick={() => step(1)} />
+        </>
+      )}
     </section>
+  )
+}
+
+/** Position dots drawn on the slide's photo, so they take no space under the carousel. */
+function SlideDots({ count, active, side }: { count: number; active: number; side: 'left' | 'right' }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none absolute bottom-2 flex w-[46%] justify-center md:bottom-3 md:w-[45%]',
+        side === 'left' ? 'left-0' : 'right-0',
+      )}
+    >
+      <div className="flex items-center gap-1 rounded-full bg-background/70 px-1.5 py-1">
+        {Array.from({ length: count }, (_, i) => (
+          <span
+            key={i}
+            className={cn('h-1.5 rounded-full', i === active ? 'w-4 bg-primary' : 'w-1.5 bg-foreground/40')}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ArrowButton({ side, label, onClick }: { side: 'left' | 'right'; label: string; onClick: () => void }) {
+  const Icon = side === 'left' ? ChevronLeft : ChevronRight
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className={cn(
+        'absolute top-1/2 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-foreground shadow-md ring-1 ring-border hover:ring-primary md:flex',
+        side === 'left' ? '-left-3' : '-right-3',
+      )}
+    >
+      <Icon className="size-4" aria-hidden="true" />
+    </button>
   )
 }
 

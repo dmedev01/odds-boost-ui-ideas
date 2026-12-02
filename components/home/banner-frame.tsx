@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useId, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useLiteMode } from '@/components/lite/lite-mode'
 import { cn } from '@/lib/utils'
@@ -14,6 +14,13 @@ export interface BannerPhoto {
   /** Size of the phone file, counted as data saved in data-saver mode. */
   kb: number
 }
+
+/**
+ * True inside the hidden copies the carousel adds at each end so it can loop.
+ * Copies reuse the real slide's photo file, so they must not raise its priority
+ * or count it twice in the data-saver total.
+ */
+export const BannerCloneContext = createContext(false)
 
 export interface BannerFrameProps {
   href: string
@@ -83,13 +90,15 @@ export function BannerHighlight({ children }: { children: ReactNode }) {
 
 function Photo({ photo, first, className }: { photo: BannerPhoto; first?: boolean; className: string }) {
   const { lite, register, unregister } = useLiteMode()
+  const clone = useContext(BannerCloneContext)
   const id = useId()
+  const priority = first && !clone
 
   useEffect(() => {
-    if (!lite) return
+    if (!lite || clone) return
     register(id, photo.kb)
     return () => unregister(id)
-  }, [lite, id, photo.kb, register, unregister])
+  }, [lite, clone, id, photo.kb, register, unregister])
 
   if (lite) return null
   return (
@@ -101,8 +110,8 @@ function Photo({ photo, first, className }: { photo: BannerPhoto; first?: boolea
         alt=""
         width={400}
         height={216}
-        loading={first ? 'eager' : 'lazy'}
-        fetchPriority={first ? 'high' : 'auto'}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"
         className={className}
       />

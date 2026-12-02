@@ -44,6 +44,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       ? {
           id: 'boost',
           title: t('home.boostsTitle'),
+          photoSide: 'left' as const,
           content: (
             <BoostBanner
               eyebrow={`${heroEvent.league} · ${t('boost.ends', { when: heroEvent.endsIn })}`}
