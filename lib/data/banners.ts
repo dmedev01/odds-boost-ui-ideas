@@ -21,15 +21,27 @@ export interface BannerCopy {
   short: string
 }
 
-export interface Banner {
+interface BannerBase {
   id: string
   placement: BannerPlacement
   href: string
   photo: BannerPhoto
-  copy: Record<Locale, BannerCopy>
 }
 
-export type LocalizedBanner = Omit<Banner, 'copy'> & BannerCopy
+export type Banner = BannerBase &
+  (
+    | { copy: Record<Locale, BannerCopy>; alt?: never }
+    // Picture-only banner: marketing sent no text, so the photo shows as is.
+    // `alt` says what the picture shows, including any words drawn into it.
+    | { copy?: never; alt: Record<Locale, string> }
+  )
+
+export interface LocalizedBanner extends BannerBase {
+  /** Slide name: the promo title, or the picture's description. */
+  label: string
+  /** Text sent with the banner; undefined for a picture-only banner. */
+  copy?: BannerCopy
+}
 
 const NBSP = '\u00a0'
 const fcfa = (amount: string) => `${amount.replace(' ', NBSP)}${NBSP}FCFA`
@@ -65,6 +77,16 @@ export const BANNERS: Banner[] = [
         terms: `Nouveaux clients · Dépôt min. ${fcfa('500')} · Bonus max. ${fcfa('150 000')} · Mise 3x en 30 jours · Conditions applicables`,
         short: `21+ · Bonus max. ${fcfa('150 000')} · Conditions applicables`,
       },
+    },
+  },
+  {
+    id: 'mega-jackpot',
+    placement: 'LPB',
+    href: '/jackpot',
+    photo: photo('jackpot', 31),
+    alt: {
+      en: 'Mega Jackpot: a gold trophy under the stadium lights',
+      fr: `Mega Jackpot${NBSP}: un trophée doré sous les projecteurs du stade`,
     },
   },
   {
@@ -122,5 +144,8 @@ export const MAX_BANNERS = 8
 export function bannersFor(placement: BannerPlacement, locale: Locale): LocalizedBanner[] {
   return BANNERS.filter((b) => b.placement === placement)
     .slice(0, MAX_BANNERS)
-    .map(({ copy, ...banner }) => ({ ...banner, ...copy[locale] }))
+    .map(({ copy, alt, ...banner }) => {
+      const text = copy?.[locale]
+      return { ...banner, copy: text, label: text?.title ?? alt?.[locale] ?? '' }
+    })
 }
