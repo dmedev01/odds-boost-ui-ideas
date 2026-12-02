@@ -1,154 +1,126 @@
+import type { BannerPhoto } from '@/components/home/banner-frame'
+import type { Locale } from '@/lib/i18n/dictionaries'
+
 // Sample banners shaped like V2's `/v2/sport/sliders?channel_id=<placement>` feed.
-// Each banner keeps its headline and terms as real text so they stay readable on
-// phone, translatable and available to screen readers. The image is decorative.
+// Marketing supplies one photo per promo, without text. The headline, terms and
+// button are real text per language, so they follow the player's theme and
+// language and stay readable for screen readers.
 export type BannerPlacement = 'LPB' | 'RPB' | 'REGISTRATION' | 'JACKPOT_LPB' | 'JACKPOT_RPB' | 'ACC_LPB' | 'RESULTS'
+
+export interface BannerCopy {
+  /** Promo name, shown small above the headline. */
+  title: string
+  /** Number or word that leads the headline in large type, such as "200%". */
+  big: string
+  /** Rest of the headline after `big`. */
+  sub: string
+  cta: string
+  /** Full key terms, shown from tablet width. */
+  terms: string
+  /** One-line key terms for phones. Starts with 21+. */
+  short: string
+}
 
 export interface Banner {
   id: string
   placement: BannerPlacement
-  eyebrow: string
-  title: string
-  highlight: string
-  terms: string
-  cta: { label: string; href: string }
-  image: string
-  imageKb: number
-  /**
-   * Finished V2-style artwork with the headline, button and terms drawn into the
-   * image. When set, the slide shows only this image at its own aspect ratio, so
-   * wide artwork fills the slot without empty bands above and below.
-   */
-  artwork?: BannerArtwork
-  /**
-   * Phone version of the artwork, shown below 768px wide. V2 uploads these at
-   * 480x180 (8:3) next to the 1800x362 desktop file. Without one, phones fall
-   * back to the desktop artwork.
-   */
-  mobileArtwork?: BannerArtwork
-  /**
-   * One finished file per screen size, at 2x the slot size: mobile 720x240,
-   * tablet 1536x460, laptop 2280x660, large 2880x800. Takes priority over
-   * `artwork` and `mobileArtwork` when set.
-   */
-  artworkSet?: BannerArtworkSet
+  href: string
+  photo: BannerPhoto
+  copy: Record<Locale, BannerCopy>
 }
 
-export type BannerScreen = 'mobile' | 'tablet' | 'laptop' | 'large'
-export type BannerArtworkSet = Record<BannerScreen, BannerArtwork>
+export type LocalizedBanner = Omit<Banner, 'copy'> & BannerCopy
 
-const ARTWORK_SIZES: Record<BannerScreen, { width: number; height: number }> = {
-  mobile: { width: 720, height: 240 },
-  tablet: { width: 1536, height: 460 },
-  laptop: { width: 2280, height: 660 },
-  large: { width: 2880, height: 800 },
-}
+const NBSP = '\u00a0'
+const fcfa = (amount: string) => `${amount.replace(' ', NBSP)}${NBSP}FCFA`
 
-function promoArtwork(id: string, alt: string, kb: Record<BannerScreen, number>): BannerArtworkSet {
-  const screens = Object.keys(ARTWORK_SIZES) as BannerScreen[]
-  return Object.fromEntries(
-    screens.map((screen) => [
-      screen,
-      { src: `/images/banners/promo/${id}-${screen}.webp`, ...ARTWORK_SIZES[screen], kb: kb[screen], alt },
-    ]),
-  ) as BannerArtworkSet
-}
+const photo = (id: string, kb: number): BannerPhoto => ({
+  mobile: `/images/banners/photo/${id}-m.webp`,
+  desktop: `/images/banners/photo/${id}.webp`,
+  kb,
+})
 
-export interface BannerArtwork {
-  src: string
-  width: number
-  height: number
-  kb: number
-  alt: string
-}
+export const BOOST_PHOTO = photo('boost', 17)
 
 export const BANNERS: Banner[] = [
   {
     id: 'welcome',
     placement: 'LPB',
-    eyebrow: 'New players',
-    title: 'Wanda Double-Plus',
-    highlight: '200% first deposit bonus',
-    terms: 'New customers only · First deposit · 21+ · Terms apply',
-    cta: { label: 'Join now', href: '/sign-up' },
-    image: '/images/hero-football.png',
-    imageKb: 380,
-    artworkSet: promoArtwork(
-      'welcome',
-      'Wanda Double-Plus: 200% first deposit bonus. Join now. Min. deposit 500 FCFA, max. bonus 150,000 FCFA, wager 3x in 30 days, 21+, T&Cs apply.',
-      { mobile: 20, tablet: 49, laptop: 74, large: 92 },
-    ),
-    artwork: {
-      src: '/images/banners/art-0.webp',
-      width: 1800,
-      height: 362,
-      kb: 32,
-      alt: 'Wanda Double-Plus: 200% first deposit bonus. Join now. Min. deposit 500 XAF, max. bonus 150,000 XAF, wager 3x in 30 days, 21+, T&Cs apply.',
-    },
-    mobileArtwork: {
-      src: '/images/banners/art-m-a.webp',
-      width: 480,
-      height: 180,
-      kb: 13,
-      alt: 'Wanda Double-Plus: 200% first deposit bonus. Join now. Min. deposit 500 XAF, max. bonus 150,000 XAF, wager 3x in 30 days, 21+, T&Cs apply.',
+    href: '/sign-up',
+    photo: photo('welcome', 11),
+    copy: {
+      en: {
+        title: 'Wanda Double-Plus',
+        big: '200%',
+        sub: 'first deposit bonus',
+        cta: 'Join now',
+        terms: `New customers · Min. deposit ${fcfa('500')} · Max. bonus ${fcfa('150 000')} · Wager 3x in 30 days · T&Cs apply`,
+        short: `21+ · Max. bonus ${fcfa('150 000')} · T&Cs apply`,
+      },
+      fr: {
+        title: 'Wanda Double-Plus',
+        big: '200%',
+        sub: 'sur votre premier dépôt',
+        cta: "S'inscrire",
+        terms: `Nouveaux clients · Dépôt min. ${fcfa('500')} · Bonus max. ${fcfa('150 000')} · Mise 3x en 30 jours · Conditions applicables`,
+        short: `21+ · Bonus max. ${fcfa('150 000')} · Conditions applicables`,
+      },
     },
   },
   {
     id: 'friday',
     placement: 'LPB',
-    eyebrow: 'Every Friday',
-    title: 'Friday Bonanza',
-    highlight: '100% back as a free bet, up to 10,000 FCFA',
-    terms: 'Friday sports tickets from 500 FCFA · 3+ picks, each at odds 1.40+',
-    cta: { label: 'See terms', href: '/promotions' },
-    image: '/images/banners/friday.png',
-    imageKb: 320,
-    artworkSet: promoArtwork(
-      'friday',
-      'Friday Bonanza: 100% back as a free bet, up to 10,000 FCFA. See terms. Friday sports tickets from 500 FCFA, 3 or more picks each at odds 1.40 or higher, 21+, T&Cs apply.',
-      { mobile: 20, tablet: 58, laptop: 90, large: 110 },
-    ),
-    artwork: {
-      src: '/images/banners/art-2.webp',
-      width: 1800,
-      height: 362,
-      kb: 90,
-      alt: 'Wanda Friday Bonanza: 100% back as a free bet, up to 10,000 XAF. Learn more. Friday sports tickets from 500 XAF with 3 or more picks at odds 1.40 or higher.',
-    },
-    mobileArtwork: {
-      src: '/images/banners/art-m-b.webp',
-      width: 480,
-      height: 180,
-      kb: 33,
-      alt: 'Wanda Friday Bonanza: 100% back as a free bet, up to 10,000 XAF. Learn more. Friday sports tickets from 500 XAF with 3 or more picks at odds 1.40 or higher.',
+    href: '/promotions',
+    photo: photo('friday', 14),
+    copy: {
+      en: {
+        title: 'Friday Bonanza',
+        big: '100%',
+        sub: `back as a free bet, up to ${fcfa('10 000')}`,
+        cta: 'See terms',
+        terms: `Friday sports tickets from ${fcfa('500')} · 3+ picks, each at odds 1.40+ · T&Cs apply`,
+        short: '21+ · 3+ picks at odds 1.40+ · T&Cs apply',
+      },
+      fr: {
+        title: 'Bonanza du vendredi',
+        big: '100%',
+        sub: `remboursés en pari gratuit, jusqu’à ${fcfa('10 000')}`,
+        cta: 'Voir les conditions',
+        terms: `Tickets sport du vendredi dès ${fcfa('500')} · 3 sélections ou plus, chacune à une cote de 1.40+ · Conditions applicables`,
+        short: '21+ · 3+ sélections à 1.40+ · Conditions applicables',
+      },
     },
   },
   {
     id: 'cash-out',
     placement: 'LPB',
-    eyebrow: 'On your tickets',
-    title: 'Cash Out',
-    highlight: 'Secure winnings before the game ends',
-    terms: 'Available on eligible tickets · Offer can change while matches play',
-    cta: { label: 'My bets', href: '/my-bets' },
-    image: '/images/banners/cash-out.png',
-    imageKb: 300,
-    artworkSet: promoArtwork(
-      'cash-out',
-      'Cash Out: lock in your winnings before full time. My bets. On eligible tickets, the offer can change while matches play, 21+, bet responsibly.',
-      { mobile: 13, tablet: 34, laptop: 52, large: 65 },
-    ),
-    artwork: {
-      src: '/images/banners/art-1.webp',
-      width: 1800,
-      height: 362,
-      kb: 120,
-      alt: 'Cash Out: secure winnings before the game ends. 21+, gamble responsibly.',
+    href: '/my-bets',
+    photo: photo('cash-out', 6),
+    copy: {
+      en: {
+        title: 'Cash Out',
+        big: 'Lock in',
+        sub: 'your winnings before full time',
+        cta: 'My bets',
+        terms: 'On eligible tickets · The offer can change while matches play · Bet responsibly',
+        short: '21+ · Eligible tickets · Bet responsibly',
+      },
+      fr: {
+        title: 'Cash Out',
+        big: 'Sécurisez',
+        sub: 'vos gains avant la fin du match',
+        cta: 'Mes paris',
+        terms: 'Sur les tickets éligibles · L’offre peut changer pendant les matchs · Jouez de façon responsable',
+        short: '21+ · Tickets éligibles · Jouez responsable',
+      },
     },
   },
 ]
 
 export const MAX_BANNERS = 8
 
-export function bannersFor(placement: BannerPlacement) {
-  return BANNERS.filter((b) => b.placement === placement).slice(0, MAX_BANNERS)
+export function bannersFor(placement: BannerPlacement, locale: Locale): LocalizedBanner[] {
+  return BANNERS.filter((b) => b.placement === placement)
+    .slice(0, MAX_BANNERS)
+    .map(({ copy, ...banner }) => ({ ...banner, ...copy[locale] }))
 }
