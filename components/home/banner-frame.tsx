@@ -43,22 +43,14 @@ export function BannerFrame({ href, photo, photoSide = 'right', first, eyebrow, 
   return (
     <Link
       href={href}
-      className="relative isolate flex min-h-28 w-full rounded-xl bg-surface text-foreground ring-1 ring-border hover:ring-primary md:min-h-48"
+      className="relative isolate flex min-h-28 w-full overflow-hidden rounded-xl bg-brand text-on-brand ring-1 ring-on-brand/10 hover:ring-primary md:min-h-48"
     >
       <div
         aria-hidden="true"
-        className={cn(
-          'absolute inset-y-0 -z-10 w-[46%] overflow-hidden md:w-[45%]',
-          left ? 'left-0 rounded-l-xl' : 'right-0 rounded-r-xl',
-        )}
+        className={cn('absolute inset-y-0 -z-10 w-[58%] md:w-[60%]', left ? 'left-0' : 'right-0')}
       >
         <Photo photo={photo} first={first} className={cn('size-full object-cover', left ? 'object-left' : 'object-right')} />
-        <div
-          className={cn(
-            'absolute inset-0 from-surface from-10% via-surface/40 via-25% to-transparent to-50%',
-            left ? 'bg-gradient-to-l' : 'bg-gradient-to-r',
-          )}
-        />
+        <BrandTint left={left} />
       </div>
       <div
         className={cn(
@@ -66,16 +58,16 @@ export function BannerFrame({ href, photo, photoSide = 'right', first, eyebrow, 
           left && 'ml-auto',
         )}
       >
-        <p className="flex shrink-0 items-center gap-1 text-[11px] font-extrabold uppercase leading-tight tracking-widest text-primary md:text-xs">
+        <p className="flex shrink-0 items-center gap-1 text-[11px] font-extrabold uppercase leading-tight tracking-widest text-on-brand/85 md:text-xs">
           {eyebrow}
         </p>
         <h2 className="text-pretty text-sm font-black leading-tight md:text-lg">{headline}</h2>
-        <p className="text-pretty text-xs font-semibold leading-snug text-muted-foreground">{detail}</p>
+        <p className="text-pretty text-xs font-semibold leading-snug text-on-brand/80">{detail}</p>
         <div className="mt-1 hidden items-center gap-2 md:flex">
           <span className="flex h-8 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-extrabold text-primary-foreground">
             {cta} <ChevronRight className="size-4" aria-hidden="true" />
           </span>
-          <span className="flex h-7 items-center rounded-full px-2 text-xs font-black ring-1 ring-border">21+</span>
+          <span className="flex h-7 items-center rounded-full px-2 text-xs font-black ring-1 ring-on-brand/30">21+</span>
         </div>
         <span className="sr-only md:hidden">{cta}</span>
       </div>
@@ -85,7 +77,29 @@ export function BannerFrame({ href, photo, photoSide = 'right', first, eyebrow, 
 
 /** Big number or word at the start of a headline, such as "200%". */
 export function BannerHighlight({ children }: { children: ReactNode }) {
-  return <span className="text-xl leading-none text-primary md:text-3xl">{children}</span>
+  return <span className="text-xl leading-none text-brand-accent md:text-3xl">{children}</span>
+}
+
+/**
+ * Washes the photo in the tenant's brand color without darkening it: a color
+ * layer gives the whole picture a light brand cast, and the photo fades into the
+ * brand background behind the text. Data-saver mode shows no photo, so it skips
+ * the tint too.
+ */
+function BrandTint({ left }: { left: boolean }) {
+  const { lite } = useLiteMode()
+  if (lite) return null
+  return (
+    <>
+      <div className="absolute inset-0 bg-brand opacity-40 mix-blend-color" />
+      <div
+        className={cn(
+          'absolute inset-0 from-brand from-5% via-brand/60 via-30% to-brand/0 to-70%',
+          left ? 'bg-gradient-to-l' : 'bg-gradient-to-r',
+        )}
+      />
+    </>
+  )
 }
 
 function Photo({ photo, first, className }: { photo: BannerPhoto; first?: boolean; className: string }) {
