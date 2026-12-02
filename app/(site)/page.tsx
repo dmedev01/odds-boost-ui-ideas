@@ -22,7 +22,7 @@ import { HomeDataPreview, parseHomeDataState } from '@/components/loading/home-d
 import { HomeSkeleton } from '@/components/loading/home-skeleton'
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ data?: string }> }) {
-  const { t } = await getT()
+  const { t, locale } = await getT()
   const preview = parseHomeDataState((await searchParams).data)
   if (preview === 'page') {
     return (
@@ -36,7 +36,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const matchesBlocked = preview === 'failed' || preview === 'offline' || preview === 'empty'
   const plan = planHome()
   const topBoosts = [...BOOSTS].sort((a, b) => b.odds / b.was - a.odds / a.was).slice(0, 3)
-  const banners = bannersFor('LPB').filter((b) => isHrefEnabled(b.cta.href))
+  const banners = bannersFor('LPB', locale).filter((b) => isHrefEnabled(b.href))
   const heroEvent = BOOST_EVENTS[0]
   const heroPick = heroEvent && [...heroEvent.picks].sort((a, b) => b.odds / b.was - a.odds / a.was)[0]
   const boostSlide =

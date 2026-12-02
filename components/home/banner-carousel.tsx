@@ -1,10 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
-import { LiteImage } from '@/components/lite/lite-mode'
-import type { Banner, BannerScreen } from '@/lib/data/banners'
+import { BannerFrame, BannerHighlight } from '@/components/home/banner-frame'
+import type { LocalizedBanner } from '@/lib/data/banners'
 import { cn } from '@/lib/utils'
 
 const AUTOPLAY_MS = 5000
@@ -20,7 +19,7 @@ export function BannerCarousel({
   label,
   lead,
 }: {
-  banners: Banner[]
+  banners: LocalizedBanner[]
   label: string
   lead?: Slide
 }) {
@@ -110,7 +109,7 @@ export function BannerCarousel({
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${count}: ${slide.title}`}
             className={cn(
-              'w-[94%] shrink-0 snap-center transition-opacity duration-300 lg:w-[95%]',
+              'flex w-[94%] shrink-0 snap-center transition-opacity duration-300 lg:w-[95%]',
               i === index ? 'opacity-100' : 'opacity-50',
             )}
           >
@@ -168,103 +167,25 @@ export function BannerCarousel({
   )
 }
 
-// Only the file for the current screen is shown; lazy images hidden with display:none are not downloaded.
-const SCREEN_CLASSES: { screen: BannerScreen; className: string; sizes: string }[] = [
-  { screen: 'mobile', className: 'md:hidden', sizes: '94vw' },
-  { screen: 'tablet', className: 'hidden md:block lg:hidden', sizes: '94vw' },
-  { screen: 'laptop', className: 'hidden lg:block 2xl:hidden', sizes: '900px' },
-  { screen: 'large', className: 'hidden 2xl:block', sizes: '1200px' },
-]
-
-function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
-  const { artwork, artworkSet } = banner
-  if (artworkSet) {
-    return (
-      <Link
-        href={banner.cta.href}
-        className="relative block aspect-[360/120] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
-      >
-        {SCREEN_CLASSES.map(({ screen, className, sizes }) => {
-          const art = artworkSet[screen]
-          return (
-            <LiteImage
-              key={screen}
-              kb={art.kb}
-              src={art.src}
-              alt={art.alt}
-              width={art.width}
-              height={art.height}
-              priority={first && screen === 'mobile'}
-              loading={first && screen === 'mobile' ? undefined : 'lazy'}
-              sizes={sizes}
-              className={cn('size-full object-cover', className)}
-            />
-          )
-        })}
-        <span className="sr-only">{banner.cta.label}</span>
-      </Link>
-    )
-  }
-  if (artwork) {
-    const phone = banner.mobileArtwork ?? artwork
-    // Artwork spec: mobile 360x120, tablet 768x230, laptop 1140x330, large 1440x400.
-    return (
-      <Link
-        href={banner.cta.href}
-        className="relative block aspect-[360/120] overflow-hidden rounded-xl bg-brand ring-1 ring-border hover:ring-primary md:aspect-[768/230] lg:aspect-[1140/330] 2xl:aspect-[1440/400]"
-      >
-        <LiteImage
-          kb={phone.kb}
-          src={phone.src}
-          alt={phone.alt}
-          width={phone.width}
-          height={phone.height}
-          priority={first}
-          loading={first ? undefined : 'lazy'}
-          sizes="88vw"
-          className="size-full object-cover md:hidden"
-        />
-        <LiteImage
-          kb={artwork.kb}
-          src={artwork.src}
-          alt={artwork.alt}
-          width={artwork.width}
-          height={artwork.height}
-          loading="lazy"
-          sizes="(min-width: 1024px) 900px, 100vw"
-          className="hidden size-full object-cover md:block"
-        />
-        <span className="sr-only">{banner.cta.label}</span>
-      </Link>
-    )
-  }
-
+function BannerSlide({ banner, first }: { banner: LocalizedBanner; first: boolean }) {
   return (
-    <Link
-      href={banner.cta.href}
-      className="group flex h-full flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-border hover:ring-primary"
-    >
-      <div className="relative bg-brand text-secondary-foreground">
-        <LiteImage
-          kb={banner.imageKb}
-          src={banner.image}
-          alt=""
-          fill
-          priority={first}
-          loading={first ? undefined : 'lazy'}
-          sizes="(min-width: 1024px) 900px, 88vw"
-          className="object-cover object-left opacity-70"
-        />
-        <div className="relative ml-auto flex min-h-56 max-w-md flex-col justify-center gap-3 bg-gradient-to-l from-brand via-brand/85 to-transparent p-6 md:min-h-72 md:p-8">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-primary">{banner.eyebrow}</p>
-          <h2 className="text-balance text-3xl font-black leading-tight md:text-4xl">{banner.title}</h2>
-          <p className="text-pretty text-sm font-bold leading-relaxed text-boost md:text-base">{banner.highlight}</p>
-          <span className="flex h-10 w-fit items-center gap-1 rounded-lg bg-primary px-4 text-sm font-extrabold text-primary-foreground">
-            {banner.cta.label} <ChevronRight className="size-4" aria-hidden="true" />
-          </span>
-        </div>
-      </div>
-      <p className="px-4 py-2 text-xs font-semibold leading-relaxed text-muted-foreground">{banner.terms}</p>
-    </Link>
+    <BannerFrame
+      href={banner.href}
+      photo={banner.photo}
+      first={first}
+      eyebrow={banner.title}
+      headline={
+        <>
+          <BannerHighlight>{banner.big}</BannerHighlight> {banner.sub}
+        </>
+      }
+      detail={
+        <>
+          <span className="md:hidden">{banner.short}</span>
+          <span className="hidden md:inline">{banner.terms}</span>
+        </>
+      }
+      cta={banner.cta}
+    />
   )
 }
