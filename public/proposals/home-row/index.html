@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wandabet - Home page proposal: one row under the banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#14112f; --fg:#ffffff; --s1:#1e1a45; --s2:#272257; --brand:#4e4294; --pri:#ec640f; --mut:#aba6d6; --line:#322c6e; --ok:#12c454; --live:#f0564b; }
+  * { box-sizing:border-box; }
+  html { background:var(--bg); color:var(--fg); font:15px/1.5 Nunito, system-ui, sans-serif; }
+  body { margin:0; }
+  h1, h2, h3, p { margin:0; }
+  :focus-visible { outline:2px solid var(--pri); outline-offset:2px; }
+
+  .page { max-width:1240px; margin:0 auto; padding:20px 12px 48px; display:flex; flex-direction:column; gap:24px; }
+  .intro { display:flex; flex-direction:column; gap:10px; }
+  .kicker { font-size:13px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--pri); }
+  h1 { font-size:clamp(24px, 6vw, 36px); line-height:1.15; font-weight:900; text-wrap:balance; }
+  .lede { color:var(--mut); max-width:64ch; text-wrap:pretty; }
+  .lede b { color:var(--fg); }
+  .legend { font-size:14px; color:var(--mut); display:flex; align-items:center; gap:8px; }
+  .legend i { flex:none; width:22px; height:14px; border:2px dashed var(--pri); border-radius:4px; }
+
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--bg); padding:8px 0; }
+  .controls .push { flex:1; }
+  @media (min-width:600px) { .controls { position:sticky; top:0; z-index:2; } }
+  .seg { display:flex; align-items:center; gap:4px; padding:4px; background:var(--s1); border-radius:12px; overflow-x:auto; max-width:100%; scrollbar-width:none; }
+  .seg > span { font-size:13px; font-weight:800; color:var(--mut); padding:0 6px 0 8px; white-space:nowrap; }
+  .seg button { font:inherit; font-weight:800; font-size:14px; color:var(--mut); background:none; border:0; border-radius:9px; padding:8px 12px; min-height:40px; white-space:nowrap; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--brand); color:var(--fg); }
+
+  .option { display:grid; gap:20px; }
+  .option[hidden] { display:none; }
+  @media (min-width:1000px) { .option { grid-template-columns:320px minmax(0, 1fr); align-items:start; } }
+  .explain { display:flex; flex-direction:column; gap:12px; }
+  .explain h2 { font-size:22px; line-height:1.2; font-weight:900; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .explain > p { color:var(--mut); text-wrap:pretty; }
+  .explain > p strong { color:var(--fg); }
+  .rec { font-size:12px; font-weight:900; letter-spacing:.04em; text-transform:uppercase; background:var(--ok); color:var(--bg); border-radius:6px; padding:2px 8px; }
+  .facts { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+  .facts li { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .facts b { color:var(--mut); font-weight:700; }
+  .facts span { text-align:right; font-weight:800; }
+  .note { font-size:14px; color:var(--mut); background:var(--s1); border-radius:10px; padding:10px 12px; text-wrap:pretty; }
+  .note strong { color:var(--fg); }
+
+  .stage { min-width:0; }
+  @media (min-width:600px) { .stage { background:var(--s1); border-radius:16px; padding:16px; } }
+
+  /* ---------- Mock screen (the home page) ---------- */
+  .screen { container-type:inline-size; width:100%; max-width:390px; margin:0 auto; background:var(--bg); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+  body[data-view="desktop"] .screen { width:1180px; max-width:none; border-radius:10px; }
+  .m-top { display:flex; align-items:center; gap:10px; padding:10px 12px; }
+  .logo { flex:none; width:30px; height:30px; border-radius:8px; background:var(--pri); display:grid; place-items:center; font-weight:900; }
+  .wordmark { display:none; font-weight:900; font-style:italic; font-size:20px; letter-spacing:-.5px; }
+  .m-top .sp { flex:1; }
+  .login { font-weight:700; font-size:14px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; background:var(--pri); color:var(--fg); font-weight:800; font-size:14px; border-radius:10px; padding:8px 12px; white-space:nowrap; }
+  .m-nav { display:flex; gap:18px; background:var(--brand); padding:0 12px; overflow:hidden; white-space:nowrap; font-weight:800; font-size:14px; }
+  .m-nav span { padding:10px 0 7px; border-bottom:3px solid transparent; }
+  .m-nav .on { border-color:var(--pri); }
+  .live-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--live); vertical-align:middle; }
+  .m-body { padding:14px 12px 18px; }
+  .m-rail { display:none; }
+  .m-main { display:flex; flex-direction:column; gap:20px; min-width:0; }
+  .m-tab { display:flex; justify-content:space-around; border-top:1px solid var(--line); background:var(--s1); padding:9px 4px; font-size:11px; font-weight:800; color:var(--mut); }
+  .m-tab .on { color:var(--pri); }
+
+  .banner { position:relative; border-radius:14px; overflow:hidden; aspect-ratio:10 / 3; background:var(--s2); }
+  .banner img { display:block; width:100%; height:100%; object-fit:cover; }
+  .dots { position:absolute; left:50%; bottom:6px; transform:translateX(-50%); display:flex; gap:4px; background:var(--bg); border-radius:99px; padding:4px 6px; }
+  .dots i { width:6px; height:6px; border-radius:99px; background:var(--mut); }
+  .dots i.on { width:16px; background:var(--pri); }
+
+  .sh { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .sh h3 { font-size:17px; font-weight:900; line-height:1.25; }
+  .sh .orange { color:var(--pri); }
+  .sh em { font-style:normal; font-size:13px; font-weight:800; color:var(--pri); white-space:nowrap; }
+  .sec { display:flex; flex-direction:column; gap:10px; min-width:0; }
+
+  .boosts { display:flex; gap:10px; overflow:hidden; }
+  .boosts > * { flex:0 0 85%; }
+  .boost { background:var(--s1); border:1px solid color-mix(in oklab, var(--pri) 45%, transparent); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .bt { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .chip { font-size:11px; font-weight:900; background:var(--pri); border-radius:99px; padding:3px 9px; white-space:nowrap; }
+  .up { font-size:12px; font-weight:800; color:var(--ok); white-space:nowrap; }
+  .boost b { font-size:16px; font-weight:900; }
+  .boost small { font-size:12px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .orow { display:flex; justify-content:space-between; align-items:center; background:color-mix(in oklab, var(--pri) 14%, var(--s1)); border:1px solid color-mix(in oklab, var(--pri) 40%, transparent); border-radius:10px; padding:7px 10px; font-size:13px; font-weight:800; color:var(--pri); }
+  .orow span { display:flex; align-items:baseline; gap:6px; }
+  .orow s { font-size:11px; color:var(--mut); }
+  .orow strong { font-size:17px; }
+
+  .live { background:var(--s1); border-radius:14px; overflow:hidden; }
+  .live .sh { padding:10px 12px; background:var(--s2); }
+  .lrow { display:grid; grid-template-columns:44px 1fr auto; gap:8px; align-items:center; padding:10px 12px; font-size:14px; font-weight:800; }
+  .lrow small { display:block; font-size:11px; color:var(--live); font-weight:900; }
+  .lrow .sc { color:var(--pri); text-align:right; }
+
+  /* ---------- The new row ---------- */
+  .qwrap { position:relative; min-width:0; }
+  .qrow { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; overscroll-behavior-x:contain; }
+  .qrow::-webkit-scrollbar { display:none; }
+  .qg { display:flex; flex-direction:column; gap:6px; flex:none; }
+  .qcap { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); line-height:1.4; }
+  .qitems { display:flex; gap:8px; }
+
+  .qi { flex:0 0 88px; display:flex; flex-direction:column; gap:1px; min-width:0; scroll-snap-align:start; }
+  .qart { display:grid; place-items:center; width:100%; height:auto; aspect-ratio:4 / 3; object-fit:cover; border-radius:10px; background:var(--s2); margin-bottom:5px; }
+  .qprod { background:var(--brand); color:var(--pri); }
+  .qprod svg, .cprod svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .qn, .qs { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .qn { font-size:13px; font-weight:800; line-height:1.3; }
+  .qs { font-size:12px; color:var(--mut); line-height:1.35; }
+  .qprod-item .qs { color:var(--pri); font-weight:800; }
+
+  /* Tabs */
+  .tabs { display:flex; gap:4px; }
+  .tabs button { font:inherit; font-size:13px; font-weight:800; color:var(--mut); background:var(--s1); border:0; border-radius:99px; padding:6px 12px; min-height:32px; cursor:pointer; white-space:nowrap; }
+  .tabs button[aria-selected="true"] { background:var(--brand); color:var(--fg); }
+  .tpanel { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
+  .tpanel[hidden] { display:none; }
+  .tpanel .qi { flex-basis:96px; }
+  .tsec { display:flex; flex-direction:column; gap:10px; min-width:0; }
+
+  /* Circles */
+  .crow { display:flex; gap:8px; align-items:flex-start; overflow-x:auto; scrollbar-width:none; }
+  .ci { flex:0 0 62px; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
+  .cart { display:grid; place-items:center; width:56px; height:56px; border-radius:50%; object-fit:cover; background:var(--s2); box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--line); margin:4px 0 2px; }
+  .cprod { background:var(--brand); color:var(--pri); }
+  .ci .qn { font-size:12px; max-width:100%; text-align:center; }
+  .cdiv { flex:none; align-self:stretch; width:1px; background:var(--line); margin:10px 4px 22px; }
+
+  .qarrow { display:none; }
+
+  body[data-jackpot="closed"] .jp-item { display:none; }
+
+  /* Review marker for new parts */
+  .new { position:relative; outline:2px dashed var(--pri); outline-offset:5px; border-radius:12px; }
+  .new::after { content:"New"; position:absolute; top:-15px; right:8px; background:var(--pri); color:var(--fg); font-size:10px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; padding:1px 6px; border-radius:5px; z-index:1; }
+
+  /* Desktop rails */
+  .rb { background:var(--s1); border-radius:14px; padding:8px; display:flex; flex-direction:column; gap:2px; font-size:14px; font-weight:800; }
+  .rb .pill { padding:8px 10px; border-radius:9px; }
+  .rb .pill.on { background:var(--s2); color:var(--pri); }
+  .rb small { padding:8px 10px 4px; font-size:11px; letter-spacing:.08em; color:var(--mut); }
+  .rb .sr { display:flex; justify-content:space-between; padding:7px 10px; }
+  .rb .sr em { font-style:normal; font-size:12px; color:var(--mut); }
+  .slip { padding:0; overflow:hidden; }
+  .slip-h { background:var(--brand); padding:12px 14px; font-size:15px; font-weight:900; }
+  .slip p { padding:28px 14px; text-align:center; font-size:14px; color:var(--mut); font-weight:700; }
+
+  @container (min-width:880px) {
+    .wordmark { display:block; }
+    .m-body { display:grid; grid-template-columns:210px minmax(0, 1fr) 270px; gap:18px; padding:16px; }
+    .m-rail { display:flex; flex-direction:column; gap:12px; }
+    .m-tab { display:none; }
+    .boosts { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .qi { flex-basis:104px; }
+    .tpanel { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+    .tpanel[hidden] { display:none; }
+    .ci { flex-basis:70px; }
+    .qarrow { display:grid; place-items:center; position:absolute; right:-6px; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:var(--s2); color:var(--fg); box-shadow:0 0 0 1px var(--line); }
+    .qarrow svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+  }
+
+  .rules { display:grid; gap:16px; }
+  @media (min-width:900px) { .rules { grid-template-columns:1fr 1fr; } }
+  .card { background:var(--s1); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .card h2 { font-size:18px; font-weight:900; }
+  .card ol { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px; color:var(--mut); font-size:14px; }
+  .card li strong { color:var(--fg); }
+  .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+  .tbl th, .tbl td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .tbl th { color:var(--mut); font-weight:800; }
+  .tbl td { font-weight:700; }
+  .tblwrap { overflow-x:auto; }
+</style>
+</head>
+<body data-view="phone" data-jackpot="open">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></symbol>
+  <symbol id="i-horse" viewBox="0 0 24 24"><path d="M5 21v-5l-2-3 3-6 4-2 2-3 1 3 4 1 4 4-2 2-3-1-2 2v8"/><path d="M10 13l-2 8"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.950A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.030-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+  <symbol id="i-dices" viewBox="0 0 24 24"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.240 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<main class="page">
+  <header class="intro">
+    <p class="kicker">Proposal &middot; Home page</p>
+    <h1>One row under the banner</h1>
+    <p class="lede">One row replaces the four icon tiles under the banner. It holds <b>our products</b> (Jackpot when a round is open, Hippique, Virtuals, Lotteries), the <b>featured crash games</b> and the <b>featured virtual games</b>. Here are three ways to lay it out. None of them adds a library or a video, and nothing else on the page changes.</p>
+    <p class="legend"><i aria-hidden="true"></i>Dashed orange outline = the new row. Everything else is the home page as it is today.</p>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Layout">
+      <button type="button" data-opt="opt-swipe" aria-pressed="true">Swipe row</button>
+      <button type="button" data-opt="opt-tabs" aria-pressed="false">Tabs</button>
+      <button type="button" data-opt="opt-circles" aria-pressed="false">Circles</button>
+    </div>
+    <div class="seg" role="group" aria-label="Jackpot round">
+      <span>Jackpot round</span>
+      <button type="button" data-jp="open" aria-pressed="true">Open</button>
+      <button type="button" data-jp="closed" aria-pressed="false">Closed</button>
+    </div>
+    <span class="push"></span>
+    <div class="seg" role="group" aria-label="Screen size">
+      <button type="button" data-view="phone" aria-pressed="true">Phone</button>
+      <button type="button" data-view="desktop" aria-pressed="false">Desktop</button>
+    </div>
+  </div>
+
+  <section class="option" id="opt-swipe" aria-labelledby="h-swipe">
+    <div class="explain">
+      <h2 id="h-swipe">Swipe row <span class="rec">Recommended</span></h2>
+      <p>Everything in one row that swipes sideways, in three labelled groups: <strong>Products</strong>, <strong>Crash games</strong>, <strong>Virtual sports</strong>. Products are icon cards with one useful line (jackpot amount, next race, next draw). Games are small picture cards.</p>
+      <ul class="facts">
+        <li><b>Phone height</b><span data-h="swipe">&nbsp;</span></li>
+        <li><b>First phone screen</b><span>Product icons only, no pictures</span></li>
+        <li><b>Pictures</b><span>6 small files, ~38 KB, lazy</span></li>
+        <li><b>JavaScript</b><span>None on phones; desktop arrow under 1 KB</span></li>
+        <li><b>Data saver</b><span>Game cards show an icon instead</span></li>
+      </ul>
+      <p class="note">Players see all of it without a tap, and each group is labelled, so it&apos;s always clear what&apos;s a product and what&apos;s a game.</p>
+    </div>
+    <div class="stage"><div class="screen" data-main="main-swipe" aria-label="Home page mock, swipe row"></div></div>
+  </section>
+
+  <section class="option" id="opt-tabs" aria-labelledby="h-tabs" hidden>
+    <div class="explain">
+      <h2 id="h-tabs">Tabs</h2>
+      <p>Three small tabs over the row: <strong>Products</strong>, <strong>Crash games</strong>, <strong>Virtuals</strong>. Only one group shows at a time, so the cards can be a little bigger. Try the tabs in the mock.</p>
+      <ul class="facts">
+        <li><b>Phone height</b><span data-h="tabs">&nbsp;</span></li>
+        <li><b>First phone screen</b><span>Product icons only, no pictures</span></li>
+        <li><b>Pictures</b><span>Only after their tab is opened</span></li>
+        <li><b>JavaScript</b><span>Tab switch, under 1 KB</span></li>
+        <li><b>Data saver</b><span>Game cards show an icon instead</span></li>
+      </ul>
+      <p class="note"><strong>Trade-off:</strong> crash and virtual games are one tap away, so players who never tap never see them. It could open on Crash games instead of Products if that&apos;s what we want to push.</p>
+    </div>
+    <div class="stage"><div class="screen" data-main="main-tabs" aria-label="Home page mock, tabs"></div></div>
+  </section>
+
+  <section class="option" id="opt-circles" aria-labelledby="h-circles" hidden>
+    <div class="explain">
+      <h2 id="h-circles">Circles</h2>
+      <p>The same items as round icons with the name underneath, like a quick-links row. Products come first, then a thin divider, the crash games, another divider and the virtual games.</p>
+      <ul class="facts">
+        <li><b>Phone height</b><span data-h="circles">&nbsp;</span></li>
+        <li><b>First phone screen</b><span>Product icons; on wider phones, 1&ndash;2 tiny pictures</span></li>
+        <li><b>Pictures</b><span>6 tiny files, ~20 KB, lazy</span></li>
+        <li><b>JavaScript</b><span>None on phones; desktop arrow under 1 KB</span></li>
+        <li><b>Data saver</b><span>Game circles show an icon instead</span></li>
+      </ul>
+      <p class="note"><strong>Smallest of the three</strong>, so Odds Boosts move up. The trade-off is names only: no jackpot amount or race time, and no group labels.</p>
+    </div>
+    <div class="stage"><div class="screen" data-main="main-circles" aria-label="Home page mock, circles"></div></div>
+  </section>
+
+  <section class="rules" aria-label="Rules and cost">
+    <div class="card">
+      <h2>Rules for all three</h2>
+      <ol>
+        <li><strong>Jackpot only when available.</strong> It shows while the product is on and a round is open. Between rounds it isn&apos;t in the row at all. Try &ldquo;Closed&rdquo; above.</li>
+        <li><strong>Product switches work as today.</strong> A product that&apos;s turned off leaves the row, and its games go with it.</li>
+        <li><strong>Featured games:</strong> today there are 3 crash and 4 virtual games, so all of them show. Once there are more, a &ldquo;featured&rdquo; tick per game in the back office decides.</li>
+        <li><strong>Fast:</strong> server-rendered, WebP through next/image with fixed sizes (nothing jumps), lazy pictures, no video, no live numbers, no ticking timers.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Cost at a glance</h2>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead><tr><th scope="col"></th><th scope="col">Swipe row</th><th scope="col">Tabs</th><th scope="col">Circles</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Phone height</th><td data-h="swipe">&nbsp;</td><td data-h="tabs">&nbsp;</td><td data-h="circles">&nbsp;</td></tr>
+            <tr><th scope="row">Pictures on first phone screen</th><td>None</td><td>None</td><td>0&ndash;2 tiny</td></tr>
+            <tr><th scope="row">Pictures, total</th><td>~38 KB</td><td>~38 KB, per tab</td><td>~20 KB</td></tr>
+            <tr><th scope="row">Extra JavaScript</th><td>Desktop only, &lt;1 KB</td><td>&lt;1 KB</td><td>Desktop only, &lt;1 KB</td></tr>
+            <tr><th scope="row">Games seen without a tap</th><td>Yes</td><td>No</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Today&apos;s four tiles are <strong data-h="today">&nbsp;</strong> tall on a phone. A shorter row moves Odds Boosts up by the difference.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  const products = [
+    { icon: 'trophy', name: 'Jackpot', sub: '50M FCFA', jp: true },
+    { icon: 'horse', name: 'Hippique', sub: 'Quint\u00e9+ 15:15' },
+    { icon: 'rocket', name: 'Virtuals', sub: 'All games' },
+    { icon: 'dices', name: 'Lotteries', sub: 'Draw 19:00' },
+  ]
+  const crash = [
+    { img: 'aviator', name: 'Aviator', sub: 'Spribe' },
+    { img: 'euro-crash', name: 'Euro Crash', sub: 'Euro Virtuals' },
+    { img: 'aviator', name: 'AviaRa', sub: 'Provider TBC' },
+  ]
+  const virtuals = [
+    { img: 'virtual-league', name: 'Virtual League', sub: 'Euro Virtuals' },
+    { img: 'swift-league', name: 'Swift League', sub: 'Euro Virtuals' },
+    { img: 'instant-football', name: 'Instant Football', sub: 'Euro Virtuals' },
+    { img: 'euro-world-cup', name: 'Euro World Cup', sub: 'Euro Virtuals' },
+  ]
+
+  const icon = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`
+  const card = (p) => p.icon
+    ? `<span class="qi qprod-item${p.jp ? ' jp-item' : ''}"><span class="qart qprod">${icon(p.icon)}</span><span class="qn">${p.name}</span><span class="qs">${p.sub}</span></span>`
+    : `<span class="qi"><img class="qart" src="./img/t-${p.img}.webp" alt="" width="200" height="150" loading="lazy"><span class="qn">${p.name}</span><span class="qs">${p.sub}</span></span>`
+  const circle = (p) => p.icon
+    ? `<span class="ci${p.jp ? ' jp-item' : ''}"><span class="cart cprod">${icon(p.icon)}</span><span class="qn">${p.name}</span></span>`
+    : `<span class="ci"><img class="cart" src="./img/c-${p.img}.webp" alt="" width="120" height="120" loading="lazy"><span class="qn">${p.name}</span></span>`
+  const group = (cap, items) => `<div class="qg"><span class="qcap">${cap}</span><div class="qitems">${items.map(card).join('')}</div></div>`
+  const arrow = `<span class="qarrow" aria-hidden="true">${icon('chev')}</span>`
+
+  const rows = {
+    swipe: `<div class="qwrap new" data-row="swipe"><nav class="qrow" aria-label="Products and games">${group('Products', products)}${group('Crash games', crash)}${group('Virtual sports', virtuals)}</nav>${arrow}</div>`,
+    tabs: `<div class="tsec new" data-row="tabs">
+      <div class="tabs" role="tablist" aria-label="Products and games">
+        <button type="button" role="tab" aria-selected="true" data-tab="0">Products</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="1">Crash games</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="2">Virtuals</button>
+      </div>
+      <div class="tpanel" role="tabpanel" data-panel="0">${products.map(card).join('')}</div>
+      <div class="tpanel" role="tabpanel" data-panel="1" hidden>${crash.map(card).join('')}</div>
+      <div class="tpanel" role="tabpanel" data-panel="2" hidden>${virtuals.map(card).join('')}</div>
+    </div>`,
+    circles: `<div class="qwrap new" data-row="circles"><nav class="crow" aria-label="Products and games">${products.map(circle).join('')}<span class="cdiv" aria-hidden="true"></span>${crash.map(circle).join('')}<span class="cdiv" aria-hidden="true"></span>${virtuals.map(circle).join('')}</nav>${arrow}</div>`,
+  }
+
+  const parts = {
+    banner: '<div class="banner"><img src="./img/banner.webp" alt="Mega Jackpot: a gold trophy under the stadium lights" width="720" height="216"><span class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></span></div>',
+    boosts: '<section class="sec"><div class="sh"><h3 class="orange">Today\u2019s Odds Boosts</h3><em>All boosts &rsaquo;</em></div><div class="boosts">' + [
+      ['Draw', '4.80', '8.64'],
+      ['Frosinone Calcio to win', '1.45', '2.61'],
+      ['Parma Calcio to win', '5.60', '10.08'],
+    ].map(([t, w, o]) => `<div class="boost"><div class="bt"><span class="chip">SUPER BOOST</span><span class="up">+80% odds</span></div><b>${t}</b><small>Frosinone Calcio vs Parma Calcio &middot; Serie A</small><div class="orow">Boosted<span><s>${w}</s><strong>${o}</strong></span></div></div>`).join('') + '</div></section>',
+    live: '<div class="live"><div class="sh"><h3>Live now</h3><em>View all live</em></div><div class="lrow"><span><small>LIVE</small>90\'</span><span>Panama<br>Egypt</span><span class="sc">0<br>0</span></div></div>',
+  }
+  const left = '<aside class="m-rail"><div class="rb"><span class="pill on">Odds Boosts</span><span class="pill">Mega Jackpot</span></div><div class="rb"><small>SPORTS</small>' +
+    [['Football', 1163], ['Basketball', 107], ['Ice Hockey', 234], ['Volleyball', 91], ['Handball', 56], ['Table Tennis', 48], ['Boxing', 41]].map(([n, c]) => `<span class="sr">${n}<em>${c}</em></span>`).join('') + '</div></aside>'
+  const right = '<aside class="m-rail"><div class="rb slip"><div class="slip-h">Bet slip</div><p>Your bet slip is empty</p></div></aside>'
+  const chrome = (row) => `
+    <div class="m-top"><span class="logo">W</span><span class="wordmark">wandabet</span><span class="sp"></span><span class="login">Log in</span><span class="btn">Join now</span></div>
+    <div class="m-nav"><span class="on">Home</span><span>Sports</span><span>Live <i class="live-dot"></i></span><span>Odds Boost</span><span>Jackpot</span><span>Hippique</span><span>Virtuals</span><span>Lotteries</span><span>Promotions</span></div>
+    <div class="m-body">${left}<div class="m-main">${parts.banner}${row}${parts.boosts}${parts.live}</div>${right}</div>
+    <div class="m-tab"><span class="on">Home</span><span>Sports</span><span>Jackpot</span><span>Virtuals</span><span>My Bets</span></div>`
+
+  document.querySelectorAll('.screen').forEach((s) => { s.innerHTML = chrome(rows[s.dataset.main.slice(5)]) })
+
+  document.querySelectorAll('.tsec').forEach((t) => {
+    const tabs = [...t.querySelectorAll('[role=tab]')]
+    tabs.forEach((b) => b.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === b)))
+      t.querySelectorAll('[role=tabpanel]').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab })
+    }))
+  })
+
+  // Row heights are measured on a 390px phone; 136px is today's tiles, measured on the live home page.
+  const todayTiles = 136
+  const probe = document.createElement('div')
+  probe.className = 'screen'
+  probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:390px;max-width:none'
+  probe.innerHTML = `<div class="m-body"><div class="m-main">${rows.swipe}${rows.tabs}${rows.circles}</div></div>`
+  document.body.append(probe)
+  probe.querySelectorAll('[data-row]').forEach((r) => {
+    const h = Math.round(r.getBoundingClientRect().height)
+    const diff = h - todayTiles
+    const vs = Math.abs(diff) < 12 ? 'about the same as today' : `${Math.abs(diff)} px ${diff < 0 ? 'less' : 'more'} than today`
+    document.querySelectorAll(`[data-h="${r.dataset.row}"]`).forEach((el) => { el.textContent = el.closest('.facts') ? `${h} px, ${vs}` : `${h} px` })
+  })
+  probe.remove()
+  document.querySelectorAll('[data-h="today"]').forEach((el) => { el.textContent = `${todayTiles} px` })
+
+  let view = 'phone'
+  const fit = () => document.querySelectorAll('.option:not([hidden]) .screen').forEach((s) => {
+    const stage = s.parentElement
+    const pad = parseFloat(getComputedStyle(stage).paddingLeft) + parseFloat(getComputedStyle(stage).paddingRight)
+    s.style.zoom = view === 'desktop' ? String(Math.min(1, (stage.clientWidth - pad) / 1180)) : ''
+  })
+  const press = (sel, b) => document.querySelectorAll(sel).forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
+    press('[data-opt]', b)
+    document.querySelectorAll('.option').forEach((o) => { o.hidden = o.id !== b.dataset.opt })
+    fit()
+  }))
+  document.querySelectorAll('[data-jp]').forEach((b) => b.addEventListener('click', () => {
+    press('[data-jp]', b)
+    document.body.dataset.jackpot = b.dataset.jp
+  }))
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    view = b.dataset.view
+    document.body.dataset.view = view
+    press('[data-view]', b)
+    fit()
+  }))
+  addEventListener('resize', fit)
+</script>
+</body>
+</html>
