@@ -61,9 +61,21 @@ const PAYMENT_METHODS = [
   { src: '/images/payments/orange-money.png', label: 'Orange Money' },
 ]
 
+// Logos are white-on-transparent alpha masks, painted with a theme colour so they
+// read correctly in both dark and light mode without separate image files.
 const ADVICE_LINKS = [
-  { href: 'https://www.begambleaware.org/', label: 'BeGambleAware' },
-  { href: 'https://www.responsiblegambling.org/', label: 'Responsible Gambling Council' },
+  {
+    href: 'https://www.begambleaware.org/',
+    label: 'BeGambleAware',
+    logo: '/images/partners/begambleaware.png',
+    sizeClass: 'h-5 aspect-[789/96]',
+  },
+  {
+    href: 'https://www.responsiblegambling.org/',
+    label: 'Responsible Gambling Council',
+    logo: '/images/partners/responsible-gambling.png',
+    sizeClass: 'h-7.5 aspect-[523/96]',
+  },
 ]
 
 const linkClass =
@@ -141,22 +153,41 @@ export async function SiteFooter() {
               >
                 {t('footer.rg.cta')}
               </Link>
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                <span>{t('footer.rg.advice')}</span>
-                {ADVICE_LINKS.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-8 items-center gap-1 font-bold text-foreground underline-offset-4 hover:underline"
-                  >
-                    {link.label}
-                    <ExternalLink className="size-3.5" aria-hidden />
-                    <span className="sr-only">{t('footer.newTab')}</span>
-                  </a>
-                ))}
-              </p>
+              <div className="flex flex-col gap-1">
+                <p className="text-sm text-muted-foreground">{t('footer.rg.advice')}</p>
+                <ul className="flex flex-wrap items-center gap-x-6">
+                  {ADVICE_LINKS.map((link) => (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex min-h-11 items-center gap-1.5 rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
+                      >
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'block bg-muted-foreground transition-colors group-hover:bg-foreground group-focus-visible:bg-foreground',
+                            link.sizeClass,
+                          )}
+                          style={{
+                            maskImage: `url(${link.logo})`,
+                            WebkitMaskImage: `url(${link.logo})`,
+                            maskSize: '100% 100%',
+                            WebkitMaskSize: '100% 100%',
+                            maskRepeat: 'no-repeat',
+                            WebkitMaskRepeat: 'no-repeat',
+                          }}
+                        />
+                        <ExternalLink className="size-3.5" aria-hidden />
+                        <span className="sr-only">
+                          {link.label} {t('footer.newTab')}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
 
