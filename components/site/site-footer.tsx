@@ -78,7 +78,7 @@ export async function SiteFooter() {
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-[1.6fr_repeat(3,1fr)] lg:gap-x-8">
           <div className="col-span-2 flex flex-col gap-5 lg:col-span-1">
             <div className="flex flex-col gap-3">
-              <Logo />
+              <Logo full />
               <p className="max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">{t('footer.tagline')}</p>
             </div>
             <div className="flex flex-col gap-2">
