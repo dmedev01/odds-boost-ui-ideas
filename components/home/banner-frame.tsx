@@ -6,10 +6,15 @@ import { ChevronRight } from 'lucide-react'
 import { useLiteMode } from '@/components/lite/lite-mode'
 import { cn } from '@/lib/utils'
 
+/**
+ * Photo files for a banner. Beside text the photo is 400x216 (phone) and
+ * 960x520 (desktop); a picture-only banner fills the whole banner at 720x216
+ * and 1280x384, so keep its key content near the middle.
+ */
 export interface BannerPhoto {
-  /** 400x216, shown below 768px wide. */
+  /** Shown below 768px wide. */
   mobile: string
-  /** 960x520, shown from 768px wide. */
+  /** Shown from 768px wide. */
   desktop: string
   /** Size of the phone file, counted as data saved in data-saver mode. */
   kb: number
@@ -75,6 +80,24 @@ export function BannerFrame({ href, photo, photoSide = 'right', first, eyebrow, 
   )
 }
 
+/**
+ * Banner for a picture sent without text: the photo fills the banner as is, with
+ * no brand tint or fade. Data-saver mode shows no photo, so the picture's
+ * description stands in for it.
+ */
+export function PlainBanner({ href, photo, alt, first }: { href: string; photo: BannerPhoto; alt: string; first?: boolean }) {
+  const { lite } = useLiteMode()
+  return (
+    <Link
+      href={href}
+      className="relative flex min-h-28 w-full items-center justify-center overflow-hidden rounded-xl bg-brand text-on-brand ring-1 ring-on-brand/10 hover:ring-primary md:min-h-48"
+    >
+      <Photo photo={photo} first={first} alt={alt} full className="absolute inset-0 size-full object-cover" />
+      {lite && <span className="text-pretty px-4 text-center text-sm font-black leading-tight md:text-lg">{alt}</span>}
+    </Link>
+  )
+}
+
 /** Big number or word at the start of a headline, such as "200%". */
 export function BannerHighlight({ children }: { children: ReactNode }) {
   return <span className="text-xl leading-none text-brand-accent md:text-3xl">{children}</span>
@@ -102,8 +125,26 @@ function BrandTint({ left }: { left: boolean }) {
   )
 }
 
-function Photo({ photo, first, className }: { photo: BannerPhoto; first?: boolean; className: string }) {
+const PHOTO_SIZE = {
+  side: { mobile: [400, 216], desktop: [960, 520] },
+  full: { mobile: [720, 216], desktop: [1280, 384] },
+} as const
+
+function Photo({
+  photo,
+  first,
+  alt = '',
+  full,
+  className,
+}: {
+  photo: BannerPhoto
+  first?: boolean
+  alt?: string
+  full?: boolean
+  className: string
+}) {
   const { lite, register, unregister } = useLiteMode()
+  const size = PHOTO_SIZE[full ? 'full' : 'side']
   const clone = useContext(BannerCloneContext)
   const id = useId()
   const priority = first && !clone
@@ -117,13 +158,13 @@ function Photo({ photo, first, className }: { photo: BannerPhoto; first?: boolea
   if (lite) return null
   return (
     <picture>
-      <source media="(min-width: 768px)" srcSet={photo.desktop} width={960} height={520} />
+      <source media="(min-width: 768px)" srcSet={photo.desktop} width={size.desktop[0]} height={size.desktop[1]} />
       {/* eslint-disable-next-line @next/next/no-img-element -- next/image cannot switch files by screen width, so phones would download the desktop photo too. */}
       <img
         src={photo.mobile}
-        alt=""
-        width={400}
-        height={216}
+        alt={alt}
+        width={size.mobile[0]}
+        height={size.mobile[1]}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"

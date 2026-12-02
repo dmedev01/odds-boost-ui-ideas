@@ -2,16 +2,18 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { BannerCloneContext, BannerFrame, BannerHighlight } from '@/components/home/banner-frame'
+import { BannerCloneContext, BannerFrame, BannerHighlight, PlainBanner } from '@/components/home/banner-frame'
 import type { LocalizedBanner } from '@/lib/data/banners'
 import { cn } from '@/lib/utils'
 
 const AUTOPLAY_MS = 5000
 
+type PhotoSide = 'left' | 'right' | 'full'
+
 interface Slide {
   id: string
   title: string
-  photoSide?: 'left' | 'right'
+  photoSide?: PhotoSide
   content: ReactNode
 }
 
@@ -67,7 +69,8 @@ export function BannerCarousel({
     ...(lead ? [lead] : []),
     ...banners.map((banner, i) => ({
       id: banner.id,
-      title: banner.title,
+      title: banner.label,
+      photoSide: banner.copy ? undefined : ('full' as const),
       content: <BannerSlide banner={banner} first={!lead && i === 0} />,
     })),
   ]
@@ -216,13 +219,15 @@ export function BannerCarousel({
 }
 
 /** Position dots drawn on the slide's photo, so they take no space under the carousel. */
-function SlideDots({ count, active, side }: { count: number; active: number; side: 'left' | 'right' }) {
+function SlideDots({ count, active, side }: { count: number; active: number; side: PhotoSide }) {
   return (
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute bottom-1.5 flex w-[46%] justify-center md:bottom-3 md:w-[45%]',
-        side === 'left' ? 'left-0' : 'right-0',
+        'pointer-events-none absolute bottom-1.5 flex justify-center md:bottom-3',
+        side === 'full' ? 'inset-x-0' : 'w-[46%] md:w-[45%]',
+        side === 'left' && 'left-0',
+        side === 'right' && 'right-0',
       )}
     >
       <div className="flex items-center gap-1.5 rounded-full bg-background/85 px-2 py-1.5 shadow-sm ring-1 ring-border">
@@ -255,24 +260,26 @@ function ArrowButton({ side, label, onClick }: { side: 'left' | 'right'; label: 
 }
 
 function BannerSlide({ banner, first }: { banner: LocalizedBanner; first: boolean }) {
+  const { copy } = banner
+  if (!copy) return <PlainBanner href={banner.href} photo={banner.photo} alt={banner.label} first={first} />
   return (
     <BannerFrame
       href={banner.href}
       photo={banner.photo}
       first={first}
-      eyebrow={banner.title}
+      eyebrow={copy.title}
       headline={
         <>
-          <BannerHighlight>{banner.big}</BannerHighlight> {banner.sub}
+          <BannerHighlight>{copy.big}</BannerHighlight> {copy.sub}
         </>
       }
       detail={
         <>
-          <span className="md:hidden">{banner.short}</span>
-          <span className="hidden md:inline">{banner.terms}</span>
+          <span className="md:hidden">{copy.short}</span>
+          <span className="hidden md:inline">{copy.terms}</span>
         </>
       }
-      cta={banner.cta}
+      cta={copy.cta}
     />
   )
 }
