@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { MatchRow } from '@/components/sports/match-row'
 import { Notice } from '@/components/v4/ui-states'
-import { CalendarDatePicker } from '@/components/sports/calendar-date-picker'
-import { getCalendar, getCalendarDay, getCalendarRange } from '@/lib/data/calendar'
+import { getCalendar } from '@/lib/data/calendar'
 import { RESULTS_TZ } from '@/lib/data/results'
 import type { Match } from '@/lib/data/sports'
 import { getT } from '@/lib/i18n/server'
@@ -13,24 +12,13 @@ export const metadata: Metadata = { title: 'Calendar' }
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   const [{ day: requested }, { t, locale }] = await Promise.all([searchParams, getT()])
-  const now = Date.now()
-  const days = getCalendar(now)
-  const range = getCalendarRange(now)
+  const days = getCalendar()
   const selected =
-    days.find((d) => d.key === requested) ??
-    (requested ? getCalendarDay(requested, now) : null) ??
-    days.find((d) => d.matches.length > 0) ??
-    days[0]
+    days.find((d) => d.key === requested) ?? days.find((d) => d.matches.length > 0) ?? days[0]
 
   const tag = locale === 'fr' ? 'fr-FR' : 'en-GB'
   const weekday = new Intl.DateTimeFormat(tag, { timeZone: RESULTS_TZ, weekday: 'short' })
   const date = new Intl.DateTimeFormat(tag, { timeZone: RESULTS_TZ, day: 'numeric', month: 'short' })
-  const fullDate = new Intl.DateTimeFormat(tag, {
-    timeZone: RESULTS_TZ,
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  })
   const time = new Intl.DateTimeFormat(tag, { timeZone: RESULTS_TZ, hour: '2-digit', minute: '2-digit' })
   const dayName = (offset: number, at: number) =>
     offset === 0 ? t('calendar.today') : offset === 1 ? t('calendar.tomorrow') : weekday.format(at)
@@ -73,21 +61,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         </ul>
       </nav>
 
-      <CalendarDatePicker
-        key={selected.key}
-        value={selected.key}
-        min={range.min}
-        max={range.max}
-        label={t('calendar.pickDate')}
-        submitLabel={t('calendar.show')}
-      />
-
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-lg font-extrabold first-letter:uppercase">{fullDate.format(selected.at)}</h2>
-        <p className="text-sm font-bold text-muted-foreground">
-          {t('calendar.count', { count: selected.matches.length })}
-        </p>
-      </div>
+      <p className="text-sm font-bold">{t('calendar.count', { count: selected.matches.length })}</p>
 
       {groups.size > 0 ? (
         [...groups].map(([name, matches]) => (
