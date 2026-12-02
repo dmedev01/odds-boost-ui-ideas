@@ -221,15 +221,15 @@ function SlideDots({ count, active, side }: { count: number; active: number; sid
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute bottom-2 flex w-[46%] justify-center md:bottom-3 md:w-[45%]',
+        'pointer-events-none absolute bottom-1.5 flex w-[46%] justify-center md:bottom-3 md:w-[45%]',
         side === 'left' ? 'left-0' : 'right-0',
       )}
     >
-      <div className="flex items-center gap-1 rounded-full bg-background/70 px-1.5 py-1">
+      <div className="flex items-center gap-1.5 rounded-full bg-background/85 px-2 py-1.5 shadow-sm ring-1 ring-border">
         {Array.from({ length: count }, (_, i) => (
           <span
             key={i}
-            className={cn('h-1.5 rounded-full', i === active ? 'w-4 bg-primary' : 'w-1.5 bg-foreground/40')}
+            className={cn('h-2 rounded-full', i === active ? 'w-5 bg-primary' : 'w-2 bg-foreground/60')}
           />
         ))}
       </div>
