@@ -227,6 +227,29 @@ const en = {
   'sports.emptySearch': 'No teams or competitions match "{q}".',
   'sports.notInPreview': '{sport} has {n} events on the live site. This preview only carries data for {list}.',
   'sports.reset': 'Show all sports',
+  'footer.tagline':
+    'Sports betting made in Cameroon: football, basketball, jackpots and virtual games, with Mobile Money deposits and withdrawals.',
+  'footer.payments': 'Deposit and withdraw with',
+  'footer.help': 'Help',
+  'footer.howToBet': 'How to bet',
+  'footer.results': 'Results',
+  'footer.emailUs': 'Email us',
+  'footer.rules': 'Rules',
+  'footer.rules.general': 'General rules',
+  'footer.rules.sports': 'Sports betting rules',
+  'footer.rules.bonuses': 'Bonus terms',
+  'footer.rules.payments': 'Deposits and withdrawals',
+  'footer.play': 'Play',
+  'footer.rg.title': 'Adults {age} and over only',
+  'footer.rg.body': 'Betting can be addictive. Set a budget, take breaks, and stop when it stops being fun.',
+  'footer.rg.cta': 'Set limits or take a break',
+  'footer.rg.advice': 'Independent advice:',
+  'footer.licence.title': 'Licensed in Cameroon',
+  'footer.licence.body':
+    'Wandabet is licensed and regulated by the Ministry of Territorial Administration of Cameroon under the Betting, Lotteries and Gaming Act.',
+  'footer.licence.number': 'Licence MINAT No. {number}',
+  'footer.rights': '© {year} Wandabet. All rights reserved.',
+  'footer.newTab': '(opens in a new tab)',
 } as const
 
 export type DictKey = keyof typeof en
@@ -456,6 +479,30 @@ const fr: Dictionary = {
   'sports.emptySearch': 'Aucune équipe ni compétition ne correspond à « {q} ».',
   'sports.notInPreview': '{sport} compte {n} événements sur le site. Cet aperçu ne contient que les données {list}.',
   'sports.reset': 'Voir tous les sports',
+  'footer.tagline':
+    'Les paris sportifs made in Cameroun : football, basketball, jackpots et jeux virtuels, avec dépôts et retraits par Mobile Money.',
+  'footer.payments': 'Déposez et retirez avec',
+  'footer.help': 'Aide',
+  'footer.howToBet': 'Comment parier',
+  'footer.results': 'Résultats',
+  'footer.emailUs': 'Écrivez-nous',
+  'footer.rules': 'Règlements',
+  'footer.rules.general': 'Règles générales',
+  'footer.rules.sports': 'Règles des paris sportifs',
+  'footer.rules.bonuses': 'Conditions des bonus',
+  'footer.rules.payments': 'Dépôts et retraits',
+  'footer.play': 'Jouer',
+  'footer.rg.title': 'Réservé aux adultes de {age} ans et plus',
+  'footer.rg.body':
+    "Les paris peuvent créer une dépendance. Fixez-vous un budget, faites des pauses et arrêtez quand ce n'est plus un plaisir.",
+  'footer.rg.cta': 'Fixer des limites ou faire une pause',
+  'footer.rg.advice': 'Conseils indépendants :',
+  'footer.licence.title': 'Agréé au Cameroun',
+  'footer.licence.body':
+    "Wandabet est agréé et contrôlé par le Ministère de l'Administration Territoriale du Cameroun, conformément à la loi sur les paris, loteries et jeux.",
+  'footer.licence.number': 'Agrément MINAT n° {number}',
+  'footer.rights': '© {year} Wandabet. Tous droits réservés.',
+  'footer.newTab': "(s'ouvre dans un nouvel onglet)",
 }
 
 export const DICTIONARIES: Record<Locale, Dictionary> = { en, fr }

@@ -1,71 +1,178 @@
+import Image from 'next/image'
 import Link from 'next/link'
+import { ExternalLink, Mail, ShieldCheck } from 'lucide-react'
 import { MIN_AGE } from '@/lib/age'
+import type { DictKey } from '@/lib/i18n/dictionaries'
+import { getT } from '@/lib/i18n/server'
 import { isHrefEnabled } from '@/lib/site-config'
+import { cn } from '@/lib/utils'
 import { Logo } from './logo'
 
-const ALL_COLUMNS = [
+const CONTACT_EMAIL = 'contact@wandabet.cm'
+const LICENCE_NUMBER = '002480'
+
+type FooterGroup = {
+  title: DictKey
+  links: { href: string; label: DictKey }[]
+  /** Product links repeat the header and bottom nav, so phones skip them to keep the footer short. */
+  desktopOnly?: boolean
+}
+
+const ALL_GROUPS: FooterGroup[] = [
   {
-    title: 'Betting',
+    title: 'footer.help',
     links: [
-      { href: '/sports', label: 'Sports' },
-      { href: '/live', label: 'Live betting' },
-      { href: '/boosts', label: 'Odds Boosts' },
-      { href: '/jackpot', label: 'Mega Jackpot' },
+      { href: '/how-to', label: 'footer.howToBet' },
+      { href: '/ticket', label: 'nav.checkTicket' },
+      { href: '/results', label: 'footer.results' },
     ],
   },
   {
-    title: 'Games',
+    title: 'footer.rules',
     links: [
-      { href: '/hippique', label: 'Hippique' },
-      { href: '/virtuals', label: 'Virtuals & Crash' },
-      { href: '/lotteries', label: 'Lotteries' },
-      { href: '/promotions', label: 'Promotions' },
+      { href: '/rules#general', label: 'footer.rules.general' },
+      { href: '/rules#sports', label: 'footer.rules.sports' },
+      { href: '/rules#bonuses', label: 'footer.rules.bonuses' },
+      { href: '/rules#payments', label: 'footer.rules.payments' },
     ],
   },
   {
-    title: 'Account',
+    title: 'footer.play',
+    desktopOnly: true,
     links: [
-      { href: '/account', label: 'Wallet' },
-      { href: '/my-bets', label: 'My bets' },
-      { href: '/sign-up', label: 'Register' },
-      { href: '/sign-in', label: 'Log in' },
+      { href: '/sports', label: 'nav.sports' },
+      { href: '/live', label: 'nav.live' },
+      { href: '/boosts', label: 'nav.boosts' },
+      { href: '/jackpot', label: 'nav.jackpot' },
+      { href: '/hippique', label: 'nav.hippique' },
+      { href: '/virtuals', label: 'nav.virtuals' },
+      { href: '/lotteries', label: 'nav.lotteries' },
+      { href: '/promotions', label: 'nav.promotions' },
     ],
   },
 ]
 
-const COLUMNS = ALL_COLUMNS.map((c) => ({ ...c, links: c.links.filter((l) => isHrefEnabled(l.href)) })).filter(
-  (c) => c.links.length > 0,
+const GROUPS = ALL_GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => isHrefEnabled(l.href)) })).filter(
+  (g) => g.links.length > 0,
 )
 
-export function SiteFooter() {
+const PAYMENT_METHODS = [
+  { src: '/images/payments/mtn-momo.png', label: 'MTN MoMo' },
+  { src: '/images/payments/orange-money.png', label: 'Orange Money' },
+]
+
+const ADVICE_LINKS = [
+  { href: 'https://www.begambleaware.org/', label: 'BeGambleAware' },
+  { href: 'https://www.responsiblegambling.org/', label: 'Responsible Gambling Council' },
+]
+
+const linkClass =
+  'flex min-h-10 items-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground'
+
+export async function SiteFooter() {
+  const { t } = await getT()
+
   return (
-    <footer className="mt-8 border-t border-border bg-surface pb-24 lg:pb-0">
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 md:grid-cols-[1.5fr_repeat(3,1fr)]">
-        <div className="flex flex-col gap-3">
-          <Logo />
-          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Sports betting, Mega Jackpot, hippique, virtuals and lotteries. Play responsibly – betting is for adults
-            only.
-          </p>
-          <span className="flex w-fit items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-extrabold">
-            <span className="rounded-full bg-destructive px-1.5 text-[10px]">{MIN_AGE}+</span>
-            Responsible gaming
-          </span>
+    <footer className="mt-8 border-t border-border bg-surface pb-32 xl:pb-0">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-8 lg:py-10">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-[1.6fr_repeat(3,1fr)] lg:gap-x-8">
+          <div className="col-span-2 flex flex-col gap-5 lg:col-span-1">
+            <div className="flex flex-col gap-3">
+              <Logo />
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground text-pretty">{t('footer.tagline')}</p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-extrabold">{t('footer.payments')}</p>
+              <ul className="flex flex-wrap gap-2">
+                {PAYMENT_METHODS.map((method) => (
+                  <li key={method.label} className="flex items-center gap-2 rounded-lg bg-surface-2 py-1.5 pl-1.5 pr-3">
+                    <Image src={method.src} alt="" width={32} height={32} className="size-8 rounded-md" />
+                    <span className="text-sm font-bold">{method.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="flex min-h-10 w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Mail className="size-4 shrink-0" aria-hidden />
+              <span>
+                {t('footer.emailUs')}: <span className="font-bold text-foreground">{CONTACT_EMAIL}</span>
+              </span>
+            </a>
+          </div>
+
+          {GROUPS.map((group) => (
+            <nav key={group.title} aria-label={t(group.title)} className={cn(group.desktopOnly && 'hidden lg:block')}>
+              <h2 className="mb-1 text-sm font-extrabold">{t(group.title)}</h2>
+              <ul className={cn(group.desktopOnly && 'lg:grid lg:grid-cols-2 lg:gap-x-4')}>
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={linkClass}>
+                      {t(link.label)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
-        {COLUMNS.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
-            <h2 className="mb-3 text-sm font-extrabold">{col.title}</h2>
-            <ul className="flex flex-col gap-2">
-              {col.links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-muted-foreground hover:text-foreground">
+
+        <section
+          aria-label={t('footer.licence.title')}
+          className="grid gap-5 rounded-2xl border border-border bg-background p-4 lg:grid-cols-2 lg:gap-0 lg:p-6"
+        >
+          <div className="flex gap-4 lg:pr-6">
+            <span
+              aria-hidden
+              className="flex size-14 shrink-0 items-center justify-center rounded-full border-4 border-primary text-lg font-black tabular-nums"
+            >
+              {MIN_AGE}+
+            </span>
+            <div className="flex min-w-0 flex-col items-start gap-3">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-base font-extrabold text-balance">{t('footer.rg.title', { age: MIN_AGE })}</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{t('footer.rg.body')}</p>
+              </div>
+              <Link
+                href="/account/responsible-gaming"
+                className="flex min-h-11 items-center rounded-lg border border-border bg-surface px-4 text-sm font-extrabold transition-colors hover:bg-accent"
+              >
+                {t('footer.rg.cta')}
+              </Link>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                <span>{t('footer.rg.advice')}</span>
+                {ADVICE_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-8 items-center gap-1 font-bold text-foreground underline-offset-4 hover:underline"
+                  >
                     {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+                    <ExternalLink className="size-3.5" aria-hidden />
+                    <span className="sr-only">{t('footer.newTab')}</span>
+                  </a>
+                ))}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-4 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+              <ShieldCheck className="size-7" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <h2 className="text-base font-extrabold">{t('footer.licence.title')}</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{t('footer.licence.body')}</p>
+              <p className="text-sm font-bold">{t('footer.licence.number', { number: LICENCE_NUMBER })}</p>
+            </div>
+          </div>
+        </section>
+
+        <p className="text-sm text-muted-foreground">{t('footer.rights', { year: new Date().getFullYear() })}</p>
       </div>
     </footer>
   )
