@@ -9,7 +9,8 @@ import { LiveClockProvider } from '@/components/live/live-clock'
 import { MobileNav } from '@/components/site/mobile-nav'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
-import { SportsSidebar } from '@/components/site/sports-sidebar'
+import { SidebarSwitch } from '@/components/site/sidebar-switch'
+import { SportsRail, SportsSidebar } from '@/components/site/sports-sidebar'
 import { I18nProvider } from '@/components/i18n/i18n-provider'
 import { currentBucket } from '@/lib/data/live'
 import { getLocale } from '@/lib/i18n/server'
@@ -44,7 +45,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             />
           </Suspense>
           <div className="mx-auto flex max-w-[1440px] gap-4 px-3 py-4 lg:px-4">
-            <SportsSidebar className="hidden w-56 shrink-0 lg:flex" />
+            <SidebarSwitch
+              full={<SportsSidebar className="hidden w-56 shrink-0 lg:flex" />}
+              compact={<SportsRail className="hidden w-14 shrink-0 lg:flex" />}
+            />
             <main className="min-w-0 flex-1">{children}</main>
             <SlipRail />
           </div>

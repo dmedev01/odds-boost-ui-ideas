@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useTransition } from 'react'
-import { CheckCircle2, ShieldCheck, Ticket, Trash2, X } from 'lucide-react'
+import { CheckCircle2, ChevronsRight, ShieldCheck, Ticket, Trash2, X } from 'lucide-react'
 import { BoltIcon } from '@/components/site/bolt-icon'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useLiveBucket } from '@/components/live/live-clock'
@@ -33,7 +33,15 @@ import {
 
 const QUICK_STAKES = [500, 1000, 2500, 5000]
 
-export function BetSlipPanel({ className, headerClassName }: { className?: string; headerClassName?: string }) {
+export function BetSlipPanel({
+  className,
+  headerClassName,
+  onCollapse,
+}: {
+  className?: string
+  headerClassName?: string
+  onCollapse?: () => void
+}) {
   const { keys, remove, clear, isAuthed, balance, limitStatus } = useBetSlip()
   const router = useRouter()
   const { t } = useI18n()
@@ -109,16 +117,29 @@ export function BetSlipPanel({ className, headerClassName }: { className?: strin
           {t('slip.title')}
           <span className="rounded-full bg-primary px-2 text-xs leading-5">{selections.length}</span>
         </h2>
-        {selections.length > 0 && (
-          <button
-            type="button"
-            onClick={clear}
-            className="flex items-center gap-1 text-xs text-foreground/80 hover:text-foreground"
-          >
-            <Trash2 className="size-3.5" aria-hidden="true" />
-            {t('slip.clear')}
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          {selections.length > 0 && (
+            <button
+              type="button"
+              onClick={clear}
+              className="flex items-center gap-1 text-xs text-foreground/80 hover:text-foreground"
+            >
+              <Trash2 className="size-3.5" aria-hidden="true" />
+              {t('slip.clear')}
+            </button>
+          )}
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              aria-label={t('slip.collapse')}
+              aria-expanded={true}
+              className="flex size-7 items-center justify-center rounded-md text-foreground/80 hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <ChevronsRight className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </header>
 
       {feedback && (
