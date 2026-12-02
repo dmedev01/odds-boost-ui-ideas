@@ -15,6 +15,9 @@ const en = {
   'nav.promotions': 'Promotions',
   'nav.myBets': 'My Bets',
   'nav.checkTicket': 'Check ticket',
+  'nav.results': 'Results',
+  'nav.calendar': 'Calendar',
+  'nav.howTo': 'How to bet',
   'header.login': 'Log in',
   'header.join': 'Join now',
   'header.balance': 'Balance',
@@ -276,6 +279,14 @@ const en = {
   'results.noTeamAnyDay': 'No match for "{query}" in the last 7 days. Check the spelling.',
   'howto.title': 'How to bet',
   'howto.description': 'Short guides for what players ask about most. Tap a guide to see the steps.',
+  'calendar.title': 'Calendar',
+  'calendar.description': 'Upcoming matches for the next 7 days. Times are Cameroon time.',
+  'calendar.days': 'Pick a day',
+  'calendar.today': 'Today',
+  'calendar.tomorrow': 'Tomorrow',
+  'calendar.count': 'Matches: {count}',
+  'calendar.empty': 'No matches on this day',
+  'calendar.emptyHint': 'Pick another day.',
 } as const
 
 export type DictKey = keyof typeof en
@@ -293,6 +304,9 @@ const fr: Dictionary = {
   'nav.promotions': 'Promotions',
   'nav.myBets': 'Mes paris',
   'nav.checkTicket': 'Vérifier ticket',
+  'nav.results': 'Résultats',
+  'nav.calendar': 'Calendrier',
+  'nav.howTo': 'Comment parier',
   'header.login': 'Connexion',
   'header.join': "S'inscrire",
   'header.balance': 'Solde',
@@ -555,6 +569,14 @@ const fr: Dictionary = {
   'results.noTeamAnyDay': "Aucun match pour « {query} » sur les 7 derniers jours. Vérifiez l'orthographe.",
   'howto.title': 'Comment parier',
   'howto.description': 'Des guides courts pour les questions les plus fréquentes. Touchez un guide pour voir les étapes.',
+  'calendar.title': 'Calendrier',
+  'calendar.description': 'Matchs à venir sur les 7 prochains jours. Heures du Cameroun.',
+  'calendar.days': 'Choisissez un jour',
+  'calendar.today': "Aujourd'hui",
+  'calendar.tomorrow': 'Demain',
+  'calendar.count': 'Matchs : {count}',
+  'calendar.empty': 'Aucun match ce jour-là',
+  'calendar.emptyHint': 'Choisissez un autre jour.',
 }
 
 export const DICTIONARIES: Record<Locale, Dictionary> = { en, fr }
