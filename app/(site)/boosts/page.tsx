@@ -62,7 +62,7 @@ export default async function BoostsPage() {
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">{t('boosts.accaBody')}</p>
         </div>
-        <BoostRates />
+        <BoostRates counted={0} />
         <ul className="flex flex-col gap-1.5 text-sm leading-relaxed text-muted-foreground">
           <li>{t('boosts.ruleExact', { min: ACCA_BOOST_MIN_LEGS, max: ACCA_BOOST_MAX_LEGS })}</li>
           <li>{t('boosts.ruleOdds', { odds: formatOdds(ACCA_BOOST_MIN_ODDS) })}</li>

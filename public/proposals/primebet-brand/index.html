@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Primebet brand on the Wandabet design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --background: #141717;
+    --foreground: #ffffff;
+    --surface: #1f2020;
+    --surface-2: #292b2b;
+    --border: #333737;
+    --muted-foreground: #9aa6a6;
+    --brand: #034346;
+    --brand-foreground: #ffffff;
+    --primary: #13abb1;
+    --primary-foreground: #061b1c;
+    --primary-text: #13abb1;
+    --boost: #ecbc32;
+    --boost-foreground: #0b1213;
+    --boost-text: #ecbc32;
+    --success: #12c454;
+    --destructive: #fa2f2f;
+    color-scheme: dark;
+  }
+  [data-theme='light'] {
+    --background: #f3f6f6;
+    --foreground: #101414;
+    --surface: #ffffff;
+    --surface-2: #e8eeee;
+    --border: #dce4e4;
+    --muted-foreground: #5a6868;
+    --primary-text: #1e7376;
+    --boost-text: #8a6200;
+    --success: #15803d;
+    --destructive: #d92d20;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    line-height: 1.5;
+    padding: 20px 16px 32px;
+    transition: background-color .2s, color .2s;
+  }
+  .page { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  .muted { color: var(--muted-foreground); }
+  .t-primary { color: var(--primary-text); }
+  .t-boost { color: var(--boost-text); }
+  .bar .t-primary, .on-brand .t-primary { color: var(--primary); }
+  svg.lucide { width: 16px; height: 16px; stroke-width: 2.25; flex-shrink: 0; }
+
+  .intro { display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.15; font-weight: 900; text-wrap: balance; }
+  .lead { font-size: 16px; max-width: 68ch; text-wrap: pretty; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: 999px; }
+  .seg button {
+    font: inherit; font-size: 14px; font-weight: 800; border: 0; cursor: pointer; padding: 7px 16px;
+    border-radius: 999px; background: transparent; color: var(--muted-foreground);
+  }
+  .seg button[aria-pressed='true'] { background: var(--primary); color: var(--primary-foreground); }
+  .seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .sw { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+  .chip { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; border: 1px solid rgb(127 127 127 / .25); }
+  .sw b { display: block; font-size: 14px; }
+  .sw code { font-size: 12px; font-weight: 700; }
+  .sw p { font-size: 13px; line-height: 1.4; }
+
+  .mocks { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .mock-col { display: flex; flex-direction: column; gap: 8px; }
+  .mock-col.wide { flex: 1 1 520px; min-width: 0; }
+  .cap { font-size: 13px; font-weight: 700; }
+
+  /* ---------- phone ---------- */
+  .phone {
+    width: 360px; max-width: 100%; border-radius: 28px; overflow: hidden;
+    border: 6px solid #0a0c0c; background: var(--background); box-shadow: 0 20px 50px -20px rgb(0 0 0 / .5);
+    display: flex; flex-direction: column;
+  }
+  .p-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+  .logo { display: flex; align-items: center; gap: 7px; }
+  .logo img { width: 30px; height: 30px; border-radius: 7px; }
+  .word { display: flex; flex-direction: column; line-height: 1; }
+  .word b { font-size: 17px; font-weight: 900; color: var(--primary-text); letter-spacing: .02em; }
+  .word span { font-size: 8px; font-weight: 800; letter-spacing: .5em; }
+  .grow { flex: 1; }
+  .ghost { font-size: 13px; font-weight: 700; padding: 6px 8px; }
+  .lang { font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 8px; background: var(--surface-2); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font: inherit; font-size: 14px; font-weight: 800; border: 0; border-radius: 10px; padding: 8px 14px;
+    background: var(--primary); color: var(--primary-foreground); white-space: nowrap;
+  }
+  .bar { background: var(--brand); color: var(--brand-foreground); display: flex; gap: 18px; padding: 0 14px; overflow: hidden; }
+  .bar a { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; padding: 11px 0 9px; border-bottom: 3px solid transparent; white-space: nowrap; color: rgb(255 255 255 / .82); text-decoration: none; }
+  .bar a.on { color: #fff; border-bottom-color: var(--primary); }
+  .bar .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--destructive); }
+  .bar .z { color: var(--boost); }
+
+  .p-body { display: flex; flex-direction: column; gap: 14px; padding: 12px; }
+  .banner { position: relative; display: flex; height: 118px; border-radius: 14px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+  .banner .txt { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 12px; }
+  .banner .ph { position: absolute; inset: 0 0 0 auto; width: 48%; }
+  .banner .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .banner .ph::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--surface) 0%, transparent 45%); }
+  .eb { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--primary-text); }
+  .hl { font-size: 17px; font-weight: 800; line-height: 1.2; max-width: 62%; }
+  .hl em { font-style: normal; font-size: 26px; font-weight: 900; color: var(--primary-text); }
+  .fine { font-size: 11px; line-height: 1.35; color: var(--muted-foreground); max-width: 60%; }
+  .dots { position: absolute; z-index: 2; right: 10px; bottom: 9px; display: flex; gap: 5px; padding: 5px 7px; border-radius: 999px; background: rgb(10 12 12 / .6); }
+  [data-theme='light'] .dots { background: rgb(255 255 255 / .8); }
+  .dots i { width: 8px; height: 8px; border-radius: 99px; background: rgb(255 255 255 / .75); }
+  [data-theme='light'] .dots i { background: rgb(16 20 20 / .45); }
+  .dots i.on { width: 22px; background: var(--primary); }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+  .ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--brand); color: var(--primary); flex-shrink: 0; }
+  .ico svg.lucide { width: 18px; height: 18px; }
+  .tile b { display: block; font-size: 14px; line-height: 1.2; }
+  .tile span { font-size: 12px; color: var(--muted-foreground); }
+
+  .sec { display: flex; align-items: baseline; justify-content: space-between; }
+  .sec h3 { font-size: 18px; font-weight: 900; }
+  .link { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 800; color: var(--primary-text); }
+
+  .boost { border-radius: 14px; padding: 12px; background: var(--surface); border: 1px solid color-mix(in oklab, var(--boost) 45%, transparent); display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 900; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; background: var(--boost); color: var(--boost-foreground); text-transform: uppercase; }
+  .pill svg.lucide { width: 12px; height: 12px; }
+  .gain { font-size: 12px; font-weight: 800; color: var(--success); }
+  .boost h4 { font-size: 16px; font-weight: 900; }
+  .boost .m { font-size: 12px; color: var(--muted-foreground); }
+  .bbox { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: color-mix(in oklab, var(--boost) 12%, transparent); border: 1px solid color-mix(in oklab, var(--boost) 35%, transparent); }
+  .bbox .l { font-size: 12px; font-weight: 800; color: var(--boost-text); }
+  .price { text-align: right; line-height: 1.1; }
+  .price s { display: block; font-size: 11px; color: var(--muted-foreground); }
+  .price b { font-size: 18px; font-weight: 900; color: var(--boost-text); }
+
+  .live { border-radius: 14px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+  .live .hd { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--surface-2); }
+  .live .hd b { font-size: 14px; font-weight: 900; }
+  .match { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
+  .teams { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; font-size: 14px; font-weight: 700; }
+  .lv { font-size: 11px; font-weight: 900; color: var(--destructive); display: flex; align-items: center; gap: 4px; }
+  .lv::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .min { font-size: 12px; font-weight: 800; }
+  .score { font-weight: 900; color: var(--primary-text); text-align: right; }
+  .odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .odd { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 9px; background: var(--surface-2); font-size: 14px; font-weight: 800; }
+  .odd span { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+  .odd.sel { background: var(--primary); color: var(--primary-foreground); }
+  .odd.sel span { color: var(--primary-foreground); opacity: .75; }
+
+  .slipbar { margin: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 9px 9px 12px; border-radius: 12px; background: var(--brand); color: #fff; }
+  .slipbar .n { display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 99px; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 900; }
+  .slipbar .info { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
+  .slipbar .info small { display: block; font-size: 11px; font-weight: 700; opacity: .8; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border); background: var(--surface); margin-top: 12px; }
+  .tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 10px; font-size: 11px; font-weight: 700; color: var(--muted-foreground); text-decoration: none; position: relative; }
+  .tabs a svg.lucide { width: 20px; height: 20px; }
+  .tabs a.on { color: var(--primary-text); }
+  .tabs .badge { position: absolute; top: 4px; right: calc(50% - 18px); min-width: 16px; height: 16px; border-radius: 99px; font-size: 10px; font-weight: 900; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); }
+
+  /* ---------- desktop ---------- */
+  .dwrap { width: 100%; overflow: hidden; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 20px 50px -20px rgb(0 0 0 / .45); }
+  .desk { width: 1120px; transform-origin: 0 0; background: var(--background); }
+  .d-head { display: flex; align-items: center; gap: 14px; padding: 10px 20px; }
+  .d-head .logo img { width: 36px; height: 36px; }
+  .d-head .word b { font-size: 20px; }
+  .d-head .word span { font-size: 9px; }
+  .langs { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2); gap: 2px; font-size: 12px; font-weight: 800; }
+  .langs span { padding: 5px 9px; border-radius: 7px; }
+  .langs span.on { background: var(--brand); color: #fff; }
+  .d-head .ghost { display: inline-flex; align-items: center; gap: 6px; }
+  .desk .bar { gap: 28px; padding: 0 20px; }
+  .d-grid { display: grid; grid-template-columns: 210px 1fr 290px; gap: 16px; padding: 16px 20px 20px; align-items: start; }
+  .side { border-radius: 14px; background: var(--surface); border: 1px solid var(--border); padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side .h { font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); padding: 8px 10px 4px; }
+  .side a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; font-size: 14px; font-weight: 700; color: inherit; text-decoration: none; }
+  .side a .c { margin-left: auto; font-size: 12px; color: var(--muted-foreground); }
+  .side a.on { background: color-mix(in oklab, var(--boost) 16%, transparent); color: var(--boost-text); }
+  .side a.on .c { color: var(--boost-text); }
+  .center { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .desk .banner { height: 230px; }
+  .desk .banner .txt { padding: 24px 28px; gap: 6px; }
+  .desk .banner .ph { width: 56%; }
+  .desk .eb { font-size: 12px; }
+  .desk .hl { font-size: 24px; max-width: 48%; }
+  .desk .hl em { font-size: 40px; }
+  .desk .fine { font-size: 12px; max-width: 46%; }
+  .desk .cta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .age { font-size: 12px; font-weight: 900; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
+  .desk .tiles { grid-template-columns: repeat(4, 1fr); }
+  .boosts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .slip { border-radius: 14px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+  .slip .hd { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: var(--brand); color: #fff; font-weight: 900; }
+  .slip .hd .n { display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 99px; background: var(--primary); color: var(--primary-foreground); font-size: 12px; }
+  .stabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
+  .stabs span { text-align: center; padding: 9px 0 7px; font-size: 13px; font-weight: 800; color: var(--muted-foreground); border-bottom: 3px solid transparent; }
+  .stabs span.on { color: var(--foreground); border-bottom-color: var(--primary); }
+  .slip .bd { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sel-item { display: flex; justify-content: space-between; gap: 8px; padding: 10px; border-radius: 10px; background: var(--surface-2); }
+  .sel-item b { display: block; font-size: 14px; }
+  .sel-item small { font-size: 12px; color: var(--muted-foreground); }
+  .sel-item .o { font-weight: 900; color: var(--primary-text); }
+  .stake { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); font-weight: 800; font-size: 14px; }
+  .stake span { font-size: 12px; color: var(--muted-foreground); font-weight: 700; }
+  .win { display: flex; justify-content: space-between; font-size: 13px; }
+  .win b { color: var(--success); }
+  .btn.block { width: 100%; padding: 11px 14px; font-size: 15px; }
+
+  /* ---------- details ---------- */
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .card h2 { font-size: 18px; font-weight: 900; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cmp > div { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .cmp .btn.bad { color: #fff; }
+  .verdict { font-size: 13px; font-weight: 800; }
+  .verdict.no { color: var(--destructive); }
+  .verdict.yes { color: var(--success); }
+  ul.rules { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  ul.rules li::marker { color: var(--primary-text); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl th, .tbl td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .tbl th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); }
+  .tbl code { font-size: 12px; font-weight: 700; }
+  .sq { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1px solid rgb(127 127 127 / .3); }
+  .scroll { overflow-x: auto; }
+  details summary { cursor: pointer; font-weight: 800; font-size: 14px; }
+  pre { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--surface-2); font-size: 12px; line-height: 1.5; overflow-x: auto; }
+  @media (max-width: 400px) { .cmp { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow t-primary">Tenant proposal · Primebet (Zimbabwe)</p>
+    <h1>Primebet teal on the Wandabet design</h1>
+    <p class="lead muted">Keep <b class="t-primary">#13ABB1</b> exactly as it is. Use it only for what players tap or select. Bars use Primebet&apos;s own deep teal, so the buttons stand out on them. Boosts get their gold. All colors come from Primebet&apos;s live tenant config, and so does the font (Nunito), which is the one this design already uses.</p>
+  </header>
+
+  <section class="swatches" aria-label="Palette">
+    <div class="sw"><span class="chip" style="background:#13abb1"></span><div><b>Prime teal</b><code>#13ABB1</code><p class="muted">Buttons, picked odds, active tab, dots, links</p></div></div>
+    <div class="sw"><span class="chip" style="background:#034346"></span><div><b>Deep teal</b><code>#034346</code><p class="muted">Nav bar, bet slip header, sticky bars</p></div></div>
+    <div class="sw"><span class="chip" style="background:#ecbc32"></span><div><b>Reward gold</b><code>#ECBC32</code><p class="muted">Odds boosts and rewards only</p></div></div>
+    <div class="sw"><span class="chip" style="background:#1f2020"></span><div><b>Charcoal</b><code>#1F2020 · #141717</code><p class="muted">Cards and page in dark mode</p></div></div>
+    <div class="sw"><span class="chip" style="background:#f3f6f6;box-shadow:inset 0 0 0 1px #dce4e4"></span><div><b>Mist</b><code>#FFFFFF · #F3F6F6</code><p class="muted">Cards and page in light mode</p></div></div>
+    <div class="sw"><span class="chip" style="background:#061b1c"></span><div><b>Ink</b><code>#061B1C</code><p class="muted">Text on teal and gold buttons</p></div></div>
+  </section>
+
+  <div class="toolbar">
+    <p class="cap muted">Same screens and layout as Wandabet. Only the colors change. Switch to Light to see the light theme.</p>
+    <div class="seg" role="group" aria-label="Theme">
+      <button type="button" data-set="dark" aria-pressed="true">Dark</button>
+      <button type="button" data-set="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+
+  <section class="mocks" aria-label="Mockups">
+    <div class="mock-col">
+      <p class="cap muted">Phone · 360px</p>
+      <div class="phone">
+        <div class="p-head">
+          <div class="logo"><img src="./img/primebet-mark.png" alt="" /><div class="word"><b>PRIME</b><span>BET</span></div></div>
+          <span class="grow"></span>
+          <span class="lang">EN</span>
+          <span class="ghost">Log in</span>
+          <span class="btn">Join now</span>
+        </div>
+        <nav class="bar" aria-label="Sections (mockup)">
+          <a class="on"><i data-lucide="house"></i>Home</a>
+          <a><i data-lucide="trophy"></i>Sports</a>
+          <a><i data-lucide="radio"></i>Live<span class="dot"></span></a>
+          <a><i data-lucide="zap" class="z"></i>Odds Boost</a>
+        </nav>
+        <div class="p-body">
+          <div class="banner">
+            <div class="txt">
+              <p class="eb">Welcome bonus</p>
+              <p class="hl"><em>100%</em> on your first deposit</p>
+              <p class="fine">18+ · New customers · T&amp;Cs apply</p>
+            </div>
+            <div class="ph"><img src="./img/welcome-m.webp" alt="" /></div>
+            <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="tiles">
+            <div class="tile"><span class="ico"><i data-lucide="trophy"></i></span><div><b>Jackpot</b><span>USD 50 000</span></div></div>
+            <div class="tile"><span class="ico"><i data-lucide="plane"></i></span><div><b>Aviator</b><span>Crash games</span></div></div>
+            <div class="tile"><span class="ico"><i data-lucide="gamepad-2"></i></span><div><b>Virtuals</b><span>Every 3 min</span></div></div>
+            <div class="tile"><span class="ico"><i data-lucide="gift"></i></span><div><b>Refer a friend</b><span>0.5 USD each</span></div></div>
+          </div>
+          <div class="sec"><h3 class="t-boost">Today&apos;s Odds Boosts</h3><span class="link">All boosts<i data-lucide="chevron-right"></i></span></div>
+          <div class="boost">
+            <div class="row"><span class="pill"><i data-lucide="zap"></i>Super boost</span><span class="gain">+31% odds</span></div>
+            <h4>Dynamos FC to win</h4>
+            <p class="m">Dynamos FC vs CAPS United · Premier Soccer League</p>
+            <div class="bbox"><span class="l">Boosted</span><span class="price"><s>1.60</s><b>2.10</b></span></div>
+          </div>
+          <div class="live">
+            <div class="hd"><b>Live now</b><span class="link">View all live</span></div>
+            <div class="match">
+              <div class="teams">
+                <span class="lv">LIVE</span><span>Highlanders FC</span><span class="score">1</span>
+                <span class="min">62&apos;</span><span>FC Platinum</span><span class="score">0</span>
+              </div>
+              <div class="odds">
+                <span class="odd"><span>1</span>1.45</span>
+                <span class="odd sel"><span>X</span>3.90</span>
+                <span class="odd"><span>2</span>6.20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slipbar">
+          <span class="info"><span class="n">1</span><span>Bet slip<small>Odds 3.90</small></span></span>
+          <span class="btn">Place bet</span>
+        </div>
+        <nav class="tabs" aria-label="Tabs (mockup)">
+          <a class="on"><i data-lucide="house"></i>Home</a>
+          <a><i data-lucide="trophy"></i>Sports</a>
+          <a><i data-lucide="radio"></i>Live</a>
+          <a><i data-lucide="gamepad-2"></i>Virtuals</a>
+          <a><i data-lucide="receipt"></i>My Bets<span class="badge">1</span></a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="mock-col wide">
+      <p class="cap muted">Desktop · 1120px (scaled to fit)</p>
+      <div class="dwrap" id="dwrap">
+        <div class="desk" id="desk">
+          <div class="d-head">
+            <div class="logo"><img src="./img/primebet-mark.png" alt="" /><div class="word"><b>PRIME</b><span>BET</span></div></div>
+            <span class="grow"></span>
+            <span class="ghost"><i data-lucide="ticket"></i>Check ticket</span>
+            <span class="langs"><span>FR</span><span class="on">EN</span></span>
+            <span class="ghost">Log in</span>
+            <span class="btn">Join now</span>
+          </div>
+          <nav class="bar" aria-label="Sections (desktop mockup)">
+            <a class="on"><i data-lucide="house"></i>Home</a>
+            <a><i data-lucide="trophy"></i>Sports</a>
+            <a><i data-lucide="radio"></i>Live<span class="dot"></span></a>
+            <a><i data-lucide="zap" class="z"></i>Odds Boost</a>
+            <a><i data-lucide="coins"></i>Jackpot</a>
+            <a><i data-lucide="plane"></i>Aviator</a>
+            <a><i data-lucide="gamepad-2"></i>Virtuals</a>
+            <a><i data-lucide="gift"></i>Promotions</a>
+          </nav>
+          <div class="d-grid">
+            <aside class="side">
+              <p class="h">Quick links</p>
+              <a class="on"><i data-lucide="zap"></i>Odds Boosts<span class="c">12</span></a>
+              <a><i data-lucide="radio"></i>Live now<span class="c">38</span></a>
+              <p class="h">Top leagues</p>
+              <a>Premier Soccer League<span class="c">8</span></a>
+              <a>Premier League<span class="c">10</span></a>
+              <a>Champions League<span class="c">16</span></a>
+              <a>LaLiga<span class="c">10</span></a>
+              <a>Serie A<span class="c">10</span></a>
+            </aside>
+            <div class="center">
+              <div class="banner">
+                <div class="txt">
+                  <p class="eb">Welcome bonus</p>
+                  <p class="hl"><em>100%</em> on your first deposit</p>
+                  <p class="fine">18+ · New customers · T&amp;Cs apply</p>
+                  <div class="cta"><span class="btn">Join now<i data-lucide="chevron-right"></i></span><span class="age">18+</span></div>
+                </div>
+                <div class="ph"><img src="./img/welcome.webp" alt="" /></div>
+                <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="tiles">
+                <div class="tile"><span class="ico"><i data-lucide="trophy"></i></span><div><b>Jackpot</b><span>USD 50 000</span></div></div>
+                <div class="tile"><span class="ico"><i data-lucide="plane"></i></span><div><b>Aviator</b><span>Crash games</span></div></div>
+                <div class="tile"><span class="ico"><i data-lucide="gamepad-2"></i></span><div><b>Virtuals</b><span>Every 3 min</span></div></div>
+                <div class="tile"><span class="ico"><i data-lucide="gift"></i></span><div><b>Refer a friend</b><span>0.5 USD each</span></div></div>
+              </div>
+              <div class="sec"><h3 class="t-boost">Today&apos;s Odds Boosts</h3><span class="link">All boosts<i data-lucide="chevron-right"></i></span></div>
+              <div class="boosts2">
+                <div class="boost">
+                  <div class="row"><span class="pill"><i data-lucide="zap"></i>Super boost</span><span class="gain">+31% odds</span></div>
+                  <h4>Dynamos FC to win</h4>
+                  <p class="m">Dynamos FC vs CAPS United · Premier Soccer League</p>
+                  <div class="bbox"><span class="l">Boosted</span><span class="price"><s>1.60</s><b>2.10</b></span></div>
+                </div>
+                <div class="boost">
+                  <div class="row"><span class="pill"><i data-lucide="zap"></i>Super boost</span><span class="gain">+25% odds</span></div>
+                  <h4>Both teams to score</h4>
+                  <p class="m">Arsenal vs Chelsea · Premier League</p>
+                  <div class="bbox"><span class="l">Boosted</span><span class="price"><s>1.72</s><b>2.15</b></span></div>
+                </div>
+              </div>
+            </div>
+            <aside class="slip">
+              <div class="hd"><span>Bet slip</span><span class="n">1</span></div>
+              <div class="stabs"><span class="on">Single</span><span>Multiple</span></div>
+              <div class="bd">
+                <div class="sel-item"><div><b>Draw</b><small>Highlanders FC vs FC Platinum · 1X2</small></div><span class="o">3.90</span></div>
+                <div class="stake"><span>Stake</span>USD 5.00</div>
+                <div class="win"><span class="muted">Potential win</span><b>USD 19.50</b></div>
+                <span class="btn block">Place bet</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>The one change from their current site</h2>
+      <p class="muted" style="font-size:14px">Primebet puts white text on teal today, e.g. Register, Load and the nav tabs. Outdoors on a phone, that is hard to read.</p>
+      <div class="cmp">
+        <div><span class="btn bad">Register</span><span class="verdict no">White on teal · 2.8 : 1 · too faint</span></div>
+        <div><span class="btn">Register</span><span class="verdict yes">Ink on teal · 6.3 : 1 · passes</span></div>
+      </div>
+      <p class="muted" style="font-size:13px">Same teal, same brand. Only the label color changes. The minimum for normal text is 4.5 : 1.</p>
+    </div>
+    <div class="card">
+      <h2>How to use it</h2>
+      <ul class="rules">
+        <li><b>Teal means &ldquo;tap this&rdquo; or &ldquo;you picked this&rdquo;.</b> Join now, Place bet, selected odds, the active tab underline, the carousel dot. Keep it off big areas.</li>
+        <li><b>Deep teal for bars.</b> Use it for the nav, bet slip header and sticky bars. White text on it is 11 : 1. The active tab is a white label with a teal underline, because teal text on this bar would be too faint.</li>
+        <li><b>Gold only for boosts and rewards.</b> A gold price always means &ldquo;boosted&rdquo;. Their config already marks gold as the reward color.</li>
+        <li><b>Light mode:</b> teal and gold buttons stay the same. Teal <i>text</i> darkens to <code>#1E7376</code> and gold text to <code>#8A6200</code>, because both are too faint on white.</li>
+        <li><b>Green for wins, red for LIVE and errors</b>, as on Wandabet.</li>
+        <li><b>Ignore the purple <code>#78238B</code></b> in their web manifest. It was copied from another tenant (the icons are named &ldquo;mathysbet&rdquo;).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Token map for <code>globals.css</code></h2>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th>Token</th><th>Paints</th><th>Wandabet</th><th>Primebet dark</th><th>Primebet light</th></tr></thead>
+        <tbody>
+          <tr><td><code>--primary</code></td><td>Buttons, picked odds, active tab, dots</td><td><span class="sq" style="background:#ec640f"></span><code>#EC640F</code></td><td><span class="sq" style="background:#13abb1"></span><code>#13ABB1</code></td><td><span class="sq" style="background:#13abb1"></span><code>#13ABB1</code></td></tr>
+          <tr><td><code>--primary-foreground</code></td><td>Text on teal</td><td><code>#FFFFFF</code></td><td><span class="sq" style="background:#061b1c"></span><code>#061B1C</code></td><td><code>#061B1C</code></td></tr>
+          <tr><td><code>--brand</code></td><td>Nav bar, bet slip header, sticky bars</td><td><span class="sq" style="background:#4e4294"></span><code>#4E4294</code></td><td><span class="sq" style="background:#034346"></span><code>#034346</code></td><td><code>#034346</code></td></tr>
+          <tr><td><code>--brand-foreground</code></td><td>Labels on bars</td><td>orange</td><td><code>#FFFFFF</code></td><td><code>#FFFFFF</code></td></tr>
+          <tr><td><code>--boost</code></td><td>Boost pills, boosted price</td><td><code>#EC640F</code></td><td><span class="sq" style="background:#ecbc32"></span><code>#ECBC32</code></td><td><code>#ECBC32</code> (text <code>#8A6200</code>)</td></tr>
+          <tr><td><code>--boost-foreground</code></td><td>Text on gold</td><td><code>#FFFFFF</code></td><td><code>#0B1213</code></td><td><code>#0B1213</code></td></tr>
+          <tr><td><code>--background</code></td><td>Page</td><td><code>#14112F</code></td><td><span class="sq" style="background:#141717"></span><code>#141717</code></td><td><code>#F3F6F6</code></td></tr>
+          <tr><td><code>--surface</code> / <code>--card</code></td><td>Cards</td><td><code>#1E1A45</code></td><td><span class="sq" style="background:#1f2020"></span><code>#1F2020</code></td><td><code>#FFFFFF</code></td></tr>
+          <tr><td><code>--surface-2</code> / <code>--muted</code></td><td>Odds buttons, inputs</td><td><code>#272257</code></td><td><code>#292B2B</code></td><td><code>#E8EEEE</code></td></tr>
+          <tr><td><code>--border</code> / <code>--input</code></td><td>Lines</td><td><code>#322C6E</code></td><td><code>#333737</code></td><td><code>#DCE4E4</code></td></tr>
+          <tr><td><code>--muted-foreground</code></td><td>Secondary text</td><td><code>#ABA6D6</code></td><td><code>#9AA6A6</code></td><td><code>#5A6868</code></td></tr>
+          <tr><td><code>--destructive</code></td><td>Errors, LIVE dot</td><td><code>#F0564B</code></td><td><code>#FA2F2F</code></td><td><code>#D92D20</code></td></tr>
+          <tr><td>light text override</td><td><code>.text-primary</code> / <code>.text-boost</code></td><td><code>#C2410C</code></td><td>n/a</td><td><code>#1E7376</code> / <code>#8A6200</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Copy-ready dark block</summary>
+<pre>:root {
+  --background: #141717;   --foreground: #ffffff;
+  --surface: #1f2020;      --surface-2: #292b2b;
+  --card: #1f2020;         --popover: #1f2020;
+  --brand: #034346;        --brand-foreground: #ffffff;
+  --primary: #13abb1;      --primary-foreground: #061b1c;
+  --secondary: #034346;    --secondary-foreground: #ffffff;
+  --muted: #292b2b;        --muted-foreground: #9aa6a6;
+  --accent: #262a2a;       --accent-foreground: #ffffff;
+  --border: #333737;       --input: #333737;
+  --ring: #13abb1;
+  --boost: #ecbc32;        --boost-foreground: #0b1213;
+  --success: #12c454;      --destructive: #fa2f2f;
+}</pre>
+    </details>
+    <details>
+      <summary>Copy-ready light block</summary>
+<pre>/* Same values also go in the
+   @media (prefers-color-scheme: light) :root:not([data-theme='dark']) copy */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #f3f6f6;   --foreground: #101414;
+  --surface: #ffffff;      --surface-2: #e8eeee;
+  --card: #ffffff;         --card-foreground: #101414;
+  --popover: #ffffff;      --popover-foreground: #101414;
+  --brand: #034346;        --brand-foreground: #ffffff;
+  --secondary: #034346;    --secondary-foreground: #ffffff;
+  --muted: #e8eeee;        --muted-foreground: #5a6868;
+  --accent: #e1e9e9;       --accent-foreground: #101414;
+  --border: #dce4e4;       --input: #cfd9d9;
+  --success: #15803d;      --destructive: #d92d20;
+  /* --primary, --boost and their foregrounds stay as in dark */
+}
+
+/* Teal and gold text on white: darker shades, bars keep the bright ones */
+:root[data-theme='light'] :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *, .from-brand *) {
+  color: #1e7376;
+}
+:root[data-theme='light'] .text-boost:not(.bg-brand *, .bg-primary *, .from-brand *) {
+  color: #8a6200;
+}</pre>
+    </details>
+  </section>
+</main>
+<script>
+  if (window.lucide) lucide.createIcons();
+  const root = document.documentElement;
+  document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => {
+    root.dataset.theme = b.dataset.set;
+    document.querySelectorAll('[data-set]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  const wrap = document.getElementById('dwrap'), desk = document.getElementById('desk');
+  const fit = () => { const s = Math.min(1, wrap.clientWidth / 1120); desk.style.transform = `scale(${s})`; wrap.style.height = desk.offsetHeight * s + 'px'; };
+  new ResizeObserver(fit).observe(wrap);
+  window.addEventListener('load', fit);
+</script>
+</body>
+</html>

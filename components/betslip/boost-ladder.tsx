@@ -18,7 +18,7 @@ export function BoostLadder({ boost, extraWin }: { boost: AccaBoost; extraWin: n
         {lowOdds > 0 && <p>{fr ? `Sélections non comptées : ${lowOdds} (cote inférieure à ${formatOdds(ACCA_BOOST_MIN_ODDS)}).` : `Picks not counted: ${lowOdds} (odds below ${formatOdds(ACCA_BOOST_MIN_ODDS)}).`}</p>}
         {state === 'max' && <p>{fr ? 'Une sélection admissible de plus annule le boost.' : 'One more qualifying pick removes the boost.'}</p>}
       </div>
-      <BoostRates applied={pct > 0 ? counted : undefined} />
+      <BoostRates counted={counted} applied={pct > 0 ? counted : undefined} />
     </section>
   )
 }
