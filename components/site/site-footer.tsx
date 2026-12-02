@@ -57,8 +57,8 @@ const GROUPS = ALL_GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => isHre
 )
 
 const PAYMENT_METHODS = [
-  { src: '/images/payments/mtn-momo.png', label: 'MTN MoMo' },
-  { src: '/images/payments/orange-money.png', label: 'Orange Money' },
+  { src: '/images/payments/mtn-momo.webp', label: 'MTN MoMo' },
+  { src: '/images/payments/orange-money.webp', label: 'Orange Money' },
 ]
 
 // Logos are white-on-transparent alpha masks, painted with a theme colour so they
@@ -67,13 +67,13 @@ const ADVICE_LINKS = [
   {
     href: 'https://www.begambleaware.org/',
     label: 'BeGambleAware',
-    logo: '/images/partners/begambleaware.png',
+    logo: '/images/partners/begambleaware.webp',
     sizeClass: 'h-5 aspect-[789/96]',
   },
   {
     href: 'https://www.responsiblegambling.org/',
     label: 'Responsible Gambling Council',
-    logo: '/images/partners/responsible-gambling.png',
+    logo: '/images/partners/responsible-gambling.webp',
     sizeClass: 'h-7.5 aspect-[523/96]',
   },
 ]
@@ -85,7 +85,8 @@ export async function SiteFooter() {
   const { t } = await getT()
 
   return (
-    <footer className="mt-8 border-t border-border bg-surface pb-32 xl:pb-0">
+    // content-visibility skips rendering (and the logo downloads) until the footer nears the viewport.
+    <footer className="mt-8 border-t border-border bg-surface pb-32 [content-visibility:auto] [contain-intrinsic-size:auto_1200px] lg:[contain-intrinsic-size:auto_640px] xl:pb-0">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-8 lg:py-10">
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-[1.6fr_repeat(3,1fr)] lg:gap-x-8">
           <div className="col-span-2 flex flex-col gap-5 lg:col-span-1">
