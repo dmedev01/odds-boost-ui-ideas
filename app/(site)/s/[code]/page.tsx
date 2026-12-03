@@ -12,8 +12,8 @@ import { bookingCode, decodeSlip } from '@/lib/share'
 async function resolveCode(raw: string) {
   const upper = raw.toUpperCase()
   const stored = await getBookingKeys(upper)
-  if (stored) return { keys: stored, label: upper }
-  return { keys: decodeSlip(raw), label: bookingCode(raw) }
+  if (stored) return { keys: stored, label: upper, isStored: true }
+  return { keys: decodeSlip(raw), label: bookingCode(raw), isStored: false }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 
 export default async function SharedSlipPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params
-  const [{ keys, label }, { t }] = await Promise.all([resolveCode(code), getT()])
+  const [{ keys, label, isStored }, { t }] = await Promise.all([resolveCode(code), getT()])
   const bucket = currentBucket()
   const selections = keys.map((k) => resolveSelection(k, bucket)).filter((s) => s !== null)
   if (selections.length === 0) notFound()
@@ -60,7 +60,7 @@ export default async function SharedSlipPage({ params }: { params: Promise<{ cod
         ))}
       </ul>
 
-      <LoadSlipButton keys={selections.map((s) => s.key)} />
+      <LoadSlipButton keys={keys} code={isStored ? label : undefined} />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-const KEY_PATTERN = /^[a-z0-9]{1,8}\|(1X2|OU|BOOST)\|[A-Za-z0-9]{1,8}$/
+const KEY_PATTERN = /^[a-z0-9]{1,16}\|(1X2|OU|BOOST)\|[A-Za-z0-9]{1,8}$/
 export const BOOKING_CODE_PATTERN = /^[A-HJ-NP-Z2-9]{6}$/
 
 export function sanitizeKeys(keys: unknown): string[] {
