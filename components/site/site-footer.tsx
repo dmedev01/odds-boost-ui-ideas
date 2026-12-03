@@ -78,6 +78,23 @@ const ADVICE_LINKS = [
   },
 ]
 
+const POWERED_BY = {
+  href: 'https://www.flexbet.org/',
+  label: 'Flexbet',
+  logo: '/images/partners/flexbet.png',
+}
+
+function maskStyle(url: string) {
+  return {
+    maskImage: `url(${url})`,
+    WebkitMaskImage: `url(${url})`,
+    maskSize: '100% 100%',
+    WebkitMaskSize: '100% 100%',
+    maskRepeat: 'no-repeat',
+    WebkitMaskRepeat: 'no-repeat',
+  }
+}
+
 const linkClass =
   'flex min-h-10 items-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground'
 
@@ -171,14 +188,7 @@ export async function SiteFooter() {
                             'block bg-muted-foreground transition-colors group-hover:bg-foreground group-focus-visible:bg-foreground',
                             link.sizeClass,
                           )}
-                          style={{
-                            maskImage: `url(${link.logo})`,
-                            WebkitMaskImage: `url(${link.logo})`,
-                            maskSize: '100% 100%',
-                            WebkitMaskSize: '100% 100%',
-                            maskRepeat: 'no-repeat',
-                            WebkitMaskRepeat: 'no-repeat',
-                          }}
+                          style={maskStyle(link.logo)}
                         />
                         <ExternalLink className="size-3.5" aria-hidden />
                         <span className="sr-only">
@@ -204,7 +214,26 @@ export async function SiteFooter() {
           </div>
         </section>
 
-        <p className="text-sm text-muted-foreground">{t('footer.rights', { year: new Date().getFullYear() })}</p>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">{t('footer.rights', { year: new Date().getFullYear() })}</p>
+          <a
+            href={POWERED_BY.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex min-h-11 w-fit items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
+          >
+            <span>{t('footer.poweredBy')}</span>
+            <span
+              aria-hidden
+              className="block h-4 aspect-[863/183] bg-muted-foreground transition-colors group-hover:bg-foreground group-focus-visible:bg-foreground"
+              style={maskStyle(POWERED_BY.logo)}
+            />
+            <ExternalLink className="size-3.5" aria-hidden />
+            <span className="sr-only">
+              {POWERED_BY.label} {t('footer.newTab')}
+            </span>
+          </a>
+        </div>
       </div>
     </footer>
   )
