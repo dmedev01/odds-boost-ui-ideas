@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useI18n } from '@/components/i18n/i18n-provider'
 import { useBetSlip } from './betslip-provider'
 
-export function LoadSlipButton({ keys }: { keys: string[] }) {
+export function LoadSlipButton({ keys, code }: { keys: string[]; code?: string }) {
   const { load } = useBetSlip()
   const { t } = useI18n()
   const [loaded, setLoaded] = useState(false)
@@ -16,7 +16,7 @@ export function LoadSlipButton({ keys }: { keys: string[] }) {
       size="lg"
       className="h-12 w-full text-base font-extrabold"
       onClick={() => {
-        load(keys)
+        load(keys, code)
         setLoaded(true)
       }}
     >

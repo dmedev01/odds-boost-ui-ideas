@@ -17,6 +17,7 @@ import { BookingCodeInput } from './booking-code-input'
 import { BoostLadder } from './boost-ladder'
 import { useBetSlip } from './betslip-provider'
 import { SlipShare } from './slip-share'
+import { SlipSourceLine } from './slip-source-line'
 import { SlipTopUp } from './slip-topup'
 import { SlipModeTabs, SystemSizePicker, TicketList } from './slip-modes'
 import {
@@ -174,6 +175,7 @@ export function BetSlipPanel({
         </div>
       ) : (
         <>
+          <SlipSourceLine />
           {selections.length > 1 && (
             <SlipModeTabs
               modes={hasBoost ? ['single', 'multi'] : modes}

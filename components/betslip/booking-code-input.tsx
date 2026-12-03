@@ -28,9 +28,8 @@ export function BookingCodeInput({ className }: { className?: string }) {
         setMessage({ ok: false, text: t('booking.invalid') })
         return
       }
-      load(result.keys)
+      load(result.keys, code)
       setValue('')
-      setMessage({ ok: true, text: t('booking.loaded', { count: result.keys.length, code }) })
     })
   }
 

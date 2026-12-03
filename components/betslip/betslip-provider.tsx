@@ -8,15 +8,23 @@ export interface LimitStatus {
   staked: number
 }
 
+export interface SlipSource {
+  code: string
+  requested: string[]
+  added: string[]
+}
+
 interface BetSlipContextValue {
   keys: string[]
   isAuthed: boolean
   balance: number | null
   limitStatus: LimitStatus | null
+  source: SlipSource | null
   has: (key: string) => boolean
   toggle: (key: string) => void
   remove: (key: string) => void
-  load: (keys: string[]) => void
+  load: (keys: string[], code?: string) => void
+  dismissSource: () => void
   clear: () => void
   mobileOpen: boolean
   setMobileOpen: (open: boolean) => void
@@ -54,8 +62,12 @@ export function BetSlipProvider({
     setKeys((current) => (current.includes(key) ? current.filter((k) => k !== key) : normalizeKeys([...current, key])))
   }, [])
 
-  const load = useCallback((incoming: string[]) => {
-    setKeys(normalizeKeys(incoming))
+  const [source, setSource] = useState<SlipSource | null>(null)
+
+  const load = useCallback((incoming: string[], code?: string) => {
+    const added = normalizeKeys(incoming)
+    setKeys(added)
+    setSource(code ? { code, requested: Array.from(new Set(incoming)), added } : null)
     setMobileOpen(true)
   }, [])
 
@@ -65,15 +77,20 @@ export function BetSlipProvider({
       isAuthed,
       balance,
       limitStatus,
+      source,
       has: (key) => keys.includes(key),
       toggle,
       remove: (key) => setKeys((current) => current.filter((k) => k !== key)),
       load,
-      clear: () => setKeys([]),
+      dismissSource: () => setSource(null),
+      clear: () => {
+        setKeys([])
+        setSource(null)
+      },
       mobileOpen,
       setMobileOpen,
     }),
-    [keys, isAuthed, balance, limitStatus, toggle, load, mobileOpen],
+    [keys, isAuthed, balance, limitStatus, source, toggle, load, mobileOpen],
   )
 
   return <BetSlipContext.Provider value={value}>{children}</BetSlipContext.Provider>
