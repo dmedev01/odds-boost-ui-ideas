@@ -90,17 +90,17 @@ export function MobileNav() {
             const active = isActive(item, pathname, search)
             const Icon = item.icon
             return (
-              <li key={item.href}>
+              <li key={item.href} className="min-w-0">
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold',
+                    'flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-bold',
                     active ? 'text-primary' : 'text-muted-foreground',
                   )}
                 >
-                  <Icon className="size-5" />
-                  {t(item.labelKey)}
+                  <Icon className="size-5 shrink-0" aria-hidden="true" />
+                  <span className="max-w-full truncate whitespace-nowrap leading-tight">{t(item.labelKey)}</span>
                 </Link>
               </li>
             )
