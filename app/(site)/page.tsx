@@ -2,8 +2,6 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { BannerCarousel } from '@/components/home/banner-carousel'
 import { BoostBanner } from '@/components/home/boost-banner'
-import { FeaturedMatches } from '@/components/home/featured-matches'
-import { featuredTabs } from '@/lib/data/featured'
 import { HomeTiles, LeagueChips } from '@/components/home/home-tiles'
 import { bannersFor } from '@/lib/data/banners'
 import { isHrefEnabled } from '@/lib/site-config'
@@ -36,8 +34,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   }
   const matchesPending = preview === 'loading' || preview === 'slow'
   const matchesBlocked = preview === 'failed' || preview === 'offline' || preview === 'empty'
-  const featured = featuredTabs()
-  const plan = planHome(undefined, new Set(featured.flatMap((tab) => tab.matches.map((f) => f.match.id))))
+  const plan = planHome()
   const topBoosts = [...BOOSTS].sort((a, b) => b.odds / b.was - a.odds / a.was).slice(0, 3)
   const banners = bannersFor('LPB', locale).filter((b) => isHrefEnabled(b.href))
   const heroEvent = BOOST_EVENTS[0]
@@ -93,12 +90,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {preview === 'failed' && <DataError subject="matches" />}
       {preview === 'offline' && <DataOffline subject="matches" />}
       {preview === 'empty' && <DataEmpty subject="matches" />}
-
-      {matchesBlocked ? null : matchesPending ? (
-        <MatchesLoading title={t('home.featuredMatches')} slow={preview === 'slow'} />
-      ) : (
-        <FeaturedMatches tabs={featured} />
-      )}
 
       {plan.sections.map((section) =>
         section.kind === 'leagues' ? (

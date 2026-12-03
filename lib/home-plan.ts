@@ -51,11 +51,7 @@ function leaguesByDepth(matches: Match[]): LeagueSummary[] {
     .sort((a, b) => Number(major.has(b.name)) - Number(major.has(a.name)) || b.count - a.count)
 }
 
-export function planHome(
-  enabled: readonly ProductId[] = ENABLED_PRODUCTS,
-  /** Matches already shown elsewhere on the page, such as featured matches. */
-  shown: ReadonlySet<string> = new Set(),
-): HomePlan {
+export function planHome(enabled: readonly ProductId[] = ENABLED_PRODUCTS): HomePlan {
   const missing = OPTIONAL_PRODUCTS.length - enabled.length
   const live = MATCHES.filter((m) => m.live)
   const upcoming = MATCHES.filter((m) => !m.live).sort((a, b) => a.startsAt - b.startsAt)
@@ -90,7 +86,7 @@ export function planHome(
   ]
 
   let budget = BASE_MATCH_ROWS + missing * ROWS_PER_MISSING_PRODUCT
-  const used = new Set<string>(shown)
+  const used = new Set<string>()
   const sections: HomeSection[] = []
 
   for (const c of candidates) {
