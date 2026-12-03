@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Radio, ScanLine, ShieldCheck, Ticket } from 'lucide-react'
 import { AccountActivity } from '@/components/account/account-activity'
+import { AccountSettingsLinks } from '@/components/account/account-settings-links'
 import { BetHistory } from '@/components/account/bet-history'
 import { LimitsForm } from '@/components/account/limits-form'
 import { SignOutButton } from '@/components/account/sign-out-button'
@@ -118,6 +119,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <section id="limits" aria-label="Daily spending limit" className="flex scroll-mt-24 flex-col gap-2 lg:max-w-md">
         <LimitsForm limit={limits.limit} staked={limits.staked} pending={limits.pending} />
       </section>
+
+      <AccountSettingsLinks />
 
       <div className="flex justify-center border-t border-border pt-4">
         <SignOutButton />
