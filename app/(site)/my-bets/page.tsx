@@ -20,7 +20,8 @@ export default async function MyBetsPage() {
         <h1 className="text-2xl font-black">My bets</h1>
       </div>
       <BetHistory bets={bets} />
-      <Link href="/v4/tickets" className="self-start py-3 text-sm font-bold underline">Preview cash out and repeat bet on sample tickets</Link>
+      <Link href="/v4/cash-out" className="self-start py-3 text-sm font-bold underline">Preview cash out on sample tickets</Link>
+      <Link href="/v4/tickets?action=repeat" className="self-start py-3 text-sm font-bold underline">Preview repeat bet on a sample ticket</Link>
     </div>
   )
 }

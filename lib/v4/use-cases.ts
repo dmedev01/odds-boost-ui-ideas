@@ -94,7 +94,7 @@ export const USE_CASE_MODULES: UseCaseModule[] = [
     ['UC-BSL-012', 'Use a sport bonus', '/betslip/states?state=sport-bonus', 'new'],
     ['UC-BSL-013', 'Verify a ticket', '/ticket', 'existing'],
     ['UC-BSL-014', 'Browse My bets', '/my-bets', 'existing'],
-    ['UC-BSL-015', 'Cash out', '/betslip/states?state=cash-out', 'new'],
+    ['UC-BSL-015', 'Cash out', '/v4/cash-out', 'new'],
     ['UC-BSL-016', 'Repeat an open bet', '/betslip/states?state=repeat', 'new'],
     ['UC-BSL-017', 'Goal jackpot bet', '/betslip/states?state=goal-jackpot', 'new'],
     ['UC-BSL-018', 'Kiosk booking', '/betslip/states?state=kiosk', 'new'],
