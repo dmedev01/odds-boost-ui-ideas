@@ -5,6 +5,8 @@ import { DataSaverToggle } from '@/components/lite/lite-mode'
 import { buttonVariants } from '@/components/ui/button'
 import { formatMoney } from '@/lib/format'
 import { getT } from '@/lib/i18n/server'
+import { cn } from '@/lib/utils'
+import { HeaderSettingsMenu } from './header-settings-menu'
 import { Logo } from './logo'
 import { NotificationsBell } from './notifications-bell'
 import { ProductNav } from './product-nav'
@@ -15,9 +17,9 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
   return (
     <header className="sticky top-0 z-40 shadow-lg shadow-black/20">
       <div className="bg-background">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-3 lg:px-4">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-2 sm:px-3 lg:px-4">
           <Logo />
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <div className={cn('ml-auto flex items-center sm:gap-2', user ? 'gap-1' : 'gap-1.5')}>
             <Link
               href="/ticket"
               className="hidden h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-muted-foreground hover:bg-surface hover:text-foreground md:flex"
@@ -25,23 +27,26 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
               <ScanSearch className="size-4" aria-hidden="true" />
               {t('nav.checkTicket')}
             </Link>
-            <LanguageToggle />
-            <DataSaverToggle />
-            <ThemeToggle />
+            {user && <HeaderSettingsMenu className="sm:hidden" />}
+            <div className={cn('items-center gap-1.5 sm:gap-2', user ? 'hidden sm:flex' : 'flex')}>
+              <LanguageToggle />
+              <DataSaverToggle />
+              <ThemeToggle />
+            </div>
             {user ? (
               <>
                 <NotificationsBell />
                 <Link
                   href="/account"
-                  className="flex flex-col items-end rounded-lg px-2 py-1 leading-tight hover:bg-surface"
+                  className="flex flex-col items-end rounded-lg px-1 py-1 leading-tight hover:bg-surface sm:px-2"
                   aria-label={`${t('header.balance')} ${formatMoney(balance)}`}
                 >
                   <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t('header.balance')}</span>
-                  <span className="text-sm font-extrabold">{formatMoney(balance)}</span>
+                  <span className="whitespace-nowrap text-[13px] font-extrabold sm:text-sm">{formatMoney(balance)}</span>
                 </Link>
                 <Link
                   href="/wallet/deposit"
-                  className={buttonVariants({ className: 'h-9 gap-1 px-3 font-extrabold' })}
+                  className={buttonVariants({ className: 'h-9 w-9 gap-1 px-0 font-extrabold sm:w-auto sm:px-3' })}
                 >
                   <Plus className="size-4" aria-hidden="true" />
                   <span className="hidden sm:inline">{t('header.deposit')}</span>
