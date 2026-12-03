@@ -1,6 +1,9 @@
 import {
+  CalendarDays,
+  CircleHelp,
   Dices,
   Gift,
+  ListChecks,
   Home,
   Radio,
   Rocket,
@@ -31,10 +34,26 @@ const VIRTUALS: NavItem = { href: '/virtuals', labelKey: 'nav.virtuals', icon: R
 const LOTTERIES: NavItem = { href: '/lotteries', labelKey: 'nav.lotteries', icon: Dices }
 const PROMOTIONS: NavItem = { href: '/promotions', labelKey: 'nav.promotions', icon: Gift }
 const MY_BETS: NavItem = { href: '/my-bets', labelKey: 'nav.myBets', icon: Ticket }
+const RESULTS: NavItem = { href: '/results', labelKey: 'nav.results', icon: ListChecks }
+const CALENDAR: NavItem = { href: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays }
+const HOW_TO: NavItem = { href: '/how-to', labelKey: 'nav.howTo', icon: CircleHelp }
 
 const enabled = (items: NavItem[]) => items.filter((i) => isHrefEnabled(i.href))
 
-export const PRODUCT_NAV: NavItem[] = enabled([HOME, SPORTS, LIVE, BOOSTS, JACKPOT, HIPPIQUE, VIRTUALS, LOTTERIES, PROMOTIONS])
+export const PRODUCT_NAV: NavItem[] = enabled([
+  HOME,
+  SPORTS,
+  LIVE,
+  BOOSTS,
+  JACKPOT,
+  HIPPIQUE,
+  VIRTUALS,
+  LOTTERIES,
+  PROMOTIONS,
+  RESULTS,
+  CALENDAR,
+  HOW_TO,
+])
 
 // The bottom bar always has five tabs: two middle slots go to the client's
 // products first, then to sports destinations that always have content.
