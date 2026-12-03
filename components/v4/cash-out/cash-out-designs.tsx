@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Banknote, Ticket } from 'lucide-react'
+import { Banknote } from 'lucide-react'
 import { formatMoney, formatOdds } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { CashOutSheet, type SheetStage } from './cash-out-sheet'
@@ -50,16 +50,9 @@ export function CashOutDesigns() {
           <MarketsDemo />
         </Surface>
         <Surface
-          id="slip"
-          title="Slip · My bets tab"
-          note="Open bets show the live offer as a button. Bets without an offer say why instead of hiding it."
-        >
-          <SlipDemo onCashOut={show} />
-        </Surface>
-        <Surface
           id="page"
           title="My bets page"
-          note="Same button and the same sheet as the slip, in place of V2's $ button."
+          note="Open bets show the live offer as a button, in place of V2's $ button. Bets without an offer say why instead of hiding it."
         >
           <MyBetsDemo onCashOut={show} />
         </Surface>
@@ -133,32 +126,6 @@ function MarketsDemo() {
   )
 }
 
-function SlipDemo({ onCashOut }: { onCashOut: (t: CashOutTicket) => void }) {
-  return (
-    <div className="flex flex-col overflow-hidden rounded-xl bg-surface">
-      <div className="flex items-center gap-2 bg-brand px-4 py-3">
-        <Ticket className="size-4" aria-hidden />
-        <p className="text-sm font-extrabold">Coupon</p>
-      </div>
-      <div className="flex gap-1 p-3 pb-0" role="tablist" aria-label="Slip">
-        <span role="tab" aria-selected="false" className="flex h-10 flex-1 items-center justify-center rounded-lg text-sm font-bold text-muted-foreground">
-          Coupon
-        </span>
-        <span role="tab" aria-selected="true" className="flex h-10 flex-1 items-center justify-center rounded-lg bg-surface-2 text-sm font-extrabold">
-          {`My bets (${TICKETS.length})`}
-        </span>
-      </div>
-      <ul className="flex flex-col gap-2 p-3">
-        {TICKETS.map((t) => (
-          <li key={t.id}>
-            <TicketCard ticket={t} compact onCashOut={() => onCashOut(t)} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
 function MyBetsDemo({ onCashOut }: { onCashOut: (t: CashOutTicket) => void }) {
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-background p-3 ring-1 ring-border">
@@ -184,35 +151,33 @@ function MyBetsDemo({ onCashOut }: { onCashOut: (t: CashOutTicket) => void }) {
 
 const STATUS_LABEL = { won: 'Won', live: 'Live', pending: 'Not started' } as const
 
-function TicketCard({ ticket, compact, onCashOut }: { ticket: CashOutTicket; compact?: boolean; onCashOut: () => void }) {
+function TicketCard({ ticket, onCashOut }: { ticket: CashOutTicket; onCashOut: () => void }) {
   return (
     <article aria-label={ticket.label} className="flex flex-col gap-3 rounded-xl bg-surface-2 p-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-extrabold">{ticket.type}</p>
         <span className="text-xs text-muted-foreground">{ticket.label}</span>
       </div>
-      {!compact && (
-        <ul className="flex flex-col gap-1.5">
-          {ticket.selections.map((s) => (
-            <li key={s.event} className="flex items-center justify-between gap-2 text-sm">
-              <span className="min-w-0 truncate">
-                <span className="font-bold">{s.pick}</span>
-                <span className="text-muted-foreground">{` · ${s.event}`}</span>
-              </span>
-              <span
-                className={cn(
-                  'shrink-0 text-xs font-bold',
-                  s.status === 'won' && 'text-success',
-                  s.status === 'live' && 'text-destructive',
-                  s.status === 'pending' && 'text-muted-foreground',
-                )}
-              >
-                {STATUS_LABEL[s.status]}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="flex flex-col gap-1.5">
+        {ticket.selections.map((s) => (
+          <li key={s.event} className="flex items-center justify-between gap-2 text-sm">
+            <span className="min-w-0 truncate">
+              <span className="font-bold">{s.pick}</span>
+              <span className="text-muted-foreground">{` · ${s.event}`}</span>
+            </span>
+            <span
+              className={cn(
+                'shrink-0 text-xs font-bold',
+                s.status === 'won' && 'text-success',
+                s.status === 'live' && 'text-destructive',
+                s.status === 'pending' && 'text-muted-foreground',
+              )}
+            >
+              {STATUS_LABEL[s.status]}
+            </span>
+          </li>
+        ))}
+      </ul>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
         <span className="whitespace-nowrap text-muted-foreground">{`Stake ${formatMoney(ticket.stake)}`}</span>
         <span className="whitespace-nowrap font-bold">{`To win ${formatMoney(ticket.potential)}`}</span>
