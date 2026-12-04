@@ -47,7 +47,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               balance={wallet ? Number(wallet.balance) : null}
             />
           </Suspense>
-          <div className="mx-auto flex max-w-[1440px] gap-4 px-3 py-4 lg:px-4">
+          <div className="mx-auto flex max-w-[1440px] gap-4 px-3 pt-2 pb-4 lg:px-4 lg:pt-4">
             <SidebarSwitch
               full={<SportsSidebar className="hidden w-56 shrink-0 lg:flex" />}
               compact={<SportsRail className="hidden w-14 shrink-0 lg:flex" />}
