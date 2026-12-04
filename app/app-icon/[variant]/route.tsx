@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-const BRAND_ORANGE = '#ec640f'
+const BRAND_ORANGE = '#ff7a29'
 
 // Maskable icons are cropped to a circle or squircle, so the mark sits inside the central 80% safe zone.
 const VARIANTS: Record<string, { size: number; mark: number }> = {
