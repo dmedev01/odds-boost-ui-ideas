@@ -264,6 +264,43 @@ html {
   }
 }
 
+@keyframes gift-wiggle {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  10% {
+    transform: rotate(-14deg) scale(1.12);
+  }
+  20% {
+    transform: rotate(12deg) scale(1.12);
+  }
+  30% {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  40% {
+    transform: rotate(5deg) scale(1.04);
+  }
+}
+@keyframes gift-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+/* Plays three times after the banner appears, then rests, so it draws the eye without nagging. */
+.gift-wiggle {
+  animation: gift-wiggle 1.4s ease-in-out 0.4s 3;
+}
+.gift-ring {
+  animation: gift-ring 1.4s ease-out 0.4s 3 both;
+}
+
 /* Data saver: no motion, no decorative gradients. Images are skipped in LiteImage. */
 [data-lite='on'] *,
 [data-lite='on'] *::before,
@@ -274,8 +311,12 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .odds-flash-up,
-  .odds-flash-down {
+  .odds-flash-down,
+  .gift-wiggle {
     animation: none;
+  }
+  .gift-ring {
+    display: none;
   }
   .live-bar {
     transition: none;

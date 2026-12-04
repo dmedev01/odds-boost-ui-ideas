@@ -18,7 +18,7 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
     <header className="sticky top-0 z-40 shadow-lg shadow-black/20">
       <div className="bg-background">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-2 sm:px-3 lg:px-4">
-          <MenuDrawer className="-mr-1 md:hidden" />
+          <MenuDrawer className="-mr-1 md:hidden" signedIn={Boolean(user)} />
           <Logo />
           <div className={cn('ml-auto flex items-center sm:gap-2', user ? 'gap-1' : 'gap-1.5')}>
             <Link
