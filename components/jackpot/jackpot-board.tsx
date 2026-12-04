@@ -48,10 +48,13 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
       setPicks({})
       router.refresh()
     } else setStatus({ ok: false, text: res.error })
+    return res
   }
 
   function submit() {
-    startTransition(place)
+    startTransition(async () => {
+      await place()
+    })
   }
 
   return (
@@ -138,12 +141,12 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
           </p>
         )}
         <SavedSlipNotice />
-        {isAuthed && lines > 0 && !tooMany && shortfall > 0 ? (
-          <SlipTopUp shortfall={shortfall} onPaid={place} />
-        ) : isAuthed ? (
-          <Button size="lg" className="h-11 font-extrabold" disabled={!lines || tooMany || pending} onClick={submit}>
-            {pending ? 'Placing ticket…' : lines ? 'Place jackpot ticket' : `Predict ${15 - completed} more match${15 - completed === 1 ? '' : 'es'}`}
-          </Button>
+        {isAuthed ? (
+          <SlipTopUp needed={lines > 0 && !tooMany && shortfall > 0} shortfall={shortfall} onPaid={place}>
+            <Button size="lg" className="h-11 font-extrabold" disabled={!lines || tooMany || pending} onClick={submit}>
+              {pending ? 'Placing ticket…' : lines ? 'Place jackpot ticket' : `Predict ${15 - completed} more match${15 - completed === 1 ? '' : 'es'}`}
+            </Button>
+          </SlipTopUp>
         ) : (
           <Link href="/sign-in" className={buttonVariants({ size: 'lg', className: 'h-11 font-extrabold' })}>
             Log in to play

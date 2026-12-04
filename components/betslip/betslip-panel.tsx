@@ -102,12 +102,15 @@ export function BetSlipPanel({
     } else {
       setFeedback({ ok: false, text: result.error })
     }
+    return result
   }
 
   function submit() {
     setFeedback(null)
     setPlaced(null)
-    startTransition(place)
+    startTransition(async () => {
+      await place()
+    })
   }
 
   return (
@@ -327,17 +330,17 @@ export function BetSlipPanel({
               <Link href="/sign-in" className={buttonVariants({ size: 'lg', className: 'h-11 w-full text-base font-extrabold' })}>
                 {t('slip.loginToBet')}
               </Link>
-            ) : shortfall > 0 && !overLimit ? (
-              <SlipTopUp shortfall={shortfall} onPaid={place} />
             ) : (
-              <Button
-                size="lg"
-                onClick={submit}
-                disabled={pending || stake < STAKE_MIN || overLimit || tooManyTickets}
-                className="h-11 w-full text-base font-extrabold"
-              >
-                {pending ? t('slip.placing') : t('slip.place', { amount: formatMoney(totalStake) })}
-              </Button>
+              <SlipTopUp needed={shortfall > 0 && !overLimit} shortfall={shortfall} onPaid={place}>
+                <Button
+                  size="lg"
+                  onClick={submit}
+                  disabled={pending || stake < STAKE_MIN || overLimit || tooManyTickets}
+                  className="h-11 w-full text-base font-extrabold"
+                >
+                  {pending ? t('slip.placing') : t('slip.place', { amount: formatMoney(totalStake) })}
+                </Button>
+              </SlipTopUp>
             )}
 
             <SlipShare keys={keys} totalOdds={shareOdds} />

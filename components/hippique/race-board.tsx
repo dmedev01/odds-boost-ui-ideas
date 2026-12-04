@@ -58,10 +58,13 @@ export function RaceBoard({ races, isAuthed }: { races: Race[]; isAuthed: boolea
       setRunners([])
       router.refresh()
     } else setStatus({ ok: false, text: res.error })
+    return res
   }
 
   function submit() {
-    startTransition(place)
+    startTransition(async () => {
+      await place()
+    })
   }
 
   return (
@@ -201,12 +204,12 @@ export function RaceBoard({ races, isAuthed }: { races: Race[]; isAuthed: boolea
           </p>
         )}
         <SavedSlipNotice />
-        {isAuthed && ready && shortfall > 0 ? (
-          <SlipTopUp shortfall={shortfall} onPaid={place} />
-        ) : isAuthed ? (
-          <Button size="lg" className="h-11 font-extrabold" disabled={!ready || pending} onClick={submit}>
-            {pending ? 'Placing…' : ready ? `Place ${type.label}` : `Select ${type.picks - runners.length} more`}
-          </Button>
+        {isAuthed ? (
+          <SlipTopUp needed={ready && shortfall > 0} shortfall={shortfall} onPaid={place}>
+            <Button size="lg" className="h-11 font-extrabold" disabled={!ready || pending} onClick={submit}>
+              {pending ? 'Placing…' : ready ? `Place ${type.label}` : `Select ${type.picks - runners.length} more`}
+            </Button>
+          </SlipTopUp>
         ) : (
           <Link href="/sign-in" className={buttonVariants({ size: 'lg', className: 'h-11 font-extrabold' })}>
             Log in to bet

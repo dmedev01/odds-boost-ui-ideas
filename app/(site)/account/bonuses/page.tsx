@@ -18,9 +18,13 @@ const MOVES: [string, string, string][] = [
   ['18 Nov', 'Free spins expired (3 unused)', '-300'],
 ]
 
-export default async function BonusesPage({ searchParams }: { searchParams: Promise<{ state?: string; view?: string }> }) {
-  const { state: requested, view } = await searchParams
-  if (!requested) return <BonusBalance expanded={view === 'free-bet'} />
+export default async function BonusesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ state?: string; view?: string; tab?: string }>
+}) {
+  const { state: requested, view, tab } = await searchParams
+  if (!requested) return <BonusBalance expanded={view === 'free-bet'} tab={tab === 'history' ? 'history' : 'active'} />
   const state = pickState(STATES, requested).id
 
   return (
