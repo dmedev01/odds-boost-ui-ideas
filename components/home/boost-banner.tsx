@@ -25,7 +25,7 @@ export function BoostBanner({ eyebrow, headline, odds, detail, cta }: BoostBanne
       }
       headline={
         <>
-          {headline} <span className="text-boost">{odds.toFixed(2)}</span>
+          {headline} <span className="text-brand-accent">{odds.toFixed(2)}</span>
         </>
       }
       detail={detail}

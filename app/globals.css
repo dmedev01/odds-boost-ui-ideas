@@ -52,13 +52,15 @@
   /* Text on brand-colored panels in both themes. The accent is a lighter primary
      because full-strength orange on purple is too faint to read. */
   --on-brand: #ffffff;
-  --brand-accent: color-mix(in oklab, var(--primary) 60%, var(--on-brand));
+  --brand-accent: #ffcbb0;
   --card: #1e1a45;
   --card-foreground: #ffffff;
   --popover: #1e1a45;
   --popover-foreground: #ffffff;
-  --primary: #ec640f;
-  --primary-foreground: #ffffff;
+  /* Bright enough to read as text on the dark surfaces (5:1+), so text on orange
+     fills is dark navy: white on orange is only ~3:1 and fails WCAG AA. */
+  --primary: #ff7a29;
+  --primary-foreground: #14112f;
   --secondary: #4e4294;
   --secondary-foreground: #ffffff;
   --muted: #272257;
@@ -68,9 +70,9 @@
   --destructive: #f0564b;
   --border: #322c6e;
   --input: #322c6e;
-  --ring: #ec640f;
-  --boost: #ec640f;
-  --boost-foreground: #ffffff;
+  --ring: #ff7a29;
+  --boost: #ff7a29;
+  --boost-foreground: #14112f;
   --success: #12c454;
   --radius: 0.625rem;
 }
@@ -135,12 +137,17 @@
  * (navigation, sticky jackpot/race bars) keeps the brand orange.
  */
 :root[data-theme='light'] :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *, .from-brand *) {
-  color: #c2410c;
+  color: #b13a0c;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) :is(.text-primary, .text-boost):not(.bg-brand *, .bg-primary *, .from-brand *) {
-    color: #c2410c;
+    color: #b13a0c;
   }
+}
+
+/* Orange text on the purple panels (jackpot hero, page headers) is under 3.5:1, so it uses the lighter accent. */
+:is(.bg-brand, .from-brand) :is(.text-primary, .text-boost):not(.bg-primary *, .bg-boost *, .bg-white, .bg-white *) {
+  color: var(--brand-accent);
 }
 
 /*
