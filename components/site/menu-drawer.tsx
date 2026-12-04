@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Download, Menu, Smartphone, X } from 'lucide-react'
+import { APP_DOWNLOAD_URL } from '@/lib/app-download'
 import { LanguageToggle, useI18n } from '@/components/i18n/i18n-provider'
 import { DataSaverToggle } from '@/components/lite/lite-mode'
 import { cn } from '@/lib/utils'
@@ -109,6 +110,17 @@ export function MenuDrawer({ className }: { className?: string }) {
               </section>
             ))}
           </nav>
+
+          <div className="px-2 pt-4">
+            <a href={APP_DOWNLOAD_URL} className="flex items-center gap-3 rounded-lg bg-surface-2 px-3 py-3">
+              <Smartphone className="size-5 shrink-0 text-primary" aria-hidden="true" />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[15px] font-bold">{t('menu.downloadApp')}</span>
+                <span className="text-sm text-muted-foreground">{t('menu.downloadAppHint')}</span>
+              </span>
+              <Download className="ml-auto size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </a>
+          </div>
 
           <section aria-labelledby="menu-display-settings" className="flex flex-col pt-4">
             <h3
