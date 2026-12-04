@@ -74,19 +74,30 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
 
       <ol className="overflow-hidden rounded-xl bg-surface">
         {JACKPOT_EVENTS.map((e, i) => (
-          <li key={e.id} className="flex items-center gap-3 border-b border-border px-3 py-2.5 last:border-0">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-extrabold">
-              {i + 1}
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-bold">
-                {e.home} <span className="text-muted-foreground">vs</span> {e.away}
+          <li
+            key={e.id}
+            className="flex flex-col gap-2 border-b border-border px-3 py-2.5 last:border-0 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-3"
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-extrabold">
+                {i + 1}
               </span>
-              <span className="truncate text-xs text-muted-foreground">
-                {e.league} · {e.kickoff}
-              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-bold leading-snug text-pretty break-words">{e.home}</span>
+                <span className="text-sm font-bold leading-snug text-pretty break-words">
+                  <span className="sr-only">vs </span>
+                  {e.away}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {e.league} · {e.kickoff}
+                </span>
+              </div>
             </div>
-            <div className="flex shrink-0 gap-1" role="group" aria-label={`${e.home} vs ${e.away} prediction`}>
+            <div
+              className="grid grid-cols-3 gap-1 pl-10 min-[400px]:flex min-[400px]:shrink-0 min-[400px]:pl-0"
+              role="group"
+              aria-label={`${e.home} vs ${e.away} prediction`}
+            >
               {OUTCOMES.map((o) => {
                 const active = picks[e.id]?.includes(o)
                 return (
@@ -97,7 +108,7 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
                     aria-label={`${e.home} vs ${e.away}: ${o} at ${formatOdds(e.odds[o])}`}
                     onClick={() => toggle(e.id, o)}
                     className={cn(
-                      'flex min-h-10 w-14 flex-col items-start justify-center gap-0.5 rounded-md px-2 py-1.5 text-sm font-extrabold transition-colors sm:w-20 sm:flex-row sm:items-center sm:justify-between sm:gap-1.5 sm:py-1',
+                      'flex min-h-10 w-full flex-row items-center justify-between gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-extrabold transition-colors min-[400px]:w-14 min-[400px]:flex-col min-[400px]:items-start min-[400px]:justify-center min-[400px]:gap-0.5 min-[400px]:px-2 sm:w-20 sm:flex-row sm:items-center sm:justify-between sm:gap-1.5 sm:py-1',
                       active ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-foreground hover:bg-accent',
                     )}
                   >
