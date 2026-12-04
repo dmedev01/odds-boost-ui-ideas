@@ -25,6 +25,11 @@ export interface NavItem {
   match?: (pathname: string, search: string) => boolean
   /** Shows a "New" badge next to the label. Remove it once the feature has settled in. */
   isNew?: boolean
+  /** Label for the narrow bottom-bar tab when the full label would be cut off. */
+  shortLabelKey?: DictKey
+  /** Number shown as a badge on the bottom-bar tab, read out with countLabelKey. */
+  count?: number
+  countLabelKey?: DictKey
 }
 
 const HOME: NavItem = { href: '/', labelKey: 'nav.home', icon: Home, match: (p) => p === '/' }
@@ -36,7 +41,7 @@ const HIPPIQUE: NavItem = { href: '/hippique', labelKey: 'nav.hippique', icon: H
 const VIRTUALS: NavItem = { href: '/virtuals', labelKey: 'nav.virtuals', icon: Rocket }
 const LOTTERIES: NavItem = { href: '/lotteries', labelKey: 'nav.lotteries', icon: Dices }
 const PROMOTIONS: NavItem = { href: '/promotions', labelKey: 'nav.promotions', icon: Gift }
-const PREDICTION_LEAGUE: NavItem = { href: '/prediction-league', labelKey: 'nav.predictionLeague', icon: Target, isNew: true }
+const PREDICTION_LEAGUE: NavItem = { href: '/prediction-league', labelKey: 'nav.predictionLeague', icon: Target, isNew: true, shortLabelKey: 'nav.predictionLeagueShort' }
 const MY_BETS: NavItem = { href: '/my-bets', labelKey: 'nav.myBets', icon: Ticket }
 const RESULTS: NavItem = { href: '/results', labelKey: 'nav.results', icon: ListChecks }
 const CALENDAR: NavItem = { href: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays }
@@ -60,16 +65,45 @@ export const PRODUCT_NAV: NavItem[] = enabled([
   HOW_TO,
 ])
 
-// The bottom bar always has five tabs: two middle slots go to the client's
-// products first, then to sports destinations that always have content.
-const MOBILE_MIDDLE_SLOTS = 2
-const mobileMiddle = enabled([JACKPOT, VIRTUALS, HIPPIQUE, LOTTERIES, LIVE, BOOSTS, PROMOTIONS]).slice(0, MOBILE_MIDDLE_SLOTS)
-export const MOBILE_NAV: NavItem[] = [
-  HOME,
-  mobileMiddle.includes(LIVE) ? SPORTS : { ...SPORTS, match: (p) => p === '/sports' },
-  ...mobileMiddle,
-  MY_BETS,
+export interface NavGroup {
+  labelKey: DictKey
+  items: NavItem[]
+}
+
+const menuGroups: NavGroup[] = [
+  { labelKey: 'nav.group.betting', items: enabled([HOME, SPORTS, LIVE, BOOSTS]) },
+  { labelKey: 'nav.group.games', items: enabled([JACKPOT, HIPPIQUE, VIRTUALS, LOTTERIES]) },
+  { labelKey: 'nav.group.offers', items: enabled([PROMOTIONS, PREDICTION_LEAGUE]) },
+  { labelKey: 'nav.group.help', items: enabled([RESULTS, CALENDAR, HOW_TO]) },
 ]
+
+/** The phone hamburger menu: the same items as PRODUCT_NAV, grouped. */
+export const MENU_GROUPS = menuGroups.filter((group) => group.items.length > 0)
+
+export interface MobileNavContext {
+  /** False when the jackpot is switched off or has no open round. */
+  jackpotActive: boolean
+  /** Matches with at least one boosted price right now. */
+  boostCount: number
+}
+
+// The bottom bar always has five tabs. The first middle slot features the
+// jackpot while a round is open, otherwise the Prediction League, otherwise
+// boosted matches. The second goes to the client's other products, then to
+// sports destinations that always have content.
+const MOBILE_MIDDLE_SLOTS = 2
+
+export function getMobileNav({ jackpotActive, boostCount }: MobileNavContext): NavItem[] {
+  const boosts: NavItem = boostCount > 0 ? { ...BOOSTS, count: boostCount, countLabelKey: 'nav.boostCount' } : BOOSTS
+  const featured = [jackpotActive ? JACKPOT : null, PREDICTION_LEAGUE, boostCount > 0 ? boosts : null].find(
+    (item): item is NavItem => item !== null && isHrefEnabled(item.href),
+  )
+  const others = enabled([VIRTUALS, HIPPIQUE, LOTTERIES, LIVE, boosts, PROMOTIONS]).filter(
+    (item) => item.href !== featured?.href,
+  )
+  const middle = [...(featured ? [featured] : []), ...others].slice(0, MOBILE_MIDDLE_SLOTS)
+  return [HOME, middle.includes(LIVE) ? SPORTS : { ...SPORTS, match: (p) => p === '/sports' }, ...middle, MY_BETS]
+}
 
 export function isActive(item: NavItem, pathname: string, search: string) {
   if (item.match) return item.match(pathname, search)

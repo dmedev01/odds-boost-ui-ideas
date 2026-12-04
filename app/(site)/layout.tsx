@@ -7,6 +7,9 @@ import { BetSlipProvider } from '@/components/betslip/betslip-provider'
 import { LITE_COOKIE, LiteModeProvider } from '@/components/lite/lite-mode'
 import { LiveClockProvider } from '@/components/live/live-clock'
 import { MobileNav } from '@/components/site/mobile-nav'
+import { JACKPOT_EVENTS } from '@/lib/data/jackpot'
+import { BOOST_EVENTS } from '@/lib/data/sports'
+import { isProductEnabled } from '@/lib/site-config'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { SidebarSwitch } from '@/components/site/sidebar-switch'
@@ -54,7 +57,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
           <SiteFooter />
           <Suspense>
-            <MobileNav />
+            <MobileNav
+              jackpotActive={isProductEnabled('jackpot') && JACKPOT_EVENTS.length > 0}
+              boostCount={BOOST_EVENTS.length}
+            />
           </Suspense>
           <Suspense>
             <AgeNotice confirmed={ageConfirmed} />

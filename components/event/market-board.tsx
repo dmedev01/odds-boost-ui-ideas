@@ -73,7 +73,7 @@ export function MarketBoard({ event, markets, live }: { event: string; markets: 
 
   return (
     <section className="flex flex-col gap-3" aria-label={t('event.markets', { n: markets.length })}>
-      <div className="sticky top-[100px] z-10 -mx-3 flex flex-col gap-2 bg-background px-3 pb-2 pt-2 lg:mx-0 lg:px-0">
+      <div className="sticky top-14 z-10 md:top-[100px] -mx-3 flex flex-col gap-2 bg-background px-3 pb-2 pt-2 lg:mx-0 lg:px-0">
         <nav aria-label={t('event.marketsNav')} className="-mx-3 overflow-x-auto px-3 lg:mx-0 lg:px-0">
           <ul className="flex w-max gap-1.5">
             {tabs.map((id) => {
