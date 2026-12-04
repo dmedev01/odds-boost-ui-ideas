@@ -108,7 +108,7 @@ export function SportsSidebar({ className }: { className?: string }) {
             >
               <Target className="size-4 text-primary" aria-hidden="true" />
               Prediction League
-              <NewBadge className="ml-auto" />
+              <NewBadge />
             </Link>
           )}
         </div>
