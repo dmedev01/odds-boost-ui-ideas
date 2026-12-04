@@ -47,17 +47,24 @@ function describe(tile: HomeTile, t: T) {
 
 export function HomeTiles({ tiles, t }: { tiles: HomeTile[]; t: T }) {
   const columns = tiles.length % 4 !== 0 && tiles.length % 3 === 0 ? 'md:grid-cols-3' : 'md:grid-cols-4'
+  // Phones fit two tiles per row; past four, keep two rows and swipe sideways, with the next column peeking out.
+  const swipes = tiles.length > 4
+  const layout = swipes
+    ? 'no-scrollbar -mx-3 snap-x auto-cols-[46%] grid-flow-col grid-rows-2 overflow-x-auto scroll-px-3 px-3 md:mx-0 md:auto-cols-auto md:grid-flow-row md:grid-rows-none md:overflow-visible md:px-0'
+    : 'grid-cols-2'
   return (
-    <nav aria-label={t('home.games')} className={`grid grid-cols-2 gap-2 ${columns}`}>
+    <nav aria-label={t('home.games')} className={`grid gap-2 ${layout} ${columns}`}>
       {tiles.map((tile) => {
         const { href, label, sub, Icon } = describe(tile, t)
         return (
           <Link
             key={href}
             href={href}
-            className="flex items-center gap-3 rounded-xl bg-surface p-3 transition-colors hover:bg-surface-2"
+            className={`flex snap-start items-center rounded-xl bg-surface transition-colors hover:bg-surface-2 ${swipes ? 'gap-2 px-2.5 py-3 md:gap-3 md:p-3' : 'gap-3 p-3'}`}
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
+            <span
+              className={`flex shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground ${swipes ? 'size-9 md:size-10' : 'size-10'}`}
+            >
               <Icon className="size-5" />
             </span>
             <span className="flex min-w-0 flex-col">
