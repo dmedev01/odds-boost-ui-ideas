@@ -7,6 +7,7 @@ import {
   Home,
   Radio,
   Rocket,
+  Target,
   Ticket,
   Trophy,
   Volleyball,
@@ -22,6 +23,8 @@ export interface NavItem {
   labelKey: DictKey
   icon: LucideIcon | typeof HorseIcon | typeof BoltIcon
   match?: (pathname: string, search: string) => boolean
+  /** Shows a "New" badge next to the label. Remove it once the feature has settled in. */
+  isNew?: boolean
 }
 
 const HOME: NavItem = { href: '/', labelKey: 'nav.home', icon: Home, match: (p) => p === '/' }
@@ -33,6 +36,7 @@ const HIPPIQUE: NavItem = { href: '/hippique', labelKey: 'nav.hippique', icon: H
 const VIRTUALS: NavItem = { href: '/virtuals', labelKey: 'nav.virtuals', icon: Rocket }
 const LOTTERIES: NavItem = { href: '/lotteries', labelKey: 'nav.lotteries', icon: Dices }
 const PROMOTIONS: NavItem = { href: '/promotions', labelKey: 'nav.promotions', icon: Gift }
+const PREDICTION_LEAGUE: NavItem = { href: '/prediction-league', labelKey: 'nav.predictionLeague', icon: Target, isNew: true }
 const MY_BETS: NavItem = { href: '/my-bets', labelKey: 'nav.myBets', icon: Ticket }
 const RESULTS: NavItem = { href: '/results', labelKey: 'nav.results', icon: ListChecks }
 const CALENDAR: NavItem = { href: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays }
@@ -50,6 +54,7 @@ export const PRODUCT_NAV: NavItem[] = enabled([
   VIRTUALS,
   LOTTERIES,
   PROMOTIONS,
+  PREDICTION_LEAGUE,
   RESULTS,
   CALENDAR,
   HOW_TO,

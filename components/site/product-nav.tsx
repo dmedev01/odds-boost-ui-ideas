@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useI18n } from '@/components/i18n/i18n-provider'
 import { cn } from '@/lib/utils'
 import { isActive, PRODUCT_NAV } from './nav-items'
+import { NewBadge } from './new-badge'
 
 export function ProductNav() {
   const pathname = usePathname()
@@ -30,6 +31,7 @@ export function ProductNav() {
                 <Icon className={cn('size-4', item.labelKey === 'nav.boosts' && 'text-primary')} />
                 {t(item.labelKey)}
                 {item.labelKey === 'nav.live' && <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />}
+                {item.isNew && <NewBadge />}
               </Link>
             </li>
           )
