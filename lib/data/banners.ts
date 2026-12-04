@@ -80,6 +80,30 @@ export const BANNERS: Banner[] = [
     },
   },
   {
+    id: 'prediction-league',
+    placement: 'LPB',
+    href: '/prediction-league',
+    photo: photo('prediction-league', 8),
+    copy: {
+      en: {
+        title: 'Prediction League',
+        big: 'Free',
+        sub: 'to play: predict matches, win free bets',
+        cta: 'Play now',
+        terms: '21+ · Free to play, no stake · Points swap for free bets, not cash · T&Cs apply',
+        short: '21+ · Free to play · Points swap for free bets',
+      },
+      fr: {
+        title: 'Ligue des pronostics',
+        big: 'Gratuit',
+        sub: ': pronostiquez les matchs, gagnez des paris gratuits',
+        cta: 'Jouer',
+        terms: '21+ · Gratuit, sans mise · Points échangeables contre des paris gratuits, pas en argent · Conditions applicables',
+        short: '21+ · Gratuit · Points échangeables contre des paris gratuits',
+      },
+    },
+  },
+  {
     id: 'mega-jackpot',
     placement: 'LPB',
     href: '/jackpot',

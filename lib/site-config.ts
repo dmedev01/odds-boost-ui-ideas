@@ -22,8 +22,14 @@ export function isProductEnabled(id: ProductId) {
   return ENABLED_PRODUCTS.includes(id)
 }
 
+// Prediction League switch, matching V2's B_ENABLE_PREDICTION_LEAGUE. On unless
+// NEXT_PUBLIC_PREDICTION_LEAGUE="off"; when off, its menu items and home slide disappear.
+export const PREDICTION_LEAGUE_HREF = '/prediction-league'
+export const PREDICTION_LEAGUE_ENABLED = process.env.NEXT_PUBLIC_PREDICTION_LEAGUE !== 'off'
+
 export function isHrefEnabled(href: string) {
   const path = href.split('?')[0]
+  if (path === PREDICTION_LEAGUE_HREF || path.startsWith(`${PREDICTION_LEAGUE_HREF}/`)) return PREDICTION_LEAGUE_ENABLED
   const product = OPTIONAL_PRODUCTS.find((p) => path === PRODUCT_HREF[p] || path.startsWith(`${PRODUCT_HREF[p]}/`))
   return !product || isProductEnabled(product)
 }

@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { LayoutGrid, Trophy } from 'lucide-react'
+import { LayoutGrid, Target, Trophy } from 'lucide-react'
 import { BoltIcon } from '@/components/site/bolt-icon'
+import { NewBadge } from '@/components/site/new-badge'
 import { MAJOR_TOURNAMENTS, MATCHES, SPORTS } from '@/lib/data/sports'
 import { SportIcon } from '@/components/sports/sport-icon'
-import { isProductEnabled } from '@/lib/site-config'
+import { isHrefEnabled, isProductEnabled } from '@/lib/site-config'
 import { cn } from '@/lib/utils'
 
 const LEAGUES_WITH_MATCHES = new Set(MATCHES.map((m) => m.league))
@@ -54,6 +55,11 @@ export function SportsRail({ className }: { className?: string }) {
               <Trophy className="size-4 text-primary" aria-hidden="true" />
             </RailLink>
           )}
+          {isHrefEnabled('/prediction-league') && (
+            <RailLink href="/prediction-league" label="Prediction League">
+              <Target className="size-4 text-primary" aria-hidden="true" />
+            </RailLink>
+          )}
         </div>
 
         <nav aria-label="Sports" className="rounded-xl bg-surface p-2">
@@ -93,6 +99,16 @@ export function SportsSidebar({ className }: { className?: string }) {
             <Link href="/jackpot" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold hover:bg-accent">
               <Trophy className="size-4 text-primary" aria-hidden="true" />
               Mega Jackpot
+            </Link>
+          )}
+          {isHrefEnabled('/prediction-league') && (
+            <Link
+              href="/prediction-league"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold hover:bg-accent"
+            >
+              <Target className="size-4 text-primary" aria-hidden="true" />
+              Prediction League
+              <NewBadge />
             </Link>
           )}
         </div>
