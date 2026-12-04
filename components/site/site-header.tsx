@@ -8,6 +8,7 @@ import { getT } from '@/lib/i18n/server'
 import { cn } from '@/lib/utils'
 import { HeaderSettingsMenu } from './header-settings-menu'
 import { Logo } from './logo'
+import { MenuDrawer } from './menu-drawer'
 import { NotificationsBell } from './notifications-bell'
 import { ProductNav } from './product-nav'
 import { ThemeToggle } from './theme-toggle'
@@ -18,6 +19,7 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
     <header className="sticky top-0 z-40 shadow-lg shadow-black/20">
       <div className="bg-background">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-2 sm:px-3 lg:px-4">
+          <MenuDrawer className="-mr-1 md:hidden" />
           <Logo />
           <div className={cn('ml-auto flex items-center sm:gap-2', user ? 'gap-1' : 'gap-1.5')}>
             <Link
@@ -76,7 +78,7 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
           </div>
         </div>
       </div>
-      <div className="bg-brand">
+      <div className="hidden bg-brand md:block">
         <ProductNav />
       </div>
     </header>

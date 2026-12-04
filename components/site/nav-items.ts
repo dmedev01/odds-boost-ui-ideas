@@ -60,6 +60,21 @@ export const PRODUCT_NAV: NavItem[] = enabled([
   HOW_TO,
 ])
 
+export interface NavGroup {
+  labelKey: DictKey
+  items: NavItem[]
+}
+
+const menuGroups: NavGroup[] = [
+  { labelKey: 'nav.group.betting', items: enabled([HOME, SPORTS, LIVE, BOOSTS]) },
+  { labelKey: 'nav.group.games', items: enabled([JACKPOT, HIPPIQUE, VIRTUALS, LOTTERIES]) },
+  { labelKey: 'nav.group.offers', items: enabled([PROMOTIONS, PREDICTION_LEAGUE]) },
+  { labelKey: 'nav.group.help', items: enabled([RESULTS, CALENDAR, HOW_TO]) },
+]
+
+/** The phone hamburger menu: the same items as PRODUCT_NAV, grouped. */
+export const MENU_GROUPS = menuGroups.filter((group) => group.items.length > 0)
+
 // The bottom bar always has five tabs: two middle slots go to the client's
 // products first, then to sports destinations that always have content.
 const MOBILE_MIDDLE_SLOTS = 2
