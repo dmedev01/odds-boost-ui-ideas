@@ -23,7 +23,10 @@ export function BonusMessage({ variant = 'new' }: { variant?: Variant }) {
   }
 
   return <section aria-label="Bonus notice" className="flex items-center gap-3 rounded-lg bg-surface-2 py-2 pl-4 pr-1 ring-1 ring-primary/60">
-    <Gift className="size-5 shrink-0 text-primary" aria-hidden="true" />
+    <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15" aria-hidden="true">
+      <span className="gift-ring absolute inset-0 rounded-full bg-primary/40" />
+      <Gift className="gift-wiggle relative size-5 text-primary" />
+    </span>
     <p className="flex min-w-0 flex-1 flex-col text-sm leading-snug">
       <span className="font-bold text-foreground">{title}</span>
       <span className="text-muted-foreground">{detail}</span>

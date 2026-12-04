@@ -1,22 +1,44 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
-import { useRef } from 'react'
-import { Menu, X } from 'lucide-react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRef, useState } from 'react'
+import { Gift, LogOut, Menu, ShieldCheck, UserRound, Wallet, X } from 'lucide-react'
 import { LanguageToggle, useI18n } from '@/components/i18n/i18n-provider'
 import { InstallAppButton } from '@/components/pwa/install-app'
 import { DataSaverToggle } from '@/components/lite/lite-mode'
+import { authClient } from '@/lib/auth-client'
 import { cn } from '@/lib/utils'
 import { isActive, MENU_GROUPS } from './nav-items'
 import { NewBadge } from './new-badge'
 import { ThemeToggle } from './theme-toggle'
 
-export function MenuDrawer({ className }: { className?: string }) {
+const ACCOUNT_LINKS = [
+  { href: '/account', labelKey: 'nav.myAccount', icon: Wallet },
+  { href: '/account/bonuses', labelKey: 'nav.myBonuses', icon: Gift },
+  { href: '/account/profile', labelKey: 'nav.editProfile', icon: UserRound },
+  { href: '/account/responsible-gaming', labelKey: 'nav.limits', icon: ShieldCheck },
+] as const
+
+export function MenuDrawer({ className, signedIn = false }: { className?: string; signedIn?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const pathname = usePathname()
   const search = useSearchParams().toString()
+  const router = useRouter()
   const { t } = useI18n()
+  const [signingOut, setSigningOut] = useState(false)
+
+  const logOut = async () => {
+    setSigningOut(true)
+    try {
+      await authClient.signOut()
+      dialogRef.current?.close()
+      router.push('/')
+      router.refresh()
+    } finally {
+      setSigningOut(false)
+    }
+  }
 
   const open = () => {
     dialogRef.current?.showModal()
@@ -70,6 +92,38 @@ export function MenuDrawer({ className }: { className?: string }) {
           </div>
 
           <nav aria-label={t('nav.menu')} className="flex flex-col">
+            {signedIn && (
+              <section aria-labelledby="menu-account" className="flex flex-col pt-4">
+                <h3
+                  id="menu-account"
+                  className="px-4 pb-1 text-xs font-extrabold uppercase tracking-wider text-muted-foreground"
+                >
+                  {t('nav.account')}
+                </h3>
+                <ul className="flex flex-col">
+                  {ACCOUNT_LINKS.map(({ href, labelKey, icon: Icon }) => {
+                    const active = pathname === href
+                    return (
+                      <li key={href}>
+                        <Link
+                          href={href}
+                          onClick={close}
+                          aria-current={active ? 'page' : undefined}
+                          className={cn(
+                            'relative mx-2 flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-bold hover:bg-surface-2',
+                            active &&
+                              'bg-surface-2 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r before:bg-primary',
+                          )}
+                        >
+                          <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          {t(labelKey)}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
             {MENU_GROUPS.map((group) => (
               <section key={group.labelKey} aria-labelledby={`menu-${group.labelKey}`} className="flex flex-col pt-4">
                 <h3
@@ -128,6 +182,20 @@ export function MenuDrawer({ className }: { className?: string }) {
               ))}
             </ul>
           </section>
+
+          {signedIn && (
+            <div className="mt-4 border-t border-border px-2 pt-4">
+              <button
+                type="button"
+                onClick={logOut}
+                disabled={signingOut}
+                className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-[15px] font-bold text-foreground hover:bg-surface-2 disabled:opacity-60"
+              >
+                <LogOut className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                {t('nav.logout')}
+              </button>
+            </div>
+          )}
         </div>
       </dialog>
     </>

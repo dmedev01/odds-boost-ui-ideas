@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Radio, ScanLine, ShieldCheck, Ticket } from 'lucide-react'
+import { Gift, ShieldCheck, Ticket, UserRound } from 'lucide-react'
 import { AccountActivity } from '@/components/account/account-activity'
 import { AccountSettingsLinks } from '@/components/account/account-settings-links'
 import { BetHistory } from '@/components/account/bet-history'
@@ -17,8 +17,8 @@ export const metadata: Metadata = { title: 'My account' }
 
 const QUICK_LINKS = [
   { href: '/my-bets', label: 'My bets', hint: 'All your tickets', icon: Ticket },
-  { href: '/ticket', label: 'Check a ticket', hint: 'Look up any reference', icon: ScanLine },
-  { href: '/live', label: 'Live now', hint: 'Bet on matches in play', icon: Radio },
+  { href: '/account/bonuses', label: 'My bonuses', hint: 'Free bets and offers', icon: Gift },
+  { href: '/account/profile', label: 'Edit profile', hint: 'Name, contact and ID', icon: UserRound },
   { href: '#limits', label: 'Daily limit', hint: 'Control your spending', icon: ShieldCheck },
 ]
 
@@ -100,8 +100,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <Icon className="size-5" aria-hidden />
             </span>
             <span className="flex min-w-0 flex-col">
-              <span className="text-xs font-extrabold leading-tight md:truncate md:text-sm">{label}</span>
-              <span className="hidden truncate text-xs text-muted-foreground lg:block">{hint}</span>
+              <span className="text-balance text-xs font-extrabold leading-tight md:text-sm">{label}</span>
+              <span className="sr-only">{hint}</span>
             </span>
           </Link>
         ))}
