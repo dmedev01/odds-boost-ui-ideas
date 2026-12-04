@@ -1,4 +1,6 @@
 import snapshot from './snapshot.json'
+import { LEAGUE_COUNTRY, teamFlag } from './flags'
+import { DEMO_LIVE } from './live-demo'
 
 // Catalogue captured from the current Wandabet site (see scripts/extract-snapshot.cjs).
 // Kick-off times are shifted so the snapshot always looks current.
@@ -14,6 +16,20 @@ export interface Sport {
   playable: boolean
 }
 
+export interface LiveState {
+  /** Match clock where the sport has one ("90'", "8'"); empty for tennis and other untimed sports. */
+  clock: string
+  /** Goals, total points, or sets won, depending on the sport (see score-style.ts). */
+  score: [number, number]
+  /** Games or points per set, or points per quarter/period, oldest first. The last entry is in progress. */
+  periods?: [number, number][]
+  /** Points in the current tennis game, e.g. ['15', '30']. */
+  point?: [string, string]
+  serving?: 'home' | 'away'
+  /** Between periods: half-time, set break. */
+  break?: boolean
+}
+
 export interface Match {
   id: string
   sport: SportId
@@ -23,7 +39,9 @@ export interface Match {
   away: string
   kickoff: string
   startsAt: number
-  live?: { clock: string; score: [number, number] }
+  live?: LiveState
+  /** Flag codes for home and away (country-flag-icons), when known. */
+  flags: [string | undefined, string | undefined]
   odds: { '1': number; X?: number; '2': number }
   ou?: { line: number; over: number; under: number }
   markets: number
@@ -109,15 +127,17 @@ function totalsFor(m: SnapshotMatch): Match['ou'] {
 
 export const MATCHES: Match[] = (snapshot.matches as SnapshotMatch[])
   .filter((m) => m.odds['1'] > 1 && m.odds['2'] > 1 && (m.live || m.odds['1'] < 50))
-  .map((m) => {
+  .map((m): Match => {
     const startsAt = m.time + shift
+    const country = m.country || LEAGUE_COUNTRY[m.league] || ''
     return {
       id: m.id,
       sport: m.sport,
       league: m.league,
-      country: m.country,
+      country,
       home: m.home,
       away: m.away,
+      flags: [teamFlag(m.home, country), teamFlag(m.away, country)],
       startsAt,
       kickoff: m.live ? 'Live' : kickoffLabel(startsAt),
       live: m.live,
@@ -127,6 +147,7 @@ export const MATCHES: Match[] = (snapshot.matches as SnapshotMatch[])
       form: m.form,
     }
   })
+  .concat(DEMO_LIVE)
 
 const matchById = new Map(MATCHES.map((m) => [m.id, m]))
 
@@ -139,6 +160,13 @@ const playableSports = new Set(MATCHES.map((m) => m.sport))
 export const SPORTS: Sport[] = snapshot.sports
   .map((s) => ({ id: s.id, name: s.name, count: s.count, playable: playableSports.has(s.id) }))
   .sort((a, b) => Number(b.playable) - Number(a.playable) || b.count - a.count)
+
+const sportNames = new Map(SPORTS.map((s) => [s.id, s.name]))
+
+/** "Tennis / Greece / ATP Challenger Hersonissos 5" — what, where and which competition, in one line. */
+export function matchContext(match: Pick<Match, 'sport' | 'country' | 'league'>) {
+  return [sportNames.get(match.sport) ?? match.sport, match.country, match.league].filter(Boolean).join(' / ')
+}
 
 export const MAJOR_TOURNAMENTS: string[] = snapshot.majorTournaments.map((t) => t.name)
 

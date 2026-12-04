@@ -1,98 +1,127 @@
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { OddsButton } from '@/components/betslip/odds-button'
+import { LiveScoreLines } from '@/components/live/live-score'
 import { MomentumBar } from '@/components/live/momentum-bar'
 import { SportIcon } from '@/components/sports/sport-icon'
+import { phaseLabel, scoreStyle } from '@/lib/data/score-style'
 import { selectionKey } from '@/lib/data/selections'
-import { boostFor, type Match } from '@/lib/data/sports'
+import { boostFor, matchContext, type Match } from '@/lib/data/sports'
+import { getLocale } from '@/lib/i18n/server'
 
-export function MatchRow({ match }: { match: Match }) {
+function MatchContext({ match }: { match: Match }) {
+  const text = matchContext(match)
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+      <SportIcon sportId={match.sport} size={14} className="shrink-0" />
+      <span className="truncate" title={text}>
+        {text}
+      </span>
+    </span>
+  )
+}
+
+function MarketsLink({ match }: { match: Match }) {
+  return (
+    <Link
+      href={`/event/${match.id}`}
+      aria-label={`All ${match.markets} markets for ${match.home} vs ${match.away}`}
+      className="flex min-h-9 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-xs font-bold text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+    >
+      +{match.markets}
+      <ChevronRight className="size-3.5" aria-hidden="true" />
+    </Link>
+  )
+}
+
+function OddsCells({ match }: { match: Match }) {
   const picks = (['1', 'X', '2'] as const).filter((p) => match.odds[p] !== undefined)
   const event = `${match.home} vs ${match.away}`
+  return (
+    <div className="flex gap-1.5 md:w-[340px]">
+      {picks.map((p) => {
+        const boost = boostFor(match.id, p)
+        const pickName = p === '1' ? match.home : p === '2' ? match.away : 'Draw'
+        return boost ? (
+          <OddsButton
+            key={p}
+            selectionKey={selectionKey(match.id, 'BOOST', boost.id)}
+            odds={boost.odds}
+            was={boost.was}
+            label={p}
+            ariaLabel={`${event}: ${pickName}, boosted from ${boost.was}`}
+          />
+        ) : (
+          <OddsButton
+            key={p}
+            selectionKey={selectionKey(match.id, '1X2', p)}
+            odds={match.odds[p]!}
+            label={p}
+            live={Boolean(match.live)}
+            ariaLabel={`${event}: ${pickName}`}
+          />
+        )
+      })}
+      {match.ou && (
+        <OddsButton
+          selectionKey={selectionKey(match.id, 'OU', 'O')}
+          odds={match.ou.over}
+          label={`O${match.ou.line}`}
+          live={Boolean(match.live)}
+          ariaLabel={`${event}: Over ${match.ou.line}`}
+          className="hidden sm:flex"
+        />
+      )}
+    </div>
+  )
+}
+
+const rowClass =
+  'flex flex-col gap-2 border-b border-border px-3 py-3 last:border-0 md:flex-row md:items-center md:gap-4'
+
+export async function MatchRow({ match, showContext = false }: { match: Match; showContext?: boolean }) {
   const eventHref = `/event/${match.id}`
 
-  return (
-    <li className="flex flex-col gap-2 border-b border-border px-3 py-3 last:border-0 md:flex-row md:items-center md:gap-4">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="w-14 shrink-0 text-xs font-bold leading-tight">
-          {match.live ? (
-            <span className="flex flex-col gap-0.5 text-destructive">
-              <span className="flex items-center gap-1">
-                <span className="size-1.5 animate-pulse rounded-full bg-destructive" aria-hidden="true" />
-                LIVE
-              </span>
-              <span className="text-foreground">{match.live.clock}</span>
+  if (match.live) {
+    const locale = await getLocale()
+    return (
+      <li className={rowClass}>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs font-bold">
+            <span className="flex shrink-0 items-center gap-1 text-destructive">
+              <span className="size-1.5 animate-pulse rounded-full bg-destructive" aria-hidden="true" />
+              LIVE
             </span>
-          ) : (
-            <span className="text-muted-foreground">{match.kickoff}</span>
-          )}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm font-bold">
-          {match.live && (
-            <div className="hidden md:block">
-              <MomentumBar matchId={match.id} home={match.home} away={match.away} />
-            </div>
-          )}
-          <Link href={eventHref} className="flex flex-col gap-0.5 hover:text-primary">
-            <span className="flex justify-between gap-2">
-              <span className="truncate">{match.home}</span>
-              {match.live && <span className="text-primary">{match.live.score[0]}</span>}
-            </span>
-            <span className="flex justify-between gap-2">
-              <span className="truncate">{match.away}</span>
-              {match.live && <span className="text-primary">{match.live.score[1]}</span>}
-            </span>
+            <span className="truncate">{phaseLabel(match, locale)}</span>
+          </p>
+          <Link href={eventHref} className="text-sm font-bold hover:text-primary">
+            <LiveScoreLines match={match} />
           </Link>
+          {scoreStyle(match) !== 'sets' && <MomentumBar matchId={match.id} home={match.home} away={match.away} />}
+          <div className={showContext ? 'flex items-center justify-between gap-2' : 'flex justify-end'}>
+            {showContext && <MatchContext match={match} />}
+            <MarketsLink match={match} />
+          </div>
         </div>
-        <Link
-          href={eventHref}
-          aria-label={`All ${match.markets} markets for ${event}`}
-          className="flex min-h-10 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-xs font-bold text-muted-foreground hover:bg-surface-2 hover:text-foreground"
-        >
-          +{match.markets}
-          <ChevronRight className="size-3.5" aria-hidden="true" />
-        </Link>
-      </div>
-      {match.live && (
-        <div className="md:hidden">
-          <MomentumBar matchId={match.id} home={match.home} away={match.away} />
+        <OddsCells match={match} />
+      </li>
+    )
+  }
+
+  return (
+    <li className={rowClass}>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="w-14 shrink-0 text-xs font-bold leading-tight text-muted-foreground">{match.kickoff}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm font-bold">
+          <Link href={eventHref} className="flex flex-col gap-0.5 hover:text-primary">
+            <span className="truncate">{match.home}</span>
+            <span className="truncate">{match.away}</span>
+          </Link>
+          {showContext && <MatchContext match={match} />}
         </div>
-      )}
-      <div className="flex gap-1.5 md:w-[340px]">
-        {picks.map((p) => {
-          const boost = boostFor(match.id, p)
-          const pickName = p === '1' ? match.home : p === '2' ? match.away : 'Draw'
-          return boost ? (
-            <OddsButton
-              key={p}
-              selectionKey={selectionKey(match.id, 'BOOST', boost.id)}
-              odds={boost.odds}
-              was={boost.was}
-              label={p}
-              ariaLabel={`${event}: ${pickName}, boosted from ${boost.was}`}
-            />
-          ) : (
-            <OddsButton
-              key={p}
-              selectionKey={selectionKey(match.id, '1X2', p)}
-              odds={match.odds[p]!}
-              label={p}
-              live={Boolean(match.live)}
-              ariaLabel={`${event}: ${pickName}`}
-            />
-          )
-        })}
-        {match.ou && (
-          <OddsButton
-            selectionKey={selectionKey(match.id, 'OU', 'O')}
-            odds={match.ou.over}
-            label={`O${match.ou.line}`}
-            live={Boolean(match.live)}
-            ariaLabel={`${event}: Over ${match.ou.line}`}
-            className="hidden sm:flex"
-          />
-        )}
+        <MarketsLink match={match} />
       </div>
+      <OddsCells match={match} />
     </li>
   )
 }
@@ -109,6 +138,7 @@ export function MatchList({
   sportId?: string
 }) {
   if (matches.length === 0) return null
+  const mixed = new Set(matches.map((m) => `${m.sport}|${m.league}`)).size > 1
   return (
     <section className="overflow-hidden rounded-xl bg-surface" aria-label={title}>
       <header className="flex items-center justify-between bg-surface-2 px-3 py-2.5">
@@ -120,7 +150,7 @@ export function MatchList({
       </header>
       <ul>
         {matches.map((m) => (
-          <MatchRow key={m.id} match={m} />
+          <MatchRow key={m.id} match={m} showContext={mixed} />
         ))}
       </ul>
     </section>

@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation'
 import { EventHeader, LeagueStrip } from '@/components/event/event-header'
 import { MarketBoard } from '@/components/event/market-board'
 import { Notice, PrimaryButton, StateSwitcher, pickState } from '@/components/v4/ui-states'
+import { LiveTracker } from '@/components/live/live-tracker'
 import { getMarkets } from '@/lib/data/markets'
-import { MATCHES, getMatch, type Match } from '@/lib/data/sports'
+import { phaseLabel, scoreStyle } from '@/lib/data/score-style'
+import { MATCHES, getMatch, matchContext, type Match } from '@/lib/data/sports'
 import { getLocale, getT } from '@/lib/i18n/server'
 import { cn } from '@/lib/utils'
 
@@ -68,8 +70,47 @@ export default async function EventPage({
       <EventHeader
         match={match}
         marketCount={t('event.markets', { n: markets.length })}
-        labels={{ back: t('event.back', { league: match.league }), live: t('event.live') }}
+        context={matchContext(match)}
+        phase={phaseLabel(match, locale)}
+        labels={{
+          back: t('event.back', { league: match.league }),
+          live: t('event.live'),
+          scoreboard: {
+            caption: t('score.caption'),
+            team: t('score.team'),
+            sets: t('score.sets'),
+            total: t('score.total'),
+            point: t('score.point'),
+            serving: t('score.serving'),
+          },
+        }}
       />
+      {match.live && state !== 'ended' && (
+        <LiveTracker
+          matchId={match.id}
+          home={match.home}
+          away={match.away}
+          style={scoreStyle(match)}
+          serving={match.live.serving}
+          labels={{
+            title: t('tracker.title'),
+            show: t('tracker.show'),
+            hide: t('tracker.hide'),
+            danger: t('tracker.danger'),
+            attack: t('tracker.attack'),
+            safe: t('tracker.safe'),
+            serving: t('tracker.serving'),
+            possession: t('tracker.possession'),
+            dangerous: t('tracker.dangerous'),
+            shots: t('tracker.shots'),
+            corners: t('tracker.corners'),
+            fouls: t('tracker.fouls'),
+            aces: t('tracker.aces'),
+            errors: t('tracker.errors'),
+            points: t('tracker.points'),
+          }}
+        />
+      )}
 
       {state === 'bet-stop' && (
         <Notice tone="warning" title="Markets suspended">

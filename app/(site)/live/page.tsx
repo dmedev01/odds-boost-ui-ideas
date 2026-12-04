@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { LiveDashboard } from '@/components/live/live-dashboard'
-import { MATCHES, SPORTS } from '@/lib/data/sports'
+import { MATCHES, SPORTS, matchContext } from '@/lib/data/sports'
 import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
   const activeSport = liveSports.some((s) => s.id === sport) ? sport : undefined
   const shown = activeSport ? live.filter((m) => m.sport === activeSport) : live
 
-  const groups = [...Map.groupBy(shown, (m) => `${m.country} · ${m.league}`)].map(([title, matches]) => ({
+  const groups = [...Map.groupBy(shown, (m) => matchContext(m))].map(([title, matches]) => ({
     title,
     matches,
   }))
