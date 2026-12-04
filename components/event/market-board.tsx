@@ -1,11 +1,12 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ChevronDown, Lock, Search, Star, X } from 'lucide-react'
+import { ChevronDown, CircleHelp, Lock, Search, Star, X } from 'lucide-react'
 import { OddsButton } from '@/components/betslip/odds-button'
 import { useI18n } from '@/components/i18n/i18n-provider'
 import { useLiveBucket } from '@/components/live/live-clock'
 import type { DictKey } from '@/lib/i18n/dictionaries'
+import { marketHelp } from '@/lib/data/market-help'
 import { MARKET_GROUPS, type MarketGroup, type MatchMarket } from '@/lib/data/markets'
 import { cn } from '@/lib/utils'
 import { usePinnedMarkets } from './use-pinned-markets'
@@ -15,7 +16,19 @@ type Tab = 'all' | 'popular' | 'pinned' | MarketGroup
 /** In the All tab only the first few markets start open, to keep the page short on mobile. */
 const OPEN_BY_DEFAULT = 6
 
-export function MarketBoard({ event, markets, live }: { event: string; markets: MatchMarket[]; live: boolean }) {
+export function MarketBoard({
+  event,
+  home,
+  away,
+  markets,
+  live,
+}: {
+  event: string
+  home: string
+  away: string
+  markets: MatchMarket[]
+  live: boolean
+}) {
   const { t } = useI18n()
   const { pinned, toggle: togglePin } = usePinnedMarkets()
   const bucket = useLiveBucket()
@@ -153,6 +166,8 @@ export function MarketBoard({ event, markets, live }: { event: string; markets: 
             <li key={market.id}>
               <MarketCard
                 event={event}
+                home={home}
+                away={away}
                 market={market}
                 live={live}
                 open={isOpen(market.id, index)}
@@ -171,6 +186,8 @@ export function MarketBoard({ event, markets, live }: { event: string; markets: 
 
 function MarketCard({
   event,
+  home,
+  away,
   market,
   live,
   open,
@@ -180,6 +197,8 @@ function MarketCard({
   suspended,
 }: {
   event: string
+  home: string
+  away: string
   market: MatchMarket
   live: boolean
   open: boolean
@@ -188,8 +207,11 @@ function MarketCard({
   onPin: () => void
   suspended: boolean
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const [helpOpen, setHelpOpen] = useState(false)
   const bodyId = `market-${market.id}`
+  const helpId = `market-help-${market.id}`
+  const help = marketHelp(market, { home, away, live, locale })
 
   return (
     <article className="overflow-hidden rounded-xl bg-surface">
@@ -213,6 +235,21 @@ function MarketCard({
             </span>
           )}
         </button>
+        {help && (
+          <button
+            type="button"
+            onClick={() => setHelpOpen((v) => !v)}
+            aria-expanded={helpOpen}
+            aria-controls={helpId}
+            aria-label={t('event.aboutMarket', { market: market.name })}
+            className={cn(
+              'grid size-9 shrink-0 place-items-center rounded-md transition-colors hover:bg-surface-2',
+              helpOpen ? 'bg-surface-2 text-foreground' : 'text-muted-foreground',
+            )}
+          >
+            <CircleHelp className="size-4" aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           onClick={onPin}
@@ -226,6 +263,12 @@ function MarketCard({
           <Star className={cn('size-4', pinned && 'fill-current')} aria-hidden="true" />
         </button>
       </header>
+
+      {help && helpOpen && (
+        <p id={helpId} className="mx-3 mb-3 text-pretty rounded-md bg-surface-2 px-3 py-2 text-sm leading-relaxed">
+          {help}
+        </p>
+      )}
 
       {open && (
         <div id={bodyId} className="px-3 pb-3">
