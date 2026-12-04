@@ -3,15 +3,16 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { BetSlipPanel } from '@/components/betslip/betslip-panel'
 import { useBetSlip } from '@/components/betslip/betslip-provider'
 import { hasOwnTicket } from '@/components/betslip/slip-routes'
 import { useI18n } from '@/components/i18n/i18n-provider'
 import { cn } from '@/lib/utils'
-import { isActive, MOBILE_NAV } from './nav-items'
+import { getMobileNav, isActive, type MobileNavContext } from './nav-items'
 
-export function MobileNav() {
+export function MobileNav({ jackpotActive, boostCount }: MobileNavContext) {
+  const tabs = useMemo(() => getMobileNav({ jackpotActive, boostCount }), [jackpotActive, boostCount])
   const pathname = usePathname()
   const search = useSearchParams().toString()
   const { keys, mobileOpen, setMobileOpen } = useBetSlip()
@@ -86,7 +87,7 @@ export function MobileNav() {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         <ul className="grid grid-cols-5">
-          {MOBILE_NAV.map((item) => {
+          {tabs.map((item) => {
             const active = isActive(item, pathname, search)
             const Icon = item.icon
             return (
@@ -99,8 +100,23 @@ export function MobileNav() {
                     active ? 'text-primary' : 'text-muted-foreground',
                   )}
                 >
-                  <Icon className="size-5 shrink-0" aria-hidden="true" />
-                  <span className="max-w-full truncate whitespace-nowrap leading-tight">{t(item.labelKey)}</span>
+                  <span className="relative">
+                    <Icon className="size-5 shrink-0" aria-hidden="true" />
+                    {item.count ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -right-3 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-none text-primary-foreground tabular-nums ring-2 ring-background"
+                      >
+                        {item.count > 99 ? '99+' : item.count}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="max-w-full truncate whitespace-nowrap leading-tight">
+                    {t(item.shortLabelKey ?? item.labelKey)}
+                  </span>
+                  {item.count && item.countLabelKey ? (
+                    <span className="sr-only">{t(item.countLabelKey, { n: item.count })}</span>
+                  ) : null}
                 </Link>
               </li>
             )
