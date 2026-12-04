@@ -44,14 +44,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <div className="flex flex-col gap-4">
       <WalletTabs greeting />
 
-      <section aria-label="Summary" className="grid grid-cols-2 gap-3">
+      <section aria-label="Summary" className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <Link href="/my-bets" className="flex flex-col gap-1 rounded-xl bg-surface p-4">
           <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Open bets</span>
           <strong className="text-2xl font-black">{openBets.length}</strong>
           <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
             {openBets.length > 0 ? (
               <>
-                Can win up to <span className="font-extrabold text-success">{formatMoney(openReturn)}</span>
+                Can win up to{' '}
+                <span className="block whitespace-nowrap font-extrabold text-success">{formatMoney(openReturn)}</span>
               </>
             ) : (
               'Waiting for results'
@@ -62,7 +63,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Spent today</span>
           <strong className="text-2xl font-black">{formatMoney(limits.staked)}</strong>
           <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-            {limits.limit ? `of your ${formatMoney(limits.limit)} limit` : 'No daily limit set'}
+            {limits.limit ? (
+              <>
+                of your <span className="whitespace-nowrap">{formatMoney(limits.limit)}</span> limit
+              </>
+            ) : (
+              'No daily limit set'
+            )}
           </p>
           {limits.limit ? (
             <div

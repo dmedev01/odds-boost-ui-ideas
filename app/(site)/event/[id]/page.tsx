@@ -139,7 +139,13 @@ export default async function EventPage({
       )}
 
       <div inert={suspended || undefined} aria-disabled={suspended || undefined} className={cn(suspended && 'opacity-40')}>
-        <MarketBoard event={`${match.home} vs ${match.away}`} markets={markets} live={Boolean(match.live)} />
+        <MarketBoard
+          event={`${match.home} vs ${match.away}`}
+          home={match.home}
+          away={match.away}
+          markets={markets}
+          live={Boolean(match.live)}
+        />
       </div>
       <LeagueStrip title={t('event.more', { league: match.league })} matches={sameLeague} />
     </div>

@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef } from 'react'
 import { Menu, X } from 'lucide-react'
 import { LanguageToggle, useI18n } from '@/components/i18n/i18n-provider'
+import { InstallAppButton } from '@/components/pwa/install-app'
 import { DataSaverToggle } from '@/components/lite/lite-mode'
 import { cn } from '@/lib/utils'
 import { isActive, MENU_GROUPS } from './nav-items'
@@ -53,10 +54,11 @@ export function MenuDrawer({ className }: { className?: string }) {
         className="m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none overflow-y-auto border-r border-border bg-surface p-0 text-foreground backdrop:bg-black/60"
       >
         <div className="flex min-h-full flex-col pb-6">
-          <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-surface pl-4 pr-2">
-            <h2 id="site-menu-title" className="text-base font-extrabold">
+          <div className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-surface pl-4 pr-2">
+            <h2 id="site-menu-title" className="mr-auto text-base font-extrabold">
               {t('nav.menu')}
             </h2>
+            <InstallAppButton variant="pill" />
             <button
               type="button"
               onClick={close}

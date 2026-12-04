@@ -79,7 +79,7 @@ function OddsCells({ match }: { match: Match }) {
 const rowClass =
   'flex flex-col gap-2 border-b border-border px-3 py-3 last:border-0 md:flex-row md:items-center md:gap-4'
 
-export async function MatchRow({ match, showContext = false }: { match: Match; showContext?: boolean }) {
+export async function MatchRow({ match, showContext = true }: { match: Match; showContext?: boolean }) {
   const eventHref = `/event/${match.id}`
 
   if (match.live) {
@@ -138,7 +138,6 @@ export function MatchList({
   sportId?: string
 }) {
   if (matches.length === 0) return null
-  const mixed = new Set(matches.map((m) => `${m.sport}|${m.league}`)).size > 1
   return (
     <section className="overflow-hidden rounded-xl bg-surface" aria-label={title}>
       <header className="flex items-center justify-between bg-surface-2 px-3 py-2.5">
@@ -150,7 +149,7 @@ export function MatchList({
       </header>
       <ul>
         {matches.map((m) => (
-          <MatchRow key={m.id} match={m} showContext={mixed} />
+          <MatchRow key={m.id} match={m} />
         ))}
       </ul>
     </section>

@@ -23,8 +23,9 @@ export const metadata: Metadata = {
       { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
       { url: '/icon.svg', type: 'image/svg+xml' },
     ],
-    apple: '/apple-icon.png',
+    apple: '/app-icon/apple',
   },
+  appleWebApp: { capable: true, title: 'WandaBet', statusBarStyle: 'black' },
 }
 
 async function getTheme() {

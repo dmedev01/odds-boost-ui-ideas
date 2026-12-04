@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ChevronRight, Gift, KeyRound, ShieldCheck, UserRound } from 'lucide-react'
+import { InstallAppButton } from '@/components/pwa/install-app'
 
 const SETTINGS = [
   { href: '/account/profile', label: 'Edit profile', hint: 'Name, contact details and ID', icon: UserRound },
@@ -34,6 +35,9 @@ export function AccountSettingsLinks() {
             </Link>
           </li>
         ))}
+        <li className="empty:hidden">
+          <InstallAppButton variant="row" />
+        </li>
       </ul>
     </section>
   )
