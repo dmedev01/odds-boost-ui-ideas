@@ -60,10 +60,10 @@ export function HomeTiles({ tiles, t }: { tiles: HomeTile[]; t: T }) {
           <Link
             key={href}
             href={href}
-            className={`flex snap-start items-center rounded-xl bg-surface transition-colors hover:bg-surface-2 ${swipes ? 'gap-2 px-2.5 py-3 md:gap-3 md:p-3' : 'gap-3 p-3'}`}
+            className={`flex snap-start items-center rounded-xl bg-surface transition-colors hover:bg-surface-2 ${swipes ? 'gap-2 px-2.5 py-2 md:gap-3 md:p-3' : 'gap-2.5 px-3 py-2 md:gap-3 md:p-3'}`}
           >
             <span
-              className={`flex shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground ${swipes ? 'size-9 md:size-10' : 'size-10'}`}
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground md:size-10"
             >
               <Icon className="size-5" />
             </span>

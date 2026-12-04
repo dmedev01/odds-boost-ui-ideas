@@ -59,7 +59,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 md:gap-5">
       {preview && <HomeDataPreview current={preview} />}
       <h1 className="sr-only">Wandabet sports betting</h1>
       <BannerCarousel banners={banners} label={t('home.featured')} lead={boostSlide} />
