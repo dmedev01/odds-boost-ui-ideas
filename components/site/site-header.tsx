@@ -6,7 +6,6 @@ import { buttonVariants } from '@/components/ui/button'
 import { formatMoney } from '@/lib/format'
 import { getT } from '@/lib/i18n/server'
 import { cn } from '@/lib/utils'
-import { HeaderSettingsMenu } from './header-settings-menu'
 import { Logo } from './logo'
 import { MenuDrawer } from './menu-drawer'
 import { NotificationsBell } from './notifications-bell'
@@ -29,8 +28,7 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
               <ScanSearch className="size-4" aria-hidden="true" />
               {t('nav.checkTicket')}
             </Link>
-            {user && <HeaderSettingsMenu className="sm:hidden" />}
-            <div className={cn('items-center gap-1.5 sm:gap-2', user ? 'hidden sm:flex' : 'flex')}>
+            <div className="hidden items-center gap-2 md:flex">
               <LanguageToggle />
               <DataSaverToggle />
               <ThemeToggle />
@@ -66,7 +64,7 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
               <>
                 <Link
                   href="/sign-in"
-                  className={buttonVariants({ variant: 'outline', className: 'hidden h-9 px-2.5 font-extrabold min-[360px]:inline-flex sm:px-3' })}
+                  className={buttonVariants({ variant: 'outline', className: 'h-9 px-2.5 font-extrabold sm:px-3' })}
                 >
                   {t('header.login')}
                 </Link>

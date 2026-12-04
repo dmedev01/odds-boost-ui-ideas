@@ -4,10 +4,12 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef } from 'react'
 import { Menu, X } from 'lucide-react'
-import { useI18n } from '@/components/i18n/i18n-provider'
+import { LanguageToggle, useI18n } from '@/components/i18n/i18n-provider'
+import { DataSaverToggle } from '@/components/lite/lite-mode'
 import { cn } from '@/lib/utils'
 import { isActive, MENU_GROUPS } from './nav-items'
 import { NewBadge } from './new-badge'
+import { ThemeToggle } from './theme-toggle'
 
 export function MenuDrawer({ className }: { className?: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -20,6 +22,12 @@ export function MenuDrawer({ className }: { className?: string }) {
     document.documentElement.style.overflow = 'hidden'
   }
   const close = () => dialogRef.current?.close()
+
+  const settingsRows = [
+    { label: t('header.language'), control: <LanguageToggle /> },
+    { label: t('header.dataSaver'), control: <DataSaverToggle /> },
+    { label: t('header.theme'), control: <ThemeToggle /> },
+  ]
 
   return (
     <>
@@ -101,6 +109,23 @@ export function MenuDrawer({ className }: { className?: string }) {
               </section>
             ))}
           </nav>
+
+          <section aria-labelledby="menu-display-settings" className="flex flex-col pt-4">
+            <h3
+              id="menu-display-settings"
+              className="px-4 pb-1 text-xs font-extrabold uppercase tracking-wider text-muted-foreground"
+            >
+              {t('header.settings')}
+            </h3>
+            <ul className="flex flex-col">
+              {settingsRows.map((row) => (
+                <li key={row.label} className="mx-2 flex h-11 items-center justify-between gap-3 rounded-lg pl-3 pr-1">
+                  <span className="text-[15px] font-bold">{row.label}</span>
+                  {row.control}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </dialog>
     </>
