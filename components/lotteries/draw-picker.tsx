@@ -50,10 +50,13 @@ export function DrawPicker({ lotteries, isAuthed }: { lotteries: DrawLottery[]; 
       setNumbers([])
       router.refresh()
     } else setStatus({ ok: false, text: res.error })
+    return res
   }
 
   function submit() {
-    startTransition(place)
+    startTransition(async () => {
+      await place()
+    })
   }
 
   return (
@@ -139,12 +142,12 @@ export function DrawPicker({ lotteries, isAuthed }: { lotteries: DrawLottery[]; 
         </p>
       )}
       <SavedSlipNotice />
-      {isAuthed && ready && shortfall > 0 ? (
-        <SlipTopUp shortfall={shortfall} onPaid={place} />
-      ) : isAuthed ? (
-        <Button size="lg" className="h-11 font-extrabold" disabled={!ready || pending} onClick={submit}>
-          {pending ? 'Buying…' : ready ? 'Buy ticket' : `Pick ${lottery.pick - numbers.length} more`}
-        </Button>
+      {isAuthed ? (
+        <SlipTopUp needed={ready && shortfall > 0} shortfall={shortfall} onPaid={place}>
+          <Button size="lg" className="h-11 font-extrabold" disabled={!ready || pending} onClick={submit}>
+            {pending ? 'Buying…' : ready ? 'Buy ticket' : `Pick ${lottery.pick - numbers.length} more`}
+          </Button>
+        </SlipTopUp>
       ) : (
         <Link href="/sign-in" className={buttonVariants({ size: 'lg', className: 'h-11 font-extrabold' })}>
           Log in to play
