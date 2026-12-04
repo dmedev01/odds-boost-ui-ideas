@@ -1,18 +1,31 @@
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
+import { Scoreboard, type ScoreboardLabels } from '@/components/live/live-score'
 import { MomentumBar } from '@/components/live/momentum-bar'
+import { Flag } from '@/components/sports/flag'
+import { SportIcon } from '@/components/sports/sport-icon'
+import { COUNTRY_CODES } from '@/lib/data/flags'
+import { scoreStyle } from '@/lib/data/score-style'
 import type { Match } from '@/lib/data/sports'
 import { cn } from '@/lib/utils'
 
 export function EventHeader({
   match,
   marketCount,
+  context,
+  phase,
   labels,
 }: {
   match: Match
   marketCount: string
-  labels: { back: string; live: string }
+  /** "Sport / Country / League". */
+  context: string
+  /** Live phase in the sport's own words; empty before kick-off. */
+  phase: string
+  labels: { back: string; live: string; scoreboard: ScoreboardLabels }
 }) {
+  const style = scoreStyle(match)
+
   return (
     <header className="flex flex-col gap-3 rounded-xl bg-surface p-4">
       <div className="flex items-center justify-between gap-3 text-xs font-semibold text-muted-foreground">
@@ -26,13 +39,21 @@ export function EventHeader({
         <span className="shrink-0">{marketCount}</span>
       </div>
 
-      <p className="text-xs font-semibold text-muted-foreground">
-        {match.country} · {match.league}
+      <p className="flex min-w-0 items-start gap-1.5 text-xs font-semibold text-muted-foreground">
+        <SportIcon sportId={match.sport} size={14} className="mt-px shrink-0" />
+        <Flag code={COUNTRY_CODES[match.country]} className="mt-0.5" />
+        <span className="text-pretty">{context}</span>
       </p>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <h1 className="text-pretty text-base font-extrabold leading-tight md:text-xl">{match.home}</h1>
-        <div className="flex flex-col items-center gap-0.5 text-center">
+      <h1 className="sr-only">
+        {match.home} vs {match.away}
+      </h1>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3">
+        <div className="flex min-w-0 flex-col items-start gap-1.5">
+          <Flag code={match.flags[0]} className="h-4 w-6" />
+          <p className="text-pretty text-base font-extrabold leading-tight md:text-xl">{match.home}</p>
+        </div>
+        <div className="flex flex-col items-center gap-0.5 pt-1 text-center">
           {match.live ? (
             <>
               <span className="text-2xl font-extrabold tabular-nums text-primary md:text-3xl">
@@ -40,17 +61,22 @@ export function EventHeader({
               </span>
               <span className="flex items-center gap-1 text-xs font-bold text-destructive">
                 <span className="size-1.5 animate-pulse rounded-full bg-destructive" aria-hidden="true" />
-                {labels.live} {match.live.clock}
+                {labels.live}
               </span>
+              {phase && <span className="max-w-28 text-balance text-xs font-bold">{phase}</span>}
             </>
           ) : (
             <span className="rounded-md bg-surface-2 px-2.5 py-1 text-xs font-bold">{match.kickoff}</span>
           )}
         </div>
-        <p className={cn('text-pretty text-right text-base font-extrabold leading-tight md:text-xl')}>{match.away}</p>
+        <div className="flex min-w-0 flex-col items-end gap-1.5">
+          <Flag code={match.flags[1]} className="h-4 w-6" />
+          <p className="text-pretty text-right text-base font-extrabold leading-tight md:text-xl">{match.away}</p>
+        </div>
       </div>
 
-      {match.live && <MomentumBar matchId={match.id} home={match.home} away={match.away} />}
+      {style !== 'goals' && <Scoreboard match={match} labels={labels.scoreboard} />}
+      {match.live && style !== 'sets' && <MomentumBar matchId={match.id} home={match.home} away={match.away} />}
     </header>
   )
 }
@@ -67,8 +93,9 @@ export function LeagueStrip({ title, matches }: { title: string; matches: Match[
               href={`/event/${m.id}`}
               className="flex w-48 flex-col gap-1 rounded-lg bg-surface px-3 py-2 text-xs hover:bg-surface-2"
             >
-              <span className={cn('font-bold', m.live ? 'text-destructive' : 'text-muted-foreground')}>
-                {m.live ? `${m.live.clock} · ${m.live.score[0]}-${m.live.score[1]}` : m.kickoff}
+              <span className={cn('flex items-center gap-1.5 font-bold', m.live ? 'text-destructive' : 'text-muted-foreground')}>
+                <SportIcon sportId={m.sport} size={14} className="shrink-0" />
+                {m.live ? `${m.live.clock || 'LIVE'} · ${m.live.score[0]}-${m.live.score[1]}` : m.kickoff}
               </span>
               <span className="truncate text-sm font-bold">{m.home}</span>
               <span className="truncate text-sm font-bold">{m.away}</span>
