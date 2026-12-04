@@ -1,5 +1,5 @@
 import { BOOSTS, MAJOR_TOURNAMENTS, MATCHES, SPORTS, type Match } from '@/lib/data/sports'
-import { ENABLED_PRODUCTS, OPTIONAL_PRODUCTS, type ProductId } from '@/lib/site-config'
+import { ENABLED_PRODUCTS, OPTIONAL_PRODUCTS, PREDICTION_LEAGUE_ENABLED, type ProductId } from '@/lib/site-config'
 
 // The home page always fills the same amount of space. Each product a client
 // turns off hands its share to sports content, so a sports-only client gets a
@@ -12,6 +12,7 @@ const MIN_SECTION_ROWS = 3
 
 export type HomeTile =
   | { kind: 'product'; id: ProductId }
+  | { kind: 'predictionLeague' }
   | { kind: 'live'; count: number }
   | { kind: 'boosts'; count: number }
   | { kind: 'league'; league: string; sport: string; count: number }
@@ -51,19 +52,25 @@ function leaguesByDepth(matches: Match[]): LeagueSummary[] {
     .sort((a, b) => Number(major.has(b.name)) - Number(major.has(a.name)) || b.count - a.count)
 }
 
-export function planHome(enabled: readonly ProductId[] = ENABLED_PRODUCTS): HomePlan {
+export function planHome(
+  enabled: readonly ProductId[] = ENABLED_PRODUCTS,
+  predictionLeague: boolean = PREDICTION_LEAGUE_ENABLED,
+): HomePlan {
   const missing = OPTIONAL_PRODUCTS.length - enabled.length
   const live = MATCHES.filter((m) => m.live)
   const upcoming = MATCHES.filter((m) => !m.live).sort((a, b) => a.startsAt - b.startsAt)
   const leagues = leaguesByDepth(upcoming)
 
   const tiles: HomeTile[] = enabled.map((id) => ({ kind: 'product', id }))
+  if (predictionLeague) tiles.push({ kind: 'predictionLeague' })
   const fillers: HomeTile[] = [
     ...(live.length > 0 ? [{ kind: 'live', count: live.length } as const] : []),
     ...(BOOSTS.length > 0 ? [{ kind: 'boosts', count: BOOSTS.length } as const] : []),
     ...leagues.map((l) => ({ kind: 'league', league: l.name, sport: l.sport, count: l.count }) as const),
   ]
   while (tiles.length < TILE_SLOTS && fillers.length > 0) tiles.push(fillers.shift()!)
+  // Phones show tiles two per row, so an odd count would leave a hole.
+  if (tiles.length % 2 === 1 && fillers.length > 0) tiles.push(fillers.shift()!)
   const tiledLeagues = new Set(tiles.flatMap((t) => (t.kind === 'league' ? [t.league] : [])))
 
   const candidates: Omit<Extract<HomeSection, { kind: 'matches' }>, 'kind'>[] = [
