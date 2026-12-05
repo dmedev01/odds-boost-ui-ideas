@@ -27,8 +27,8 @@ export default async function JackpotPage({ searchParams }: { searchParams: Prom
         : jackpotClosesAt(now)
   const closed = closesAt <= now
 
-  return (
-    <div className="flex flex-col gap-4">
+  const intro = (
+    <>
       <PageHeader
         eyebrow={JACKPOT.round}
         title={`${JACKPOT.name}: ${formatMoney(JACKPOT.pool)}`}
@@ -50,8 +50,15 @@ export default async function JackpotPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       </PageHeader>
-
       <PromoSlot placement="jackpot" />
+    </>
+  )
+
+  if (!closed) return <JackpotBoard isAuthed={Boolean(session?.user)} intro={intro} />
+
+  return (
+    <div className="flex flex-col gap-4">
+      {intro}
       {closed ? (
         <section className="flex flex-col items-start gap-3 rounded-xl bg-card p-5 text-card-foreground">
           <h2 className="text-lg font-bold">This round is closed</h2>

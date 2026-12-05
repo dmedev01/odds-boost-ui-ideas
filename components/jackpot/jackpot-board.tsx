@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { Shuffle, Trash2 } from 'lucide-react'
+import { Shuffle, Ticket, Trash2 } from 'lucide-react'
 import { placeJackpot } from '@/app/actions/bets'
 import { useBetSlip } from '@/components/betslip/betslip-provider'
 import { SavedSlipNotice } from '@/components/betslip/saved-slip-notice'
@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 
 const OUTCOMES: JackpotPick[] = ['1', 'X', '2']
 
-export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
+export function JackpotBoard({ isAuthed, intro }: { isAuthed: boolean; intro?: React.ReactNode }) {
   const router = useRouter()
   const [picks, setPicks] = useState<Record<string, JackpotPick[]>>({})
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
@@ -58,8 +58,10 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 pb-24 lg:pb-0">
-      <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-x-4 xl:gap-y-3">
+      {intro && <div className="flex min-w-0 flex-col gap-4 xl:col-start-1">{intro}</div>}
+    <div className="flex flex-col gap-3 pb-24 lg:pb-0 xl:contents">
+      <div className="flex items-center justify-between gap-2 xl:col-start-1">
         <p className="text-sm font-bold text-muted-foreground">
           <span className="text-foreground">{completed}</span>/15 predicted
         </p>
@@ -75,7 +77,7 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
         </div>
       </div>
 
-      <ol className="overflow-hidden rounded-xl bg-surface">
+      <ol className="overflow-hidden rounded-xl bg-surface xl:col-start-1">
         {JACKPOT_EVENTS.map((e, i) => (
           <li
             key={e.id}
@@ -127,7 +129,19 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
         ))}
       </ol>
 
-      <div className="sticky bottom-[72px] z-30 flex flex-col gap-2 rounded-xl bg-brand p-4 shadow-xl shadow-black/40 lg:bottom-4">
+      <aside
+        aria-label="Jackpot ticket"
+        className="sticky bottom-[72px] z-30 flex flex-col gap-2 rounded-xl bg-brand p-4 shadow-xl shadow-black/40 lg:bottom-4 xl:bottom-auto xl:top-[116px] xl:col-start-2 xl:row-span-3 xl:row-start-1 xl:shadow-none"
+      >
+        <div className="hidden items-center justify-between gap-2 border-b border-white/15 pb-3 xl:flex">
+          <span className="flex items-center gap-2 font-extrabold">
+            <Ticket className="size-4" aria-hidden="true" />
+            Jackpot ticket
+          </span>
+          <span className="rounded-full bg-primary px-2 text-xs font-extrabold leading-5 text-primary-foreground">
+            {completed}/15
+          </span>
+        </div>
         <div className="flex items-center justify-between text-sm">
           <span className="font-bold text-white/80">
             {lines} line{lines === 1 ? '' : 's'} × {formatMoney(JACKPOT.linePrice)}
@@ -152,7 +166,8 @@ export function JackpotBoard({ isAuthed }: { isAuthed: boolean }) {
             Log in to play
           </Link>
         )}
-      </div>
+      </aside>
+    </div>
     </div>
   )
 }
