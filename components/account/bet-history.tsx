@@ -58,7 +58,7 @@ export function BetHistory({ bets }: { bets: BetRow[] }) {
               <span className="font-bold">
                 Stake {formatMoney(b.stake)}
                 {b.potentialWin && (
-                  <span className="text-success"> · You receive {formatMoney(netPayout(b.stake, b.potentialWin))} after tax</span>
+                  <span className="text-success"> · Potential winnings {formatMoney(netPayout(b.stake, b.potentialWin))}</span>
                 )}
               </span>
             </div>

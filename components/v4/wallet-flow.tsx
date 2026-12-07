@@ -20,7 +20,7 @@ export function WalletFlow({ flow }: { flow: 'deposit' | 'withdraw' }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const total = Number(amount)
-  const transfer = transferBreakdown(total, method)
+  const transfer = transferBreakdown(total, deposit ? 'deposit' : 'withdrawal')
   const minimum = deposit ? 200 : 1000
   const maximum = deposit ? 1000000 : 9800
   const otp = method === 'Paytus' || method === 'Mobile money'
@@ -50,12 +50,11 @@ export function WalletFlow({ flow }: { flow: 'deposit' | 'withdraw' }) {
       </> : stage === 'review' ? <>
         <DefinitionRows rows={[
           [deposit ? 'You pay' : 'Taken from your balance', money(total)],
-          [transfer.rate ? `Mobile money tax (${percent(transfer.rate)})` : 'Tax and fees', transfer.tax ? `−${money(transfer.tax)}` : 'None'],
+          ...transfer.taxes.map((tax): [string, string] => [`${tax.name} (${percent(tax.rate)})`, `−${money(tax.amount)}`]),
           [deposit ? 'Added to your balance' : `You receive on ${method}`, money(transfer.net)],
           ['Method', method],
           ['Sample account', destination],
         ]} />
-        {transfer.rate > 0 && <p className="text-xs leading-relaxed text-muted-foreground">If your operator charges its own fee, it shows on your phone before you approve. We never take anything after you confirm.</p>}
         {otp && <Field label="Demo confirmation code" hint="Use 123456. No SMS is sent." error={error}><TextInput inputMode="numeric" autoComplete="off" maxLength={6} value={code} invalid={!!error} onChange={e => {setCode(e.target.value); setError('')}} /></Field>}
         <button className={action}>Confirm preview</button><button type="button" className={secondary} onClick={reset}>Edit details</button>
       </> : stage === 'pending' ? <>

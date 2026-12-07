@@ -132,7 +132,7 @@ export function CashOutSheet({
 
             <dl className="flex flex-col gap-2 text-sm">
               <Row label="Your stake" value={formatMoney(ticket.stake)} />
-              <Row label="If every selection wins (after tax)" value={formatMoney(fullWinNet)} />
+              <Row label="Potential winnings if every selection wins" value={formatMoney(fullWinNet)} />
               <Row
                 label={profit >= 0 ? 'Profit on your stake' : 'Loss on your stake'}
                 value={`${profit >= 0 ? '+' : ''}${formatMoney(profit)}`}

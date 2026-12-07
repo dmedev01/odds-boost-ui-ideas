@@ -15,6 +15,7 @@ import {
   pickState,
   type StatePageProps,
 } from '@/components/v4/ui-states'
+import { percent, taxesFor } from '@/lib/payout'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Withdraw' }
@@ -72,7 +73,7 @@ export default async function WithdrawPage({ searchParams }: StatePageProps) {
               ['Pending bets', '2,650 FCFA'],
               ['Bonus', '2,000 FCFA'],
               ['Minimum payout', '1,000 FCFA'],
-              ['Mobile money tax', '0.2%, shown before you confirm'],
+              ...taxesFor('withdrawal').map((tax): [string, string] => [tax.name, percent(tax.rate)]),
             ]}
           />
         </Panel>

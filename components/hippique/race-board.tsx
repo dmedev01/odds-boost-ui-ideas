@@ -11,7 +11,7 @@ import { SlipTopUp } from '@/components/betslip/slip-topup'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { HIPPIQUE_BET_TYPES, type Race } from '@/lib/data/hippique'
 import { formatMoney, formatOdds } from '@/lib/format'
-import { netPayout, percent, WINNINGS_TAX_RATE } from '@/lib/payout'
+import { netPayout, taxesFor } from '@/lib/payout'
 import { cn } from '@/lib/utils'
 
 export function RaceBoard({ races, isAuthed }: { races: Race[]; isAuthed: boolean }) {
@@ -196,7 +196,7 @@ export function RaceBoard({ races, isAuthed }: { races: Race[]; isAuthed: boolea
         </div>
         {type.fixedOdds && ready && (
           <p className="text-xs font-bold text-white/80">
-            {`You receive ${formatMoney(netPayout(stake, stake * (race.runners.find((r) => r.number === runners[0])?.odds ?? 0)))} if it wins, after ${percent(WINNINGS_TAX_RATE)} tax on winnings`}
+            {`Potential winnings ${formatMoney(netPayout(stake, stake * (race.runners.find((r) => r.number === runners[0])?.odds ?? 0)))}${taxesFor('winnings').length ? ', after tax' : ''}`}
           </p>
         )}
         {status && (

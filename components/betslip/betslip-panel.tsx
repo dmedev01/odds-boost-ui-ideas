@@ -298,7 +298,7 @@ export function BetSlipPanel({
                     <dt className="text-muted-foreground">{t('slip.maxWin')}</dt>
                     <dd className="font-bold">{formatMoney(summary.max)}</dd>
                   </div>
-                  <PayoutRows stake={totalStake} returns={summary.sum} allWin />
+                  <PayoutRows stake={totalStake} returns={summary.sum} />
                 </>
               ) : (
                 <PayoutRows
@@ -306,7 +306,6 @@ export function BetSlipPanel({
                   returns={potential}
                   boost={boostExtra}
                   boostPct={bonusPct}
-                  allWin={effectiveMode === 'single' && selections.length > 1}
                 />
               )}
             </dl>
