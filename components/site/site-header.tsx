@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Plus, ScanSearch, UserRound } from 'lucide-react'
+import { Plus, ScanSearch, Search, UserRound } from 'lucide-react'
 import { LanguageToggle } from '@/components/i18n/i18n-provider'
 import { DataSaverToggle } from '@/components/lite/lite-mode'
 import { buttonVariants } from '@/components/ui/button'
@@ -21,6 +21,13 @@ export async function SiteHeader({ user, balance }: { user: { name: string } | n
           <MenuDrawer className="-mr-1 md:hidden" signedIn={Boolean(user)} />
           <Logo />
           <div className={cn('ml-auto flex items-center sm:gap-2', user ? 'gap-1' : 'gap-1.5')}>
+            <Link
+              href="/search"
+              className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface hover:text-foreground"
+            >
+              <Search className="size-5" aria-hidden="true" />
+              <span className="sr-only">{t('nav.search')}</span>
+            </Link>
             <Link
               href="/ticket"
               className="hidden h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-muted-foreground hover:bg-surface hover:text-foreground md:flex"
