@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ArrowDownToLine, ArrowUpFromLine, CreditCard, History } from 'lucide-react'
+import { SignOutButton } from '@/components/account/sign-out-button'
 import { formatMoney } from '@/lib/format'
 import { getSession } from '@/lib/session'
 import { ensureWallet } from '@/lib/wallet'
@@ -26,7 +27,10 @@ export async function WalletTabs({ current, greeting = false }: { current?: TabI
     <header className="flex flex-col gap-4 rounded-xl bg-brand p-4 md:p-5">
       <div className="flex flex-col gap-1">
         {greeting ? (
-          <p className="text-sm font-bold text-foreground/80">Hello, {firstName}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-sm font-bold text-foreground/80">Hello, {firstName}</p>
+            <SignOutButton className="h-9 shrink-0 border-foreground/25 bg-background/40 px-3 text-foreground hover:bg-background/60" />
+          </div>
         ) : (
           <Link href="/account" className="text-sm font-bold text-foreground/80 hover:text-foreground">
             {'← My account'}

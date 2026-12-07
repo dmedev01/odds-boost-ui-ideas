@@ -6,7 +6,6 @@ import { AccountActivity } from '@/components/account/account-activity'
 import { AccountSettingsLinks } from '@/components/account/account-settings-links'
 import { BetHistory } from '@/components/account/bet-history'
 import { LimitsForm } from '@/components/account/limits-form'
-import { SignOutButton } from '@/components/account/sign-out-button'
 import { WalletTabs } from '@/components/v4/wallet-tabs'
 import { formatMoney } from '@/lib/format'
 import { getSession } from '@/lib/session'
@@ -128,10 +127,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </section>
 
       <AccountSettingsLinks />
-
-      <div className="flex justify-center border-t border-border pt-4">
-        <SignOutButton />
-      </div>
     </div>
   )
 }
