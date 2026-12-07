@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, Loader2, PauseCircle, X, XCircle } from 'lucide-react'
 import { formatMoney } from '@/lib/format'
+import { payoutBreakdown } from '@/lib/payout'
 import { cn } from '@/lib/utils'
 import type { CashOutTicket } from './tickets'
 
@@ -84,6 +85,7 @@ export function CashOutSheet({
   const close = () => dialogRef.current?.close()
   const expired = (stage === 'offer' || stage === 'changed') && seconds === 0
   const profit = offer - ticket.stake
+  const fullWinNet = payoutBreakdown(ticket.stake, ticket.potential).net
 
   return (
     <dialog
@@ -130,7 +132,7 @@ export function CashOutSheet({
 
             <dl className="flex flex-col gap-2 text-sm">
               <Row label="Your stake" value={formatMoney(ticket.stake)} />
-              <Row label="If every selection wins" value={formatMoney(ticket.potential)} />
+              <Row label="Potential winnings if every selection wins" value={formatMoney(fullWinNet)} />
               <Row
                 label={profit >= 0 ? 'Profit on your stake' : 'Loss on your stake'}
                 value={`${profit >= 0 ? '+' : ''}${formatMoney(profit)}`}
@@ -140,7 +142,7 @@ export function CashOutSheet({
 
             <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
               {'Cashing out settles the whole ticket now. You will not get '}
-              <span className="font-bold text-foreground">{formatMoney(ticket.potential)}</span>
+              <span className="font-bold text-foreground">{formatMoney(fullWinNet)}</span>
               {', even if every selection wins.'}
             </p>
 

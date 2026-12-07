@@ -15,6 +15,7 @@ import {
   pickState,
   type StatePageProps,
 } from '@/components/v4/ui-states'
+import { percent, taxesFor } from '@/lib/payout'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Deposit' }
@@ -88,7 +89,7 @@ export default async function DepositPage({ searchParams }: StatePageProps) {
             rows={[
               ['Minimum', '200 FCFA'],
               ['Maximum', '1,000,000 FCFA'],
-              ['Fee', 'Free'],
+              ...taxesFor('deposit').map((tax): [string, string] => [tax.name, percent(tax.rate)]),
               ['Usually credited', 'Under 2 min'],
             ]}
           />

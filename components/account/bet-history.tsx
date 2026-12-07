@@ -1,5 +1,6 @@
 import type { BetRow } from '@/lib/wallet'
 import { formatMoney, formatOdds } from '@/lib/format'
+import { netPayout } from '@/lib/payout'
 
 const PRODUCT_LABEL: Record<string, string> = {
   sports: 'Sports',
@@ -56,7 +57,9 @@ export function BetHistory({ bets }: { bets: BetRow[] }) {
               </span>
               <span className="font-bold">
                 Stake {formatMoney(b.stake)}
-                {b.potentialWin && <span className="text-success"> · To win {formatMoney(b.potentialWin)}</span>}
+                {b.potentialWin && (
+                  <span className="text-success"> · Potential winnings {formatMoney(netPayout(b.stake, b.potentialWin))}</span>
+                )}
               </span>
             </div>
           </li>

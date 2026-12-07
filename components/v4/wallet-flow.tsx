@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { DefinitionRows, Field, Notice, Panel, Steps, TextInput } from './ui-states'
 import { cn } from '@/lib/utils'
+import { percent, transferBreakdown } from '@/lib/payout'
 
 const deposits = ['MTN MoMo', 'Orange Money', 'Paytus', 'Card', 'Voucher'] as const
 const withdrawals = ['Mobile money', 'Bank transfer'] as const
@@ -19,6 +20,7 @@ export function WalletFlow({ flow }: { flow: 'deposit' | 'withdraw' }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const total = Number(amount)
+  const transfer = transferBreakdown(total, deposit ? 'deposit' : 'withdrawal')
   const minimum = deposit ? 200 : 1000
   const maximum = deposit ? 1000000 : 9800
   const otp = method === 'Paytus' || method === 'Mobile money'
@@ -46,7 +48,13 @@ export function WalletFlow({ flow }: { flow: 'deposit' | 'withdraw' }) {
         <div className="flex flex-wrap gap-2" aria-label="Quick amounts">{(deposit ? [1000,5000,10000,25000] : [1000,2500,5000,9800]).map(n => <button type="button" key={n} className={secondary} onClick={() => {setAmount(String(n)); setError('')}}>{money(n)}</button>)}</div>
         <button className={action}>Review {deposit ? 'deposit' : 'withdrawal'}</button>
       </> : stage === 'review' ? <>
-        <DefinitionRows rows={[[deposit ? 'Deposit amount' : 'Payout amount', money(total)], ['Method', method], ['Sample account', destination]]} />
+        <DefinitionRows rows={[
+          [deposit ? 'You pay' : 'Taken from your balance', money(total)],
+          ...transfer.taxes.map((tax): [string, string] => [`${tax.name} (${percent(tax.rate)})`, `−${money(tax.amount)}`]),
+          [deposit ? 'Added to your balance' : `You receive on ${method}`, money(transfer.net)],
+          ['Method', method],
+          ['Sample account', destination],
+        ]} />
         {otp && <Field label="Demo confirmation code" hint="Use 123456. No SMS is sent." error={error}><TextInput inputMode="numeric" autoComplete="off" maxLength={6} value={code} invalid={!!error} onChange={e => {setCode(e.target.value); setError('')}} /></Field>}
         <button className={action}>Confirm preview</button><button type="button" className={secondary} onClick={reset}>Edit details</button>
       </> : stage === 'pending' ? <>

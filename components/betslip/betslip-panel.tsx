@@ -13,6 +13,7 @@ import { ACCA_BOOST_MIN_ODDS, accaBoost } from '@/lib/data/sports'
 import { formatMoney, formatOdds, STAKE_MIN } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/components/i18n/i18n-provider'
+import { PayoutRows } from '@/components/money/payout-rows'
 import { BookingCodeInput } from './booking-code-input'
 import { BoostLadder } from './boost-ladder'
 import { useBetSlip } from './betslip-provider'
@@ -297,18 +298,18 @@ export function BetSlipPanel({
                     <dt className="text-muted-foreground">{t('slip.maxWin')}</dt>
                     <dd className="font-bold">{formatMoney(summary.max)}</dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt className="text-muted-foreground">{t('slip.allWin')}</dt>
-                    <dd className="text-base font-extrabold text-success">{formatMoney(summary.sum)}</dd>
-                  </div>
+                  <PayoutRows stake={totalStake} returns={summary.sum} />
                 </>
               ) : (
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">{t('slip.potentialWin')}</dt>
-                  <dd className="text-base font-extrabold text-success">{formatMoney(potential)}</dd>
-                </div>
+                <PayoutRows
+                  stake={totalStake}
+                  returns={potential}
+                  boost={boostExtra}
+                  boostPct={bonusPct}
+                />
               )}
             </dl>
+            <p className="text-xs text-muted-foreground">{t('payout.note')}</p>
 
             {summary.capped && (
               <p className="text-xs text-muted-foreground">{t('slip.capped', { amount: formatMoney(MAX_POTENTIAL_WIN) })}</p>
