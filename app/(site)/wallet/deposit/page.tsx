@@ -88,7 +88,8 @@ export default async function DepositPage({ searchParams }: StatePageProps) {
             rows={[
               ['Minimum', '200 FCFA'],
               ['Maximum', '1,000,000 FCFA'],
-              ['Fee', 'Free'],
+              ['Mobile money tax', '0.2%, shown before you confirm'],
+              ['Wandabet fee', 'None'],
               ['Usually credited', 'Under 2 min'],
             ]}
           />

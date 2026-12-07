@@ -6,6 +6,7 @@ import { findTicket, type TicketView } from '@/app/actions/booking'
 import { useI18n } from '@/components/i18n/i18n-provider'
 import type { DictKey } from '@/lib/i18n/dictionaries'
 import { formatMoney, formatOdds } from '@/lib/format'
+import { netPayout } from '@/lib/payout'
 import { cn } from '@/lib/utils'
 
 const STATUS_STYLE: Record<string, string> = {
@@ -95,7 +96,9 @@ export function TicketChecker() {
             </div>
             <div className="flex flex-col">
               <dt className="text-xs text-muted-foreground">{t('ticket.potential')}</dt>
-              <dd className="font-extrabold text-success">{ticket.potentialWin ? formatMoney(ticket.potentialWin) : '-'}</dd>
+              <dd className="font-extrabold text-success">
+                {ticket.potentialWin ? formatMoney(netPayout(ticket.stake, ticket.potentialWin)) : '-'}
+              </dd>
             </div>
           </dl>
           <h2 className="px-4 pt-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('ticket.selections')}</h2>

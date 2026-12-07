@@ -72,6 +72,7 @@ export default async function WithdrawPage({ searchParams }: StatePageProps) {
               ['Pending bets', '2,650 FCFA'],
               ['Bonus', '2,000 FCFA'],
               ['Minimum payout', '1,000 FCFA'],
+              ['Mobile money tax', '0.2%, shown before you confirm'],
             ]}
           />
         </Panel>
