@@ -198,6 +198,7 @@ export async function placeJackpot(input: { picks: Record<string, JackpotPick[]>
         stake: String(stake),
         potentialWin: String(JACKPOT.pool),
         selections: JACKPOT_EVENTS.map((e) => ({
+          eventId: e.id,
           eventLabel: `${e.home} vs ${e.away}`,
           pickLabel: picks[e.id].join(' / '),
         })),

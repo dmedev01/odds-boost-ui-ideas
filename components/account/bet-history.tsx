@@ -1,6 +1,8 @@
 import type { BetRow } from '@/lib/wallet'
 import { formatMoney, formatOdds } from '@/lib/format'
 import { netPayout } from '@/lib/payout'
+import { jackpotTicketRows, type JackpotOutcome } from '@/lib/data/jackpot'
+import { JackpotTicketDetails } from '@/components/account/jackpot-ticket-details'
 
 const PRODUCT_LABEL: Record<string, string> = {
   sports: 'Sports',
@@ -10,9 +12,18 @@ const PRODUCT_LABEL: Record<string, string> = {
   instant: 'Instant',
 }
 
-type Selection = { eventLabel?: string; pickLabel?: string; odds?: number }
+type Selection = { eventId?: string; eventLabel?: string; pickLabel?: string; odds?: number }
 
-export function BetHistory({ bets, filtered = false }: { bets: BetRow[]; filtered?: boolean }) {
+export function BetHistory({
+  bets,
+  filtered = false,
+  jackpotResults,
+}: {
+  bets: BetRow[]
+  filtered?: boolean
+  /** Overrides the official results; used by the design-review states page. */
+  jackpotResults?: Record<string, JackpotOutcome>
+}) {
   if (bets.length === 0) {
     return (
       <p className="rounded-xl bg-surface p-8 text-center text-sm text-muted-foreground">
@@ -40,6 +51,9 @@ export function BetHistory({ bets, filtered = false }: { bets: BetRow[]; filtere
                 {b.status}
               </span>
             </div>
+            {b.product === 'jackpot' ? (
+              <JackpotTicketDetails rows={jackpotTicketRows(selections, jackpotResults)} />
+            ) : (
             <ul className="flex flex-col gap-1">
               {selections.slice(0, 4).map((s, i) => (
                 <li key={i} className="flex justify-between gap-2 text-xs">
@@ -53,6 +67,7 @@ export function BetHistory({ bets, filtered = false }: { bets: BetRow[]; filtere
                 <li className="text-xs text-muted-foreground">+{selections.length - 4} more</li>
               )}
             </ul>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs">
               <span className="text-muted-foreground">
                 {b.reference} · {new Date(b.createdAt).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })}
