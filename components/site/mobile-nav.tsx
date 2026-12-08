@@ -11,6 +11,9 @@ import { useI18n } from '@/components/i18n/i18n-provider'
 import { cn } from '@/lib/utils'
 import { getMobileNav, isActive, type MobileNavContext } from './nav-items'
 
+// Pages with their own forms or no betting, where the floating button would cover content.
+const NO_BOOKING_BUTTON = /^\/(account|wallet|refer|promotions|league|sign-in|sign-up|help|rules)(\/|$)/
+
 export function MobileNav({ jackpotActive, boostCount }: MobileNavContext) {
   const tabs = useMemo(() => getMobileNav({ jackpotActive, boostCount }), [jackpotActive, boostCount])
   const pathname = usePathname()
@@ -52,7 +55,7 @@ export function MobileNav({ jackpotActive, boostCount }: MobileNavContext) {
         </button>
       )}
 
-      {keys.length === 0 && !mobileOpen && !ownTicket && (
+      {keys.length === 0 && !mobileOpen && !ownTicket && !NO_BOOKING_BUTTON.test(pathname) && (
         <button
           type="button"
           onClick={() => setMobileOpen(true)}

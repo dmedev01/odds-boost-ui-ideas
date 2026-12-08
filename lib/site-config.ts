@@ -27,8 +27,14 @@ export function isProductEnabled(id: ProductId) {
 export const PREDICTION_LEAGUE_HREF = '/prediction-league'
 export const PREDICTION_LEAGUE_ENABLED = process.env.NEXT_PUBLIC_PREDICTION_LEAGUE !== 'off'
 
+// Referral switch. Mirror the back-office referral bonus flag here: when it is off,
+// NEXT_PUBLIC_REFERRAL="off" hides every "Refer a friend" entry point.
+export const REFERRAL_HREF = '/refer'
+export const REFERRAL_ENABLED = process.env.NEXT_PUBLIC_REFERRAL !== 'off'
+
 export function isHrefEnabled(href: string) {
   const path = href.split('?')[0]
+  if (path === REFERRAL_HREF || path.startsWith(`${REFERRAL_HREF}/`)) return REFERRAL_ENABLED
   if (path === PREDICTION_LEAGUE_HREF || path.startsWith(`${PREDICTION_LEAGUE_HREF}/`)) return PREDICTION_LEAGUE_ENABLED
   const product = OPTIONAL_PRODUCTS.find((p) => path === PRODUCT_HREF[p] || path.startsWith(`${PRODUCT_HREF[p]}/`))
   return !product || isProductEnabled(product)

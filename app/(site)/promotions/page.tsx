@@ -3,12 +3,15 @@ import Link from 'next/link'
 import { Check } from 'lucide-react'
 import { PageHeader } from '@/components/site/page-header'
 import { buttonVariants } from '@/components/ui/button'
-import { PROMOTIONS } from '@/lib/data/catalog'
+import { PROMOTIONS, REFERRAL_PROMOTION } from '@/lib/data/catalog'
+import { getSession } from '@/lib/session'
 import { isHrefEnabled } from '@/lib/site-config'
 
 export const metadata: Metadata = { title: 'Promotions' }
 
-export default function PromotionsPage() {
+export default async function PromotionsPage() {
+  const session = await getSession()
+  const promotions = session?.user ? [...PROMOTIONS, REFERRAL_PROMOTION] : PROMOTIONS
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
@@ -17,7 +20,7 @@ export default function PromotionsPage() {
         description="Welcome bonus, daily boosts, accumulator rewards, cashback and more. Terms apply to every offer."
       />
       <ul className="grid gap-3 md:grid-cols-2">
-        {PROMOTIONS.filter((p) => isHrefEnabled(p.cta.href)).map((p) => (
+        {promotions.filter((p) => isHrefEnabled(p.cta.href)).map((p) => (
           <li key={p.id} className="flex flex-col gap-3 rounded-xl bg-surface p-5">
             <span className="w-fit rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">
               {p.badge}

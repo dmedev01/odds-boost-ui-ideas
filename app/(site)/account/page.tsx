@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Gift, ShieldCheck, Ticket, UserRound } from 'lucide-react'
+import { Gift, ShieldCheck, Ticket, UserRound, UsersRound } from 'lucide-react'
+import { isHrefEnabled } from '@/lib/site-config'
 import { AccountActivity } from '@/components/account/account-activity'
 import { AccountSettingsLinks } from '@/components/account/account-settings-links'
 import { BetHistory } from '@/components/account/bet-history'
@@ -19,7 +20,8 @@ const QUICK_LINKS = [
   { href: '/account/bonuses', label: 'My bonuses', hint: 'Free bets and offers', icon: Gift },
   { href: '/account/profile', label: 'Edit profile', hint: 'Name, contact and ID', icon: UserRound },
   { href: '#limits', label: 'Daily limit', hint: 'Control your spending', icon: ShieldCheck },
-]
+  { href: '/refer', label: 'Refer a friend', hint: 'Earn a bonus for each friend', icon: UsersRound },
+].filter((l) => isHrefEnabled(l.href))
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const session = await getSession()
@@ -88,12 +90,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </a>
       </section>
 
-      <nav aria-label="Shortcuts" className="grid grid-cols-4 gap-2 md:gap-3">
+      <nav aria-label="Shortcuts" className={cn('grid gap-2 md:gap-3', QUICK_LINKS.length > 4 ? 'grid-cols-5' : 'grid-cols-4')}>
         {QUICK_LINKS.map(({ href, label, hint, icon: Icon }) => (
           <Link
             key={href}
             href={href}
-            className="flex flex-col items-center gap-2 rounded-xl bg-surface px-1 py-3 text-center hover:bg-surface/70 md:flex-row md:gap-3 md:p-4 md:text-left"
+              className={cn(
+                'flex flex-col items-center gap-2 rounded-xl bg-surface px-1 py-3 text-center hover:bg-surface/70',
+                QUICK_LINKS.length <= 4 && 'xl:flex-row xl:gap-3 xl:p-4 xl:text-left',
+              )}
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand">
               <Icon className="size-5" aria-hidden />
