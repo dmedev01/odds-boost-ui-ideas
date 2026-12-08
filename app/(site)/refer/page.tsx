@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { REFERRAL_ENABLED } from '@/lib/site-config'
 import { Copy, MessageCircle, Share2 } from 'lucide-react'
 import { DefinitionRows, Notice, Panel, PrimaryButton, StateSwitcher, pickState, type StatePageProps } from '@/components/v4/ui-states'
 
@@ -12,6 +14,7 @@ const STATES = [
 ] as const
 
 export default async function ReferPage({ searchParams }: StatePageProps) {
+  if (!REFERRAL_ENABLED) notFound()
   const { state: requested } = await searchParams
   const state = pickState(STATES, requested).id
 

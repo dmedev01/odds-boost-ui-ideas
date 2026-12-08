@@ -27,6 +27,16 @@ export interface Promotion {
   terms: string[]
 }
 
+// Shown on Promotions to signed-in players only, and only while the referral bonus is on.
+export const REFERRAL_PROMOTION: Promotion = {
+  id: 'referral',
+  title: 'Refer a friend: earn 1 000 FCFA',
+  summary: 'Share your link. Your friend gets 500 FCFA, you get 1 000 FCFA after their first qualifying bet.',
+  badge: 'Refer a friend',
+  cta: { label: 'Get my link', href: '/refer' },
+  terms: ['Friend must be new and 21+', 'First bet of 1 000 FCFA or more', 'Paid as bonus'],
+}
+
 export const PROMOTIONS: Promotion[] = [
   {
     id: 'welcome',

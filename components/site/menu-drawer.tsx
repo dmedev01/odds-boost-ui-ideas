@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
-import { Gift, LogOut, Menu, ShieldCheck, UserRound, Wallet, X } from 'lucide-react'
+import { Gift, LogOut, Menu, ShieldCheck, UserRound, UsersRound, Wallet, X } from 'lucide-react'
+import { isHrefEnabled } from '@/lib/site-config'
 import { LanguageToggle, useI18n } from '@/components/i18n/i18n-provider'
 import { InstallAppButton } from '@/components/pwa/install-app'
 import { DataSaverToggle } from '@/components/lite/lite-mode'
@@ -13,12 +14,15 @@ import { isActive, MENU_GROUPS } from './nav-items'
 import { NewBadge } from './new-badge'
 import { ThemeToggle } from './theme-toggle'
 
-const ACCOUNT_LINKS = [
-  { href: '/account', labelKey: 'nav.myAccount', icon: Wallet },
-  { href: '/account/bonuses', labelKey: 'nav.myBonuses', icon: Gift },
-  { href: '/account/profile', labelKey: 'nav.editProfile', icon: UserRound },
-  { href: '/account/responsible-gaming', labelKey: 'nav.limits', icon: ShieldCheck },
-] as const
+const ACCOUNT_LINKS = (
+  [
+    { href: '/account', labelKey: 'nav.myAccount', icon: Wallet },
+    { href: '/account/bonuses', labelKey: 'nav.myBonuses', icon: Gift },
+    { href: '/account/profile', labelKey: 'nav.editProfile', icon: UserRound },
+    { href: '/account/responsible-gaming', labelKey: 'nav.limits', icon: ShieldCheck },
+    { href: '/refer', labelKey: 'nav.referFriend', icon: UsersRound },
+  ] as const
+).filter((l) => isHrefEnabled(l.href))
 
 export function MenuDrawer({ className, signedIn = false }: { className?: string; signedIn?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
