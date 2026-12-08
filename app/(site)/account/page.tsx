@@ -30,7 +30,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
   const [, bets, txs, limits] = await Promise.all([
     ensureWallet(userId),
-    listBets(userId, 50),
+    listBets(userId, {}, 50),
     listTransactions(userId, 15),
     getLimitStatus(userId),
   ])

@@ -12,11 +12,13 @@ const PRODUCT_LABEL: Record<string, string> = {
 
 type Selection = { eventLabel?: string; pickLabel?: string; odds?: number }
 
-export function BetHistory({ bets }: { bets: BetRow[] }) {
+export function BetHistory({ bets, filtered = false }: { bets: BetRow[]; filtered?: boolean }) {
   if (bets.length === 0) {
     return (
       <p className="rounded-xl bg-surface p-8 text-center text-sm text-muted-foreground">
-        No tickets yet. Your bets and tickets will appear here.
+        {filtered
+          ? 'No bets match these filters. Try another date or product.'
+          : 'No tickets yet. Your bets and tickets will appear here.'}
       </p>
     )
   }

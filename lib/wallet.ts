@@ -1,6 +1,7 @@
 import 'server-only'
 import { randomBytes } from 'node:crypto'
-import { and, desc, eq, gte, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, lt, sql } from 'drizzle-orm'
+import type { BetQuery } from '@/lib/bet-filters'
 import { db } from '@/lib/db'
 import { bets, transactions, wallets } from '@/lib/db/schema'
 
@@ -128,8 +129,21 @@ export function newReference() {
   return `WB-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString('hex').toUpperCase()}`
 }
 
-export async function listBets(userId: string, limit = 50) {
-  return db.select().from(bets).where(eq(bets.userId, userId)).orderBy(desc(bets.createdAt)).limit(limit)
+export async function listBets(userId: string, query: BetQuery = {}, limit = 100) {
+  return db
+    .select()
+    .from(bets)
+    .where(
+      and(
+        eq(bets.userId, userId),
+        query.product ? eq(bets.product, query.product) : undefined,
+        query.status ? eq(bets.status, query.status) : undefined,
+        query.since ? gte(bets.createdAt, query.since) : undefined,
+        query.until ? lt(bets.createdAt, query.until) : undefined,
+      ),
+    )
+    .orderBy(desc(bets.createdAt))
+    .limit(limit)
 }
 
 export async function listTransactions(userId: string, limit = 30) {
