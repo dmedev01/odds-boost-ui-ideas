@@ -27,7 +27,7 @@ export function useI18n() {
   return ctx
 }
 
-export function LanguageToggle({ className }: { className?: string }) {
+export function LanguageToggle({ className, segmented = false }: { className?: string; segmented?: boolean }) {
   const { locale, t } = useI18n()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -48,6 +48,7 @@ export function LanguageToggle({ className }: { className?: string }) {
 
   return (
   <>
+  {!segmented && (
   <button
   type="button"
   lang={other}
@@ -61,10 +62,16 @@ export function LanguageToggle({ className }: { className?: string }) {
   >
   {other}
   </button>
+  )}
   <div
   role="group"
   aria-label={t('header.language')}
-  className={cn('hidden h-9 items-center rounded-lg bg-surface p-0.5 text-xs font-extrabold sm:flex', pending && 'opacity-60', className)}
+  className={cn(
+    'h-9 items-center rounded-lg bg-surface-2 p-0.5 text-xs font-extrabold',
+    segmented ? 'flex' : 'hidden sm:flex sm:bg-surface',
+    pending && 'opacity-60',
+    className,
+  )}
   >
       {(['fr', 'en'] as const).map((l) => (
         <button

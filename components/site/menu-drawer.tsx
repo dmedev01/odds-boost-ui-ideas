@@ -51,7 +51,7 @@ export function MenuDrawer({ className, signedIn = false }: { className?: string
   const close = () => dialogRef.current?.close()
 
   const settingsRows = [
-    { label: t('header.language'), control: <LanguageToggle /> },
+    { label: t('header.language'), control: <LanguageToggle segmented /> },
     { label: t('header.dataSaver'), control: <DataSaverToggle /> },
     { label: t('header.theme'), control: <ThemeToggle /> },
   ]
