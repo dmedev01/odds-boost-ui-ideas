@@ -53,6 +53,61 @@ export const JACKPOT_EVENTS: JackpotEvent[] = [
   { id: 'j15', league: 'Botola Pro', home: 'Raja CA', away: 'FAR Rabat', kickoff: 'Sat 19:00', odds: { '1': 2.4, X: 2.95, '2': 3.05 } },
 ]
 
+export type JackpotOutcome = { score: string; result: JackpotPick } | { cancelled: true }
+
+/** Official results by event id. Empty until the round's matches are played and settled. */
+export const JACKPOT_RESULTS: Record<string, JackpotOutcome> = {}
+
+export type JackpotRowStatus = 'correct' | 'wrong' | 'pending' | 'cancelled'
+
+export interface JackpotTicketRow {
+  key: string
+  label: string
+  league?: string
+  kickoff?: string
+  picks: JackpotPick[]
+  score?: string
+  result?: JackpotPick
+  status: JackpotRowStatus
+}
+
+type StoredSelection = { eventId?: string; eventLabel?: string; pickLabel?: string }
+
+function parsePicks(label = ''): JackpotPick[] {
+  return label
+    .split('/')
+    .map((p) => p.trim())
+    .filter((p): p is JackpotPick => p === '1' || p === 'X' || p === '2')
+}
+
+export function jackpotTicketRows(
+  selections: StoredSelection[],
+  results: Record<string, JackpotOutcome> = JACKPOT_RESULTS,
+): JackpotTicketRow[] {
+  return selections.map((s, i) => {
+    const event =
+      JACKPOT_EVENTS.find((e) => e.id === s.eventId) ??
+      JACKPOT_EVENTS.find((e) => `${e.home} vs ${e.away}` === s.eventLabel)
+    const picks = parsePicks(s.pickLabel)
+    const outcome = event ? results[event.id] : undefined
+    const base = {
+      key: event?.id ?? `row-${i}`,
+      label: event ? `${event.home} vs ${event.away}` : (s.eventLabel ?? `Match ${i + 1}`),
+      league: event?.league,
+      kickoff: event?.kickoff,
+      picks,
+    }
+    if (!outcome) return { ...base, status: 'pending' }
+    if ('cancelled' in outcome) return { ...base, status: 'cancelled' }
+    return {
+      ...base,
+      score: outcome.score,
+      result: outcome.result,
+      status: picks.includes(outcome.result) ? 'correct' : 'wrong',
+    }
+  })
+}
+
 export function countLines(picks: Record<string, JackpotPick[]>) {
   return JACKPOT_EVENTS.reduce((lines, e) => lines * (picks[e.id]?.length ?? 0), 1)
 }
