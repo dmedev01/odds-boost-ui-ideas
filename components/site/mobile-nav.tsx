@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { X } from 'lucide-react'
+import { Ticket, X } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { BetSlipPanel } from '@/components/betslip/betslip-panel'
 import { useBetSlip } from '@/components/betslip/betslip-provider'
@@ -49,6 +49,18 @@ export function MobileNav({ jackpotActive, boostCount }: MobileNavContext) {
             {t('slip.open')}
           </span>
           <span className="text-sm">{t('slip.placeShort')}</span>
+        </button>
+      )}
+
+      {keys.length === 0 && !mobileOpen && !ownTicket && (
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-haspopup="dialog"
+          className="fixed bottom-[76px] right-3 z-40 flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-bold shadow-lg shadow-black/40 xl:hidden"
+        >
+          <Ticket className="size-4 text-primary" aria-hidden="true" />
+          {t('booking.code')}
         </button>
       )}
 
