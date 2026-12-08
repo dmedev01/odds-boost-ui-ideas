@@ -52,11 +52,7 @@ export function OddsButton({
         'relative flex min-h-10 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-md px-2 py-1 text-sm font-extrabold transition-colors',
         boosted && 'pr-4',
         stacked && label && 'flex-col items-start justify-center gap-0.5 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-1.5 sm:py-1',
-        active
-          ? 'bg-primary text-primary-foreground'
-          : boosted
-            ? 'bg-boost/15 text-foreground ring-1 ring-boost/50 hover:bg-boost/25'
-            : 'bg-surface-2 text-foreground hover:bg-accent',
+        active ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-foreground hover:bg-accent',
         className,
       )}
     >
@@ -72,7 +68,7 @@ export function OddsButton({
         <span
           className={cn(
             'line-clamp-2 min-w-0 break-words text-left text-xs font-bold leading-tight',
-            active ? 'text-primary-foreground/80' : boosted ? 'text-boost' : 'text-muted-foreground',
+            active ? 'text-primary-foreground/80' : 'text-muted-foreground',
           )}
         >
           {label}
