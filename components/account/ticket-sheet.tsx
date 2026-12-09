@@ -7,12 +7,13 @@ import { ChevronRight, X } from 'lucide-react'
 export function TicketSheet({
   title,
   subtitle,
-  triggerLabel,
+  trigger,
   children,
 }: {
   title: string
   subtitle?: string
-  triggerLabel: string
+  /** Phrasing content only (spans); it renders inside a button. */
+  trigger: ReactNode
   children: ReactNode
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -25,10 +26,9 @@ export function TicketSheet({
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialogRef.current?.showModal()}
-        className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-surface-2 px-3 text-sm font-extrabold text-primary ring-1 ring-border hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="group flex min-h-11 w-full flex-col justify-center gap-2 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        {triggerLabel}
-        <ChevronRight aria-hidden="true" className="size-4" />
+        {trigger}
       </button>
 
       <dialog
@@ -59,5 +59,14 @@ export function TicketSheet({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-4">{children}</div>
       </dialog>
     </>
+  )
+}
+
+export function SeeDetailsLink({ label }: { label: string }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1 text-xs font-extrabold text-primary group-hover:underline">
+      {label}
+      <ChevronRight aria-hidden="true" className="size-4" />
+    </span>
   )
 }

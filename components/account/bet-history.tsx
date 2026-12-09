@@ -12,7 +12,8 @@ import {
   legStatus,
   type StoredLeg,
 } from '@/components/account/sports-ticket-details'
-import { TicketSheet } from '@/components/account/ticket-sheet'
+import { SeeDetailsLink, TicketSheet } from '@/components/account/ticket-sheet'
+import type { ReactNode } from 'react'
 
 const PRODUCT_LABEL: Record<string, string> = {
   sports: 'Sports',
@@ -79,11 +80,54 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
   const product = PRODUCT_LABEL[b.product] ?? b.product
   const win = b.potentialWin ? netPayout(b.stake, b.potentialWin) : null
 
-  const triggerLabel = isJackpot
-    ? 'See my picks'
-    : legs.length > 1
-      ? `See all ${legs.length} picks and results`
-      : 'See pick and result'
+  const details = (trigger: ReactNode) => (
+    <TicketSheet title={b.betType} subtitle={`${product} · Ticket ${b.reference}`} trigger={trigger}>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground">{`Placed ${placed}`}</span>
+          <StatusPill status={b.status} />
+        </div>
+
+        {isJackpot ? (
+          <>
+            <JackpotSummary rows={rows} />
+            <JackpotPicks rows={rows} />
+          </>
+        ) : (
+          <>
+            <SportsSummary legs={legs} />
+            <SportsLegList legs={legs} />
+          </>
+        )}
+
+        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-lg bg-background/40 p-3 text-sm">
+          {!isJackpot && b.totalOdds && (
+            <>
+              <dt className="text-muted-foreground">Total odds</dt>
+              <dd className="text-right font-extrabold tabular-nums">{formatOdds(Number(b.totalOdds))}</dd>
+            </>
+          )}
+          <dt className="text-muted-foreground">Stake</dt>
+          <dd className="text-right font-extrabold tabular-nums">{formatMoney(b.stake)}</dd>
+          {win !== null && (
+            <>
+              <dt className="text-muted-foreground">{b.status === 'open' ? 'Potential winnings' : 'Winnings'}</dt>
+              <dd
+                className={cn(
+                  'text-right font-extrabold tabular-nums',
+                  b.status === 'lost' ? 'text-muted-foreground' : 'text-success',
+                )}
+              >
+                {b.status === 'lost' ? formatMoney(0) : formatMoney(win)}
+              </dd>
+            </>
+          )}
+        </dl>
+      </div>
+    </TicketSheet>
+  )
+
+  const hiddenLegs = legs.length - PREVIEW_LEGS
 
   return (
     <li className="flex flex-col gap-3 rounded-xl bg-surface p-4">
@@ -96,8 +140,9 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
       </div>
 
       {isJackpot ? (
-        <JackpotSummary rows={rows} />
+        details(<JackpotSummary rows={rows} action={<SeeDetailsLink label="See my picks" />} />)
       ) : (
+        <div className="flex flex-col gap-1">
         <ul className="flex flex-col gap-1.5">
           {legs.slice(0, PREVIEW_LEGS).map((s, i) => (
             <li key={i} className="flex items-center gap-2 text-xs">
@@ -108,10 +153,16 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
               {s.odds && <span className="shrink-0 font-bold tabular-nums">{formatOdds(s.odds)}</span>}
             </li>
           ))}
-          {legs.length > PREVIEW_LEGS && (
-            <li className="pl-6 text-xs text-muted-foreground">{`+${legs.length - PREVIEW_LEGS} more`}</li>
-          )}
         </ul>
+          {details(
+            <span className="flex items-center justify-between gap-2">
+              <span className="pl-6 text-xs text-muted-foreground">
+                {hiddenLegs > 0 ? `+${hiddenLegs} more` : ''}
+              </span>
+              <SeeDetailsLink label={legs.length > 1 ? 'See all picks' : 'See my pick'} />
+            </span>,
+          )}
+        </div>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border pt-2 text-xs">
@@ -128,51 +179,6 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
           )}
         </span>
       </div>
-
-      <TicketSheet title={b.betType} subtitle={`${product} · Ticket ${b.reference}`} triggerLabel={triggerLabel}>
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground">{`Placed ${placed}`}</span>
-            <StatusPill status={b.status} />
-          </div>
-
-          {isJackpot ? (
-            <>
-              <JackpotSummary rows={rows} />
-              <JackpotPicks rows={rows} />
-            </>
-          ) : (
-            <>
-              <SportsSummary legs={legs} />
-              <SportsLegList legs={legs} />
-            </>
-          )}
-
-          <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-lg bg-background/40 p-3 text-sm">
-            {!isJackpot && b.totalOdds && (
-              <>
-                <dt className="text-muted-foreground">Total odds</dt>
-                <dd className="text-right font-extrabold tabular-nums">{formatOdds(Number(b.totalOdds))}</dd>
-              </>
-            )}
-            <dt className="text-muted-foreground">Stake</dt>
-            <dd className="text-right font-extrabold tabular-nums">{formatMoney(b.stake)}</dd>
-            {win !== null && (
-              <>
-                <dt className="text-muted-foreground">{b.status === 'open' ? 'Potential winnings' : 'Winnings'}</dt>
-                <dd
-                  className={cn(
-                    'text-right font-extrabold tabular-nums',
-                    b.status === 'lost' ? 'text-muted-foreground' : 'text-success',
-                  )}
-                >
-                  {b.status === 'lost' ? formatMoney(0) : formatMoney(win)}
-                </dd>
-              </>
-            )}
-          </dl>
-        </div>
-      </TicketSheet>
     </li>
   )
 }

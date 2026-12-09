@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Check, Clock, Minus, X } from 'lucide-react'
 import { JACKPOT, type JackpotPick, type JackpotRowStatus, type JackpotTicketRow } from '@/lib/data/jackpot'
 import { cn } from '@/lib/utils'
@@ -32,16 +33,19 @@ function summaryText(rows: JackpotTicketRow[]) {
 }
 
 /** Score line and 15-dot strip, shown on the card and at the top of the panel. */
-export function JackpotSummary({ rows }: { rows: JackpotTicketRow[] }) {
+export function JackpotSummary({ rows, action }: { rows: JackpotTicketRow[]; action?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-xs font-bold text-muted-foreground">{summaryText(rows)}</span>
+    <span className="flex flex-col gap-2">
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-muted-foreground">{summaryText(rows)}</span>
+        {action}
+      </span>
       <span aria-hidden="true" className="flex gap-1">
         {rows.map((r) => (
           <span key={r.key} className={cn('h-1.5 flex-1 rounded-full', DOT[r.status])} />
         ))}
       </span>
-    </div>
+    </span>
   )
 }
 
