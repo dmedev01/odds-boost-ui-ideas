@@ -6,14 +6,17 @@ import { SportIcon } from '@/components/sports/sport-icon'
 import { PillStrip, Segmented, SportTileStrip, type SportTileItem, type StripItem } from '@/components/sports/sport-strip'
 import { SportsSearch } from '@/components/sports/sports-search'
 import { PromoSlot } from '@/components/site/promo-slot'
-import { MAJOR_TOURNAMENTS, MATCHES, SPORTS, type Match } from '@/lib/data/sports'
+import { CompetitionPicker, type CompetitionItem } from '@/components/sports/competition-picker'
+import { MAJOR_TOURNAMENTS, MATCHES, SPORTS, TZ, type Match } from '@/lib/data/sports'
 import { getT } from '@/lib/i18n/server'
 import {
+  competitionsInScope,
   filterMatches,
   hasNarrowingFilter,
   matchingCompetitions,
   parseSportsQuery,
   sportsHref,
+  upcomingDays,
 } from '@/lib/sports-query'
 
 export const metadata: Metadata = {
@@ -35,7 +38,7 @@ export default async function SportsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [query, { t }] = await Promise.all([searchParams.then(parseSportsQuery), getT()])
+  const [query, { t, locale }] = await Promise.all([searchParams.then((p) => parseSportsQuery(p)), getT()])
   const matches = filterMatches(query)
   const narrowed = hasNarrowingFilter(query)
   const activeSport = SPORTS.find((s) => s.id === query.sport)
@@ -70,21 +73,44 @@ export default async function SportsPage({
       href: sportsHref(query, { live: true, when: undefined }),
       active: query.live,
     },
-    {
-      key: 'today',
-      label: t('sports.when.today'),
-      count: filterMatches({ ...query, live: false, when: 'today' }, undefined, now).length,
-      href: sportsHref(query, { live: false, when: 'today' }),
-      active: query.when === 'today',
-    },
-    {
-      key: '3h',
-      label: t('sports.when.3h'),
-      count: filterMatches({ ...query, live: false, when: '3h' }, undefined, now).length,
-      href: sportsHref(query, { live: false, when: '3h' }),
-      active: query.when === '3h',
-    },
+    ...['3h', ...upcomingDays(now)].map((when, i) => {
+      const count = filterMatches({ ...query, live: false, when }, undefined, now).length
+      return {
+        key: when,
+        label: dayLabel(when, i - 1),
+        count,
+        href: sportsHref(query, { live: false, when }),
+        active: query.when === when,
+        disabled: count === 0,
+      }
+    }),
   ]
+
+  function dayLabel(when: string, offset: number) {
+    if (when === '3h') return t('sports.when.3h')
+    if (offset === 0) return t('sports.when.today')
+    if (offset === 1) return t('sports.when.tomorrow')
+    return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+      timeZone: TZ,
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+    }).format(new Date(`${when}T12:00:00+01:00`))
+  }
+
+  const scope = competitionsInScope(query, now)
+  const isActive = (c: { league: string; country: string }) =>
+    query.league === c.league && (!query.country || query.country === c.country)
+  const toItem = (c: (typeof scope)[number]): CompetitionItem => ({
+    key: `${c.country}|${c.league}`,
+    league: c.league,
+    country: c.country,
+    count: c.count,
+    href: sportsHref(query, { league: c.league, country: c.country }),
+    active: isActive(c),
+  })
+  const competitionItems = scope.map(toItem)
+  const popularItems = [...new Set(MAJOR_TOURNAMENTS)].flatMap((name) => scope.filter((c) => c.league === name).map(toItem))
 
   const leaguesInScope = new Set(MATCHES.filter((m) => !query.sport || m.sport === query.sport).map((m) => m.league))
   const tournaments = [...new Set(MAJOR_TOURNAMENTS)].filter((l) => leaguesInScope.has(l))
@@ -102,11 +128,6 @@ export default async function SportsPage({
             {activeSport && <SportIcon sportId={activeSport.id} size={28} />}
             {title}
           </h1>
-          {query.league && (
-            <Link href={sportsHref(query, { league: undefined })} className="shrink-0 text-sm font-bold text-primary hover:underline">
-              {t('sports.allCompetitions')}
-            </Link>
-          )}
         </div>
         <SportsSearch
           query={query}
@@ -118,6 +139,23 @@ export default async function SportsPage({
           }}
         />
         <SportTileStrip label={t('sports.sportsNav')} items={sportItems} />
+        <CompetitionPicker
+          current={query.league}
+          allHref={sportsHref(query, { league: undefined, country: undefined })}
+          popular={popularItems}
+          competitions={competitionItems}
+          labels={{
+            all: t('sports.allCompetitions'),
+            title: t('sports.pickCompetition'),
+            search: t('sports.searchCompetitions'),
+            popular: t('sports.popular'),
+            byCountry: t('sports.byCountry'),
+            noMatch: t('sports.noCompetitionMatch'),
+            none: t('sports.noCompetitions'),
+            close: t('sports.close'),
+            clear: t('sports.clearCompetition'),
+          }}
+        />
         <Segmented label={t('sports.whenNav')} items={whenItems} />
       </div>
 

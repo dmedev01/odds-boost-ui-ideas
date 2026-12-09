@@ -7,6 +7,8 @@ export interface StripItem {
   count?: number
   href: string
   active: boolean
+  /** No matches: shown greyed out and not tappable. */
+  disabled?: boolean
 }
 
 export function PillStrip({ label, items }: { label: string; items: StripItem[] }) {
@@ -67,7 +69,17 @@ export function SportTileStrip({ label, items }: { label: string; items: SportTi
 export function Segmented({ label, items }: { label: string; items: StripItem[] }) {
   return (
     <nav aria-label={label} className="no-scrollbar flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1">
-      {items.map((item) => (
+      {items.map((item) =>
+        item.disabled && !item.active ? (
+          <span
+            key={item.key}
+            aria-disabled="true"
+            className="flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold text-muted-foreground opacity-50"
+          >
+            {item.label}
+            <span className="tabular-nums">0</span>
+          </span>
+        ) : (
         <Link
           key={item.key}
           href={item.href}
@@ -81,7 +93,8 @@ export function Segmented({ label, items }: { label: string; items: StripItem[] 
           {item.label}
           {item.count !== undefined && <span className="tabular-nums opacity-70">{item.count}</span>}
         </Link>
-      ))}
+        ),
+      )}
     </nav>
   )
 }

@@ -1,29 +1,36 @@
-import { isToday, MATCHES, SPORTS, type Match } from '@/lib/data/sports'
+import { dayKey, MATCHES, SPORTS, type Match } from '@/lib/data/sports'
 
-export type When = 'today' | '3h'
+/** '3h' or a calendar day (YYYY-MM-DD, Cameroon time). */
+export type When = string
 
 export interface SportsQuery {
   sport?: string
   league?: string
+  /** Narrows `league` when two countries share a competition name. */
+  country?: string
   live: boolean
   when?: When
   q: string
 }
 
 const THREE_HOURS = 3 * 60 * 60 * 1000
+const DAY = 86_400_000
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
-export function parseSportsQuery(params: Record<string, string | string[] | undefined>): SportsQuery {
+export function parseSportsQuery(params: Record<string, string | string[] | undefined>, now = Date.now()): SportsQuery {
   const get = (key: string) => {
     const value = params[key]
     return (Array.isArray(value) ? value[0] : value)?.trim() || undefined
   }
   const sport = get('sport')
   const when = get('when')
+  const league = get('league')
   return {
     sport: SPORTS.some((s) => s.id === sport) ? sport : undefined,
-    league: get('league'),
+    league,
+    country: league ? get('country') : undefined,
     live: get('live') === '1',
-    when: when === 'today' || when === '3h' ? when : undefined,
+    when: when === 'today' ? dayKey(now) : when === '3h' || (when && DAY_PATTERN.test(when)) ? when : undefined,
     q: (get('q') ?? '').slice(0, 60),
   }
 }
@@ -33,6 +40,7 @@ export function sportsHref(query: SportsQuery, patch: Partial<SportsQuery> = {})
   const params = new URLSearchParams()
   if (next.sport) params.set('sport', next.sport)
   if (next.league) params.set('league', next.league)
+  if (next.league && next.country) params.set('country', next.country)
   if (next.live) params.set('live', '1')
   if (next.when) params.set('when', next.when)
   if (next.q) params.set('q', next.q)
@@ -54,20 +62,44 @@ function matchesText(match: Match, q: string) {
 
 function matchesWhen(match: Match, query: SportsQuery, now: number) {
   if (query.live) return Boolean(match.live)
-  if (query.when === 'today') return Boolean(match.live) || isToday(match.startsAt, now)
+  if (!query.when) return true
   if (query.when === '3h') return Boolean(match.live) || (match.startsAt >= now && match.startsAt - now <= THREE_HOURS)
-  return true
+  if (match.live) return query.when === dayKey(now)
+  return dayKey(match.startsAt) === query.when
 }
 
 /** Matches for the query. `ignore` drops one filter, so a filter's own options can show their counts. */
-export function filterMatches(query: SportsQuery, ignore?: 'sport' | 'when', now = Date.now()) {
+export function filterMatches(query: SportsQuery, ignore?: 'sport' | 'when' | 'league', now = Date.now()) {
   return MATCHES.filter(
     (m) =>
       (ignore === 'sport' || !query.sport || m.sport === query.sport) &&
-      (!query.league || m.league === query.league) &&
+      (ignore === 'league' || !query.league || (m.league === query.league && (!query.country || m.country === query.country))) &&
       (ignore === 'when' || matchesWhen(m, query, now)) &&
       matchesText(m, query.q),
   )
+}
+
+/** Today, tomorrow and the next five days. */
+export function upcomingDays(now = Date.now()) {
+  return Array.from({ length: 7 }, (_, i) => dayKey(now + i * DAY))
+}
+
+export interface CompetitionOption {
+  league: string
+  country: string
+  count: number
+}
+
+/** Every competition with matches for the current sport, day and search, ignoring the chosen competition. */
+export function competitionsInScope(query: SportsQuery, now = Date.now()): CompetitionOption[] {
+  const counts = new Map<string, CompetitionOption>()
+  for (const m of filterMatches(query, 'league', now)) {
+    const key = `${m.country}|${m.league}`
+    const entry = counts.get(key) ?? { league: m.league, country: m.country, count: 0 }
+    entry.count += 1
+    counts.set(key, entry)
+  }
+  return [...counts.values()]
 }
 
 /** Competitions whose name matches the search, with how many matches each has. */
