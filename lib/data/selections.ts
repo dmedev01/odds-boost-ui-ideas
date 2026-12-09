@@ -17,6 +17,7 @@ export interface ResolvedSelection {
   was?: number
   maxStake?: number
   live?: boolean
+  startsAt?: number
 }
 
 export function selectionKey(matchId: string, market: Market, pick: string) {
@@ -45,6 +46,7 @@ export function resolveSelection(key: string, bucket: number = currentBucket()):
       pickLabel,
       odds: price(odds),
       live: isLive,
+      startsAt: match.startsAt,
     }
   }
 
@@ -60,6 +62,7 @@ export function resolveSelection(key: string, bucket: number = currentBucket()):
       pickLabel: `${pick === 'O' ? 'Over' : 'Under'} ${match.ou.line}`,
       odds: price(pick === 'O' ? match.ou.over : match.ou.under),
       live: isLive,
+      startsAt: match.startsAt,
     }
   }
 
@@ -78,6 +81,7 @@ export function resolveSelection(key: string, bucket: number = currentBucket()):
       pickLabel: outcome.label,
       odds: price(outcome.odds),
       live: isLive,
+      startsAt: match.startsAt,
     }
   }
 

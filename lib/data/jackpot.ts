@@ -1,3 +1,5 @@
+import { formatKickoff } from '@/lib/ticket-format'
+
 export type JackpotPick = '1' | 'X' | '2'
 
 export interface JackpotEvent {
@@ -80,9 +82,20 @@ function parsePicks(label = ''): JackpotPick[] {
     .filter((p): p is JackpotPick => p === '1' || p === 'X' || p === '2')
 }
 
+/** Turns "Sat 16:00" into the real kick-off of the round the ticket was placed in. */
+function kickoffLabel(kickoff: string, placedAt?: Date) {
+  const time = kickoff.split(' ')[1]
+  if (!placedAt || !time) return kickoff
+  const [h, m] = time.split(':').map(Number)
+  const date = jackpotClosesAt(placedAt)
+  date.setUTCHours(h - 1, m, 0, 0)
+  return formatKickoff(date)
+}
+
 export function jackpotTicketRows(
   selections: StoredSelection[],
   results: Record<string, JackpotOutcome> = JACKPOT_RESULTS,
+  placedAt?: Date,
 ): JackpotTicketRow[] {
   return selections.map((s, i) => {
     const event =
@@ -94,7 +107,7 @@ export function jackpotTicketRows(
       key: event?.id ?? `row-${i}`,
       label: event ? `${event.home} vs ${event.away}` : (s.eventLabel ?? `Match ${i + 1}`),
       league: event?.league,
-      kickoff: event?.kickoff,
+      kickoff: event ? kickoffLabel(event.kickoff, placedAt) : undefined,
       picks,
     }
     if (!outcome) return { ...base, status: 'pending' }
