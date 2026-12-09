@@ -80,8 +80,8 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
   const product = PRODUCT_LABEL[b.product] ?? b.product
   const win = b.potentialWin ? netPayout(b.stake, b.potentialWin) : null
 
-  const details = (trigger: ReactNode) => (
-    <TicketSheet title={b.betType} subtitle={`${product} · Ticket ${b.reference}`} trigger={trigger}>
+  const details = (trigger: ReactNode, compact = false) => (
+    <TicketSheet title={b.betType} subtitle={`${product} · Ticket ${b.reference}`} trigger={trigger} compact={compact}>
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-muted-foreground">{`Placed ${placed}`}</span>
@@ -158,14 +158,14 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
         </div>
       )}
 
-      <div className="flex flex-col gap-1 border-t border-border pt-2 text-xs">
-        <div className="flex min-h-6 items-center justify-between gap-3">
+      <div className="flex flex-col gap-1.5 border-t border-border pt-3 text-xs">
+        <div className="flex items-center justify-between gap-3">
           <span className="min-w-0 truncate text-muted-foreground">
             {b.reference} · {placed}
           </span>
           {!isJackpot && (
             <span className="shrink-0">
-              {details(<SeeDetailsLink label={legs.length > 1 ? 'See all picks' : 'See my pick'} />)}
+              {details(<SeeDetailsLink label={legs.length > 1 ? 'See all picks' : 'See my pick'} />, true)}
             </span>
           )}
         </div>

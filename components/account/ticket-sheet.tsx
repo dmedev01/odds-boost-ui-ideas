@@ -8,12 +8,15 @@ export function TicketSheet({
   title,
   subtitle,
   trigger,
+  compact = false,
   children,
 }: {
   title: string
   subtitle?: string
   /** Phrasing content only (spans); it renders inside a button. */
   trigger: ReactNode
+  /** Inline link: no extra height, tap area kept at 44px by an overlay. */
+  compact?: boolean
   children: ReactNode
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -26,7 +29,11 @@ export function TicketSheet({
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialogRef.current?.showModal()}
-        className="group flex min-h-11 w-full flex-col justify-center gap-2 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className={
+          compact
+            ? "group relative flex items-center rounded text-left after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            : 'group flex min-h-11 w-full flex-col justify-center gap-2 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+        }
       >
         {trigger}
       </button>
