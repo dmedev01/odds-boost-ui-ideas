@@ -158,26 +158,26 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3 border-t border-border pt-2 text-xs">
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="text-muted-foreground">
+      <div className="flex flex-col gap-1 border-t border-border pt-2 text-xs">
+        <div className="flex min-h-6 items-center justify-between gap-3">
+          <span className="min-w-0 truncate text-muted-foreground">
             {b.reference} · {placed}
           </span>
-          <span className="flex flex-wrap gap-x-3 font-bold">
-            <span className="whitespace-nowrap">Stake {formatMoney(b.stake)}</span>
-            {win !== null && b.status !== 'lost' && (
-              <span className="whitespace-nowrap text-success">
-                {b.status === 'won' ? 'Won ' : 'Potential winnings '}
-                {formatMoney(win)}
-              </span>
-            )}
-          </span>
+          {!isJackpot && (
+            <span className="shrink-0">
+              {details(<SeeDetailsLink label={legs.length > 1 ? 'See all picks' : 'See my pick'} />)}
+            </span>
+          )}
         </div>
-        {!isJackpot && (
-          <span className="shrink-0">
-            {details(<SeeDetailsLink label={legs.length > 1 ? 'See all picks' : 'See my pick'} />)}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-bold">
+          <span className="whitespace-nowrap">Stake {formatMoney(b.stake)}</span>
+          {win !== null && b.status !== 'lost' && (
+            <span className="whitespace-nowrap text-success">
+              {b.status === 'won' ? 'Won ' : 'Potential winnings '}
+              {formatMoney(win)}
+            </span>
+          )}
+        </div>
       </div>
     </li>
   )
