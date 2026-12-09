@@ -154,30 +154,30 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
             </li>
           ))}
         </ul>
-          {details(
-            <span className="flex items-center justify-between gap-2">
-              <span className="pl-6 text-xs text-muted-foreground">
-                {hiddenLegs > 0 ? `+${hiddenLegs} more` : ''}
-              </span>
-              <SeeDetailsLink label={legs.length > 1 ? 'See all picks' : 'See my pick'} />
-            </span>,
-          )}
+          {hiddenLegs > 0 && <span className="pl-6 text-xs text-muted-foreground">+{hiddenLegs} more</span>}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border pt-2 text-xs">
-        <span className="text-muted-foreground">
-          {b.reference} · {placed}
-        </span>
-        <span className="font-bold">
-          Stake {formatMoney(b.stake)}
-          {win !== null && b.status !== 'lost' && (
-            <span className="text-success">
-              {b.status === 'won' ? ' · Won ' : ' · Potential winnings '}
-              {formatMoney(win)}
-            </span>
-          )}
-        </span>
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-2 text-xs">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="text-muted-foreground">
+            {b.reference} · {placed}
+          </span>
+          <span className="flex flex-wrap gap-x-3 font-bold">
+            <span className="whitespace-nowrap">Stake {formatMoney(b.stake)}</span>
+            {win !== null && b.status !== 'lost' && (
+              <span className="whitespace-nowrap text-success">
+                {b.status === 'won' ? 'Won ' : 'Potential winnings '}
+                {formatMoney(win)}
+              </span>
+            )}
+          </span>
+        </div>
+        {!isJackpot && (
+          <span className="shrink-0">
+            {details(<SeeDetailsLink label={legs.length > 1 ? 'See all picks' : 'See my pick'} />)}
+          </span>
+        )}
       </div>
     </li>
   )
