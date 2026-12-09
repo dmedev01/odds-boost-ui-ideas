@@ -94,11 +94,12 @@ interface SnapshotMatch {
   live?: { clock: string; score: [number, number] }
 }
 
-const TZ = 'Africa/Douala'
+export const TZ = 'Africa/Douala'
 const capturedAt = new Date(snapshot.capturedAt).getTime()
 const shift = Math.max(0, Date.now() - capturedAt)
 
-const dayKey = (t: number) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(t)
+/** Calendar day in Cameroon time, as YYYY-MM-DD. */
+export const dayKey = (t: number) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(t)
 const clock = (t: number) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(t)
 
