@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { BannerCarousel } from '@/components/home/banner-carousel'
 import { BoostBanner } from '@/components/home/boost-banner'
 import { HomeTiles, LeagueChips } from '@/components/home/home-tiles'
-import { VirtualsHome } from '@/components/home/virtuals-home'
+import { PopularGames, featuredGameSlide } from '@/components/home/virtuals-home'
 import { getFocus } from '@/lib/focus'
 import { getSession } from '@/lib/session'
 import { bannersFor } from '@/lib/data/banners'
@@ -91,7 +91,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className="flex flex-col gap-5 md:gap-6">
         {preview && <HomeDataPreview current={preview} />}
         <h1 className="sr-only">{t('vhome.title')}</h1>
-        <VirtualsHome guest={!signedIn} t={t} />
+        <BannerCarousel banners={banners} label={t('home.featured')} lead={featuredGameSlide(t)} />
+        <PopularGames guest={!signedIn} t={t} />
 
         <section aria-labelledby="sports-heading" className="flex flex-col gap-3 border-t border-border pt-5">
           <div className="flex items-center justify-between gap-3">
