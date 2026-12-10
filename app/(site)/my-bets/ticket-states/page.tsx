@@ -34,11 +34,12 @@ function ticket(
   legs: StoredLeg[],
   createdAt: string,
   reference: string,
+  product = 'sports',
 ): BetRow {
   const totalOdds = legs.reduce((t, l) => t * (l.result?.status === 'void' ? 1 : (l.odds ?? 1)), 1)
   return {
     id,
-    product: 'sports',
+    product,
     betType,
     status,
     stake: String(stake),
@@ -130,18 +131,95 @@ const JACKPOT_TICKET = {
   })),
 } as unknown as BetRow
 
+const vleg = (round: string, ...args: Parameters<typeof leg>): StoredLeg => ({ ...leg(...args), round })
+
+const VIRTUAL_MULTIPLE = ticket(
+  'v1',
+  'Virtual League · Multiple (3)',
+  'won',
+  500,
+  [
+    vleg('48213', 'Manchester Reds vs London Blues', 'Manchester Reds', 1.85, '2026-12-10T13:05:00Z', 'won', '2-0'),
+    vleg('48213', 'Madrid Whites vs Barcelona Stripes', 'Draw', 3.4, '2026-12-10T13:05:00Z', 'won', '1-1'),
+    vleg('48214', 'Milan Blacks vs Turin Zebras', 'Turin Zebras', 2.6, '2026-12-10T13:08:00Z', 'won', '0-2'),
+  ],
+  '2026-12-10T13:02:00Z',
+  '880412650031',
+  'virtual',
+)
+
+const VIRTUAL_OPEN = ticket(
+  'v2',
+  'Instant Football (EPL) · Single',
+  'open',
+  1000,
+  [vleg('7731', 'Liverpool Reds vs Everton Blues', 'Liverpool Reds', 1.72, '2026-12-10T14:20:00Z')],
+  '2026-12-10T14:18:00Z',
+  '880412650177',
+  'virtual',
+)
+
+function crashTicket(
+  id: string,
+  status: string,
+  stake: number,
+  round: { roundId: string; cashOutAt?: number; crashPoint?: number; autoCashOut?: number },
+  createdAt: string,
+  reference: string,
+): BetRow {
+  return {
+    id,
+    product: 'virtual',
+    betType: 'Aviator',
+    status,
+    stake: String(stake),
+    potentialWin: round.cashOutAt ? String(Math.round(stake * round.cashOutAt)) : null,
+    reference,
+    createdAt: new Date(createdAt),
+    selections: [{ kind: 'crash', game: 'Aviator · Spribe', ...round }],
+  } as unknown as BetRow
+}
+
+const AVIATOR_WON = crashTicket(
+  'c1',
+  'won',
+  1000,
+  { roundId: '3 918 204', cashOutAt: 2.35, crashPoint: 4.1 },
+  '2026-12-10T12:41:00Z',
+  'AV-3918204-1',
+)
+
+const AVIATOR_LOST = crashTicket(
+  'c2',
+  'lost',
+  500,
+  { roundId: '3 918 233', crashPoint: 1.12, autoCashOut: 1.5 },
+  '2026-12-10T12:47:00Z',
+  'AV-3918233-1',
+)
+
 export default function TicketStatesPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-black">Ticket states</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Design review: single, multiple and jackpot tickets with per-pick outcomes. Tap a ticket button to open its
+          Design review: sports, jackpot and Virtuals tickets with per-pick outcomes. Tap a ticket button to open its
           details.
         </p>
       </div>
       <BetHistory
-        bets={[SINGLE_OPEN, MULTIPLE_PART, JACKPOT_TICKET, MULTIPLE_LOST, SINGLE_WON]}
+        bets={[
+          VIRTUAL_OPEN,
+          AVIATOR_LOST,
+          AVIATOR_WON,
+          VIRTUAL_MULTIPLE,
+          SINGLE_OPEN,
+          MULTIPLE_PART,
+          JACKPOT_TICKET,
+          MULTIPLE_LOST,
+          SINGLE_WON,
+        ]}
         jackpotResults={jackpotResults}
       />
     </div>

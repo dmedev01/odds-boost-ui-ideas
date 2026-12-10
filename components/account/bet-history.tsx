@@ -13,6 +13,7 @@ import {
   type StoredLeg,
 } from '@/components/account/sports-ticket-details'
 import { SeeDetailsLink, TicketSheet } from '@/components/account/ticket-sheet'
+import { CrashDetails, CrashSummary, isCrashRound } from '@/components/account/virtual-ticket-details'
 import type { ReactNode } from 'react'
 
 const PRODUCT_LABEL: Record<string, string> = {
@@ -21,6 +22,7 @@ const PRODUCT_LABEL: Record<string, string> = {
   hippique: 'Hippique',
   lottery: 'Lottery',
   instant: 'Instant',
+  virtual: 'Virtuals',
 }
 
 const STATUS_PILL: Record<string, string> = {
@@ -75,6 +77,7 @@ function StatusPill({ status }: { status: string }) {
 function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: Record<string, JackpotOutcome> }) {
   const legs = (b.selections as StoredLeg[]) ?? []
   const isJackpot = b.product === 'jackpot'
+  const crash = isCrashRound(legs[0]) ? legs[0] : null
   const rows = isJackpot ? jackpotTicketRows(legs, jackpotResults, new Date(b.createdAt)) : []
   const placed = formatPlacedAt(b.createdAt)
   const product = PRODUCT_LABEL[b.product] ?? b.product
@@ -88,7 +91,9 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
           <StatusPill status={b.status} />
         </div>
 
-        {isJackpot ? (
+        {crash ? (
+          <CrashDetails round={crash} />
+        ) : isJackpot ? (
           <>
             <JackpotSummary rows={rows} />
             <JackpotPicks rows={rows} />
@@ -101,7 +106,7 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
         )}
 
         <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-lg bg-background/40 p-3 text-sm">
-          {!isJackpot && b.totalOdds && (
+          {!isJackpot && !crash && b.totalOdds && (
             <>
               <dt className="text-muted-foreground">Total odds</dt>
               <dd className="text-right font-extrabold tabular-nums">{formatOdds(Number(b.totalOdds))}</dd>
@@ -139,7 +144,9 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
         <StatusPill status={b.status} />
       </div>
 
-      {isJackpot ? (
+      {crash ? (
+        <CrashSummary round={crash} />
+      ) : isJackpot ? (
         details(<JackpotSummary rows={rows} action={<SeeDetailsLink label="See my picks" />} />)
       ) : (
         <div className="flex flex-col gap-1">
@@ -165,7 +172,10 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
           </span>
           {!isJackpot && (
             <span className="shrink-0">
-              {details(<SeeDetailsLink label={legs.length > 1 ? 'See all picks' : 'See my pick'} />, true)}
+              {details(
+                <SeeDetailsLink label={crash ? 'See round' : legs.length > 1 ? 'See all picks' : 'See my pick'} />,
+                true,
+              )}
             </span>
           )}
         </div>
