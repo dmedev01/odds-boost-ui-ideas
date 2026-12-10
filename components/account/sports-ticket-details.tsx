@@ -12,6 +12,8 @@ export type StoredLeg = {
   pickLabel?: string
   odds?: number
   startsAt?: number
+  /** Virtual sports only: the round the match was played in. */
+  round?: string
   /** Filled in by settlement; missing means the match has no result yet. */
   result?: { status: LegStatus; score?: string }
 }
@@ -103,7 +105,12 @@ export function SportsLegList({ legs }: { legs: StoredLeg[] }) {
                 {leg.marketLabel ? `${leg.marketLabel} · ` : ''}
                 <span className="font-bold text-foreground">{leg.pickLabel}</span>
               </span>
-              {leg.startsAt && <span className="text-xs text-muted-foreground">{formatKickoff(leg.startsAt)}</span>}
+              {leg.startsAt && (
+                <span className="text-xs text-muted-foreground">
+                  {leg.round ? `Round ${leg.round} · ` : ''}
+                  {formatKickoff(leg.startsAt)}
+                </span>
+              )}
               {leg.result?.score && (
                 <span className="text-xs font-bold text-foreground">{`Final score ${leg.result.score}`}</span>
               )}
