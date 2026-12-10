@@ -6,7 +6,8 @@ import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '@/components/i18n/i18n-provider'
 import { cn } from '@/lib/utils'
-import { isActive, PRODUCT_NAV, type NavItem } from './nav-items'
+import { getProductNav, isActive, type NavItem } from './nav-items'
+import { useFocus } from './focus-provider'
 import { NewBadge } from './new-badge'
 
 const ITEM_CLASS =
@@ -30,6 +31,7 @@ export function ProductNav() {
   const pathname = usePathname()
   const search = useSearchParams().toString()
   const { t } = useI18n()
+  const PRODUCT_NAV = getProductNav(useFocus())
   const rowRef = useRef<HTMLDivElement>(null)
   const measureRef = useRef<HTMLUListElement>(null)
   const moreRef = useRef<HTMLDivElement>(null)

@@ -3,6 +3,9 @@ import { ChevronRight } from 'lucide-react'
 import { BannerCarousel } from '@/components/home/banner-carousel'
 import { BoostBanner } from '@/components/home/boost-banner'
 import { HomeTiles, LeagueChips } from '@/components/home/home-tiles'
+import { PopularGames, featuredGameSlide } from '@/components/home/virtuals-home'
+import { getFocus } from '@/lib/focus'
+import { getSession } from '@/lib/session'
 import { bannersFor } from '@/lib/data/banners'
 import { isHrefEnabled } from '@/lib/site-config'
 import { BoostCard } from '@/components/sports/boost-card'
@@ -57,14 +60,45 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         }
       : undefined
 
+  const renderSections = (sections: typeof plan.sections) =>
+    sections.map((section) =>
+      section.kind === 'leagues' ? (
+        <LeagueChips key="leagues" leagues={section.leagues} t={t} />
+      ) : matchesBlocked ? null : matchesPending ? (
+        <MatchesLoading
+          key={section.key}
+          title={'key' in section.title ? t(section.title.key) : section.title.text}
+          slow={preview === 'slow'}
+        />
+      ) : (
+        <MatchList
+          key={section.key}
+          title={'key' in section.title ? t(section.title.key) : section.title.text}
+          matches={section.matches}
+          sportId={section.sportId}
+          action={
+            <Link href={section.href} className="text-xs font-bold text-primary">
+              {section.live ? t('home.viewAllLive') : section.key === 'football' ? t('home.allMatches') : t('home.seeAll')}
+            </Link>
+          }
+        />
+      ),
+    )
+
+  const virtualsFocus = (await getFocus()) === 'virtuals'
+  const signedIn = virtualsFocus && Boolean((await getSession())?.user)
 
   return (
     <div className="flex flex-col gap-3 md:gap-5">
       {preview && <HomeDataPreview current={preview} />}
-      <h1 className="sr-only">Wandabet sports betting</h1>
-      <BannerCarousel banners={banners} label={t('home.featured')} lead={boostSlide} />
+      <h1 className="sr-only">{virtualsFocus ? t('vhome.title') : 'Wandabet sports betting'}</h1>
+      <BannerCarousel
+        banners={banners}
+        label={t('home.featured')}
+        lead={virtualsFocus ? featuredGameSlide(t) : boostSlide}
+      />
 
-      <HomeTiles tiles={plan.tiles} t={t} />
+      {virtualsFocus ? <PopularGames guest={!signedIn} t={t} /> : <HomeTiles tiles={plan.tiles} t={t} />}
 
       {matchesPending ? (
         <BoostsLoading slow={preview === 'slow'} />
@@ -91,29 +125,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {preview === 'offline' && <DataOffline subject="matches" />}
       {preview === 'empty' && <DataEmpty subject="matches" />}
 
-      {plan.sections.map((section) =>
-        section.kind === 'leagues' ? (
-          <LeagueChips key="leagues" leagues={section.leagues} t={t} />
-        ) : matchesBlocked ? null : matchesPending ? (
-          <MatchesLoading
-            key={section.key}
-            title={'key' in section.title ? t(section.title.key) : section.title.text}
-            slow={preview === 'slow'}
-          />
-        ) : (
-          <MatchList
-            key={section.key}
-            title={'key' in section.title ? t(section.title.key) : section.title.text}
-            matches={section.matches}
-            sportId={section.sportId}
-            action={
-              <Link href={section.href} className="text-xs font-bold text-primary">
-                {section.live ? t('home.viewAllLive') : section.key === 'football' ? t('home.allMatches') : t('home.seeAll')}
-              </Link>
-            }
-          />
-        ),
-      )}
+      {renderSections(plan.sections)}
     </div>
   )
 }
