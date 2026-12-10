@@ -32,6 +32,24 @@ export const PREDICTION_LEAGUE_ENABLED = process.env.NEXT_PUBLIC_PREDICTION_LEAG
 export const REFERRAL_HREF = '/refer'
 export const REFERRAL_ENABLED = process.env.NEXT_PUBLIC_REFERRAL !== 'off'
 
+// Per-client main market: NEXT_PUBLIC_HOME_FOCUS="virtuals" puts Virtuals first on the
+// homepage and in the menus; anything else keeps the sports-first layout.
+export const HOME_FOCUSES = ['sports', 'virtuals'] as const
+export type HomeFocus = (typeof HOME_FOCUSES)[number]
+export const FOCUS_COOKIE = 'wb_focus'
+
+export function parseFocus(value: unknown): HomeFocus | null {
+  return value === 'sports' || value === 'virtuals' ? value : null
+}
+
+export const CLIENT_FOCUS: HomeFocus = parseFocus(process.env.NEXT_PUBLIC_HOME_FOCUS) ?? 'sports'
+
+/** The design-review cookie wins over the client setting; Virtuals focus needs Virtuals switched on. */
+export function resolveFocus(cookieValue: unknown): HomeFocus {
+  const focus = parseFocus(cookieValue) ?? CLIENT_FOCUS
+  return focus === 'virtuals' && !isProductEnabled('virtuals') ? 'sports' : focus
+}
+
 export function isHrefEnabled(href: string) {
   const path = href.split('?')[0]
   if (path === REFERRAL_HREF || path.startsWith(`${REFERRAL_HREF}/`)) return REFERRAL_ENABLED

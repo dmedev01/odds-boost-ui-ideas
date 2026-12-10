@@ -9,7 +9,8 @@ import { LiveClockProvider } from '@/components/live/live-clock'
 import { MobileNav } from '@/components/site/mobile-nav'
 import { JACKPOT_EVENTS } from '@/lib/data/jackpot'
 import { BOOST_EVENTS } from '@/lib/data/sports'
-import { isProductEnabled } from '@/lib/site-config'
+import { FOCUS_COOKIE, isProductEnabled, resolveFocus } from '@/lib/site-config'
+import { FocusProvider } from '@/components/site/focus-provider'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { SidebarSwitch } from '@/components/site/sidebar-switch'
@@ -29,11 +30,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     cookies(),
     getLocale(),
   ])
+  const focus = resolveFocus(cookieStore.get(FOCUS_COOKIE)?.value)
   const lite = cookieStore.get(LITE_COOKIE)?.value === '1'
   const ageConfirmed = Boolean(userId) || cookieStore.get(AGE_COOKIE)?.value === String(MIN_AGE)
 
   return (
     <I18nProvider locale={locale}>
+    <FocusProvider focus={focus}>
     <LiteModeProvider initialLite={lite}>
       <LiveClockProvider initialBucket={currentBucket()}>
         <BetSlipProvider
@@ -68,6 +71,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </BetSlipProvider>
       </LiveClockProvider>
     </LiteModeProvider>
+    </FocusProvider>
     </I18nProvider>
   )
 }

@@ -3,6 +3,9 @@ import { ChevronRight } from 'lucide-react'
 import { BannerCarousel } from '@/components/home/banner-carousel'
 import { BoostBanner } from '@/components/home/boost-banner'
 import { HomeTiles, LeagueChips } from '@/components/home/home-tiles'
+import { VirtualsHome } from '@/components/home/virtuals-home'
+import { getFocus } from '@/lib/focus'
+import { getSession } from '@/lib/session'
 import { bannersFor } from '@/lib/data/banners'
 import { isHrefEnabled } from '@/lib/site-config'
 import { BoostCard } from '@/components/sports/boost-card'
@@ -57,6 +60,54 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         }
       : undefined
 
+  const renderSections = (sections: typeof plan.sections) =>
+    sections.map((section) =>
+      section.kind === 'leagues' ? (
+        <LeagueChips key="leagues" leagues={section.leagues} t={t} />
+      ) : matchesBlocked ? null : matchesPending ? (
+        <MatchesLoading
+          key={section.key}
+          title={'key' in section.title ? t(section.title.key) : section.title.text}
+          slow={preview === 'slow'}
+        />
+      ) : (
+        <MatchList
+          key={section.key}
+          title={'key' in section.title ? t(section.title.key) : section.title.text}
+          matches={section.matches}
+          sportId={section.sportId}
+          action={
+            <Link href={section.href} className="text-xs font-bold text-primary">
+              {section.live ? t('home.viewAllLive') : section.key === 'football' ? t('home.allMatches') : t('home.seeAll')}
+            </Link>
+          }
+        />
+      ),
+    )
+
+  if ((await getFocus()) === 'virtuals') {
+    const signedIn = Boolean((await getSession())?.user)
+    return (
+      <div className="flex flex-col gap-5 md:gap-6">
+        {preview && <HomeDataPreview current={preview} />}
+        <h1 className="sr-only">{t('vhome.title')}</h1>
+        <VirtualsHome guest={!signedIn} t={t} />
+
+        <section aria-labelledby="sports-heading" className="flex flex-col gap-3 border-t border-border pt-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="sports-heading" className="text-lg font-black">{t('vhome.sportsTitle')}</h2>
+            <Link href="/sports" className="flex shrink-0 items-center text-sm font-bold text-primary">
+              {t('vhome.allSports')} <ChevronRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+          {preview === 'failed' && <DataError subject="matches" />}
+          {preview === 'offline' && <DataOffline subject="matches" />}
+          {preview === 'empty' && <DataEmpty subject="matches" />}
+          {renderSections(plan.sections.filter((s) => s.kind === 'matches').slice(0, 2))}
+        </section>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-3 md:gap-5">
@@ -91,29 +142,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {preview === 'offline' && <DataOffline subject="matches" />}
       {preview === 'empty' && <DataEmpty subject="matches" />}
 
-      {plan.sections.map((section) =>
-        section.kind === 'leagues' ? (
-          <LeagueChips key="leagues" leagues={section.leagues} t={t} />
-        ) : matchesBlocked ? null : matchesPending ? (
-          <MatchesLoading
-            key={section.key}
-            title={'key' in section.title ? t(section.title.key) : section.title.text}
-            slow={preview === 'slow'}
-          />
-        ) : (
-          <MatchList
-            key={section.key}
-            title={'key' in section.title ? t(section.title.key) : section.title.text}
-            matches={section.matches}
-            sportId={section.sportId}
-            action={
-              <Link href={section.href} className="text-xs font-bold text-primary">
-                {section.live ? t('home.viewAllLive') : section.key === 'football' ? t('home.allMatches') : t('home.seeAll')}
-              </Link>
-            }
-          />
-        ),
-      )}
+      {renderSections(plan.sections)}
     </div>
   )
 }
