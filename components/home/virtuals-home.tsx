@@ -45,11 +45,13 @@ export function PopularGames({ guest, t }: { guest: boolean; t: T }) {
           {t('vhome.allGames')} <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <ul className="no-scrollbar -mx-3 flex snap-x gap-3 overflow-x-auto px-3 lg:mx-0 lg:px-0">
         {games.map((g) => (
-          <TitleTile key={`${g.provider}/${g.slug}`} title={g} guest={guest} />
+          <li key={`${g.provider}/${g.slug}`} className="w-36 shrink-0 snap-start md:w-44">
+            <TitleTile title={g} guest={guest} />
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }

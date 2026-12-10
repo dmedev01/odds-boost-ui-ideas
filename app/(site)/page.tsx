@@ -85,38 +85,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       ),
     )
 
-  if ((await getFocus()) === 'virtuals') {
-    const signedIn = Boolean((await getSession())?.user)
-    return (
-      <div className="flex flex-col gap-5 md:gap-6">
-        {preview && <HomeDataPreview current={preview} />}
-        <h1 className="sr-only">{t('vhome.title')}</h1>
-        <BannerCarousel banners={banners} label={t('home.featured')} lead={featuredGameSlide(t)} />
-        <PopularGames guest={!signedIn} t={t} />
-
-        <section aria-labelledby="sports-heading" className="flex flex-col gap-3 border-t border-border pt-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="sports-heading" className="text-lg font-black">{t('vhome.sportsTitle')}</h2>
-            <Link href="/sports" className="flex shrink-0 items-center text-sm font-bold text-primary">
-              {t('vhome.allSports')} <ChevronRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-          {preview === 'failed' && <DataError subject="matches" />}
-          {preview === 'offline' && <DataOffline subject="matches" />}
-          {preview === 'empty' && <DataEmpty subject="matches" />}
-          {renderSections(plan.sections.filter((s) => s.kind === 'matches').slice(0, 2))}
-        </section>
-      </div>
-    )
-  }
+  const virtualsFocus = (await getFocus()) === 'virtuals'
+  const signedIn = virtualsFocus && Boolean((await getSession())?.user)
 
   return (
     <div className="flex flex-col gap-3 md:gap-5">
       {preview && <HomeDataPreview current={preview} />}
-      <h1 className="sr-only">Wandabet sports betting</h1>
-      <BannerCarousel banners={banners} label={t('home.featured')} lead={boostSlide} />
+      <h1 className="sr-only">{virtualsFocus ? t('vhome.title') : 'Wandabet sports betting'}</h1>
+      <BannerCarousel
+        banners={banners}
+        label={t('home.featured')}
+        lead={virtualsFocus ? featuredGameSlide(t) : boostSlide}
+      />
 
-      <HomeTiles tiles={plan.tiles} t={t} />
+      {virtualsFocus ? <PopularGames guest={!signedIn} t={t} /> : <HomeTiles tiles={plan.tiles} t={t} />}
 
       {matchesPending ? (
         <BoostsLoading slow={preview === 'slow'} />
