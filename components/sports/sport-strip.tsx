@@ -7,6 +7,8 @@ export interface StripItem {
   count?: number
   href: string
   active: boolean
+  /** Optional mark shown before the label (league logo or sport icon). */
+  icon?: React.ReactNode
   /** No matches: shown greyed out and not tappable. */
   disabled?: boolean
 }
@@ -24,6 +26,9 @@ export function PillStrip({ label, items }: { label: string; items: StripItem[] 
             item.active ? 'bg-primary text-primary-foreground' : 'bg-surface hover:bg-surface-2',
           )}
         >
+          {item.icon && (
+            <span className={cn('flex', item.active ? 'opacity-90' : 'text-muted-foreground')}>{item.icon}</span>
+          )}
           {item.label}
           {item.count !== undefined && (
             <span className={cn('text-xs tabular-nums', item.active ? 'opacity-80' : 'text-muted-foreground')}>
