@@ -4,15 +4,69 @@ import type { LeagueMatch, LeagueResult } from '@/lib/data/prediction-league'
 import { LEAGUE_REWARDS, LEAGUE_SUMMARY } from '@/lib/data/prediction-league'
 import { leagueHref } from '@/components/prediction-league/league-tabs'
 import { LeagueRewards } from '@/components/prediction-league/league-rewards'
+import { LeagueSignInCard } from '@/components/prediction-league/league-sign-in'
 import { OutcomeTag } from '@/components/prediction-league/outcome-tag'
 
 const pts = (n: number) => n.toLocaleString('fr-FR')
 
-export function LeagueOverview({ matches, results }: { matches: LeagueMatch[]; results: LeagueResult[] }) {
+export function LeagueOverview({
+  matches,
+  results,
+  signedIn,
+}: {
+  matches: LeagueMatch[]
+  results: LeagueResult[]
+  signedIn: boolean
+}) {
   const s = LEAGUE_SUMMARY
   const open = matches.filter((m) => !m.closed)
   const questions = open.flatMap((m) => m.questions)
-  const unanswered = questions.filter((q) => !q.answer).length
+  const unanswered = signedIn ? questions.filter((q) => !q.answer).length : questions.length
+
+  if (!signedIn) {
+    return (
+      <div className="flex flex-col gap-3">
+        <LeagueSignInCard
+          title="Predict for free, win free bets"
+          body="Answer questions on today's matches. Every correct answer earns points you can swap for free bets. Log in or join to start playing."
+        />
+        <section aria-labelledby="league-today" className="flex flex-col gap-3 rounded-xl bg-surface p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="league-today" className="text-base font-extrabold">
+              Today
+            </h2>
+            {open.length > 0 && (
+              <span className="text-xs font-semibold text-muted-foreground">Next closes {s.nextClose}</span>
+            )}
+          </div>
+          <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+            {open.length === 0
+              ? 'No open questions right now. New ones arrive before the next matches.'
+              : `${questions.length} questions open across ${open.length} matches.`}
+          </p>
+          {open.length > 0 && (
+            <Link
+              href={leagueHref('predict')}
+              className="flex h-11 items-center justify-center gap-1 rounded-lg bg-surface-2 text-sm font-extrabold hover:bg-surface-2/80"
+            >
+              See the questions
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </Link>
+          )}
+        </section>
+        <Link
+          href={leagueHref('ranking')}
+          className="flex items-center justify-between gap-3 rounded-xl bg-surface p-4 ring-1 ring-transparent hover:ring-border"
+        >
+          <span className="flex flex-col gap-0.5">
+            <span className="text-base font-extrabold">Leaderboard</span>
+            <span className="text-xs font-semibold text-muted-foreground">See who&apos;s leading this week</span>
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-3">

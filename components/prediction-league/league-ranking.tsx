@@ -9,6 +9,7 @@ import {
   type LeagueRankRow,
 } from '@/lib/data/prediction-league'
 import { cn } from '@/lib/utils'
+import { LeagueSignInCard } from './league-sign-in'
 
 const pts = (n: number) => n.toLocaleString('fr-FR')
 
@@ -21,7 +22,7 @@ const PERIODS: { id: LeaguePeriod; label: string }[] = [
 
 type View = 'leaderboard' | 'division'
 
-export function LeagueRanking() {
+export function LeagueRanking({ signedIn }: { signedIn: boolean }) {
   const [view, setView] = useState<View>('leaderboard')
   const [period, setPeriod] = useState<LeaguePeriod>('week')
 
@@ -45,13 +46,35 @@ export function LeagueRanking() {
         ))}
       </div>
 
-      {view === 'leaderboard' ? <Leaderboard period={period} onPeriod={setPeriod} /> : <Division />}
+      {view === 'leaderboard' ? (
+        <Leaderboard period={period} onPeriod={setPeriod} signedIn={signedIn} />
+      ) : signedIn ? (
+        <Division />
+      ) : (
+        <LeagueSignInCard
+          title="Log in to see your division"
+          body="Season points move you up from Bronze to Legend. Log in to see where you stand."
+          next="/prediction-league?tab=ranking"
+          tone="surface"
+        />
+      )}
     </div>
   )
 }
 
-function Leaderboard({ period, onPeriod }: { period: LeaguePeriod; onPeriod: (p: LeaguePeriod) => void }) {
-  const board = LEAGUE_RANKING[period]
+function Leaderboard({
+  period,
+  onPeriod,
+  signedIn,
+}: {
+  period: LeaguePeriod
+  onPeriod: (p: LeaguePeriod) => void
+  signedIn: boolean
+}) {
+  const source = LEAGUE_RANKING[period]
+  const board = signedIn
+    ? source
+    : { ...source, you: undefined, rows: source.rows.map((row) => ({ ...row, you: false })) }
 
   return (
     <>
@@ -105,7 +128,7 @@ function Leaderboard({ period, onPeriod }: { period: LeaguePeriod; onPeriod: (p:
         </ol>
       )}
 
-      {board.rows.length > 0 && !board.you && (
+      {signedIn && board.rows.length > 0 && !board.you && (
         <p className="text-sm text-muted-foreground">You have no points in this period yet.</p>
       )}
 
