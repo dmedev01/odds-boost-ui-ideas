@@ -84,15 +84,15 @@ export function LeagueChips({ leagues, t }: { leagues: LeagueSummary[]; t: T }) 
       <h2 id="competitions-heading" className="text-sm font-extrabold">
         {t('home.topCompetitions')}
       </h2>
-      <ul className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 lg:mx-0 lg:flex-wrap lg:px-0">
+      <ul className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 lg:mx-0 lg:px-0">
         {leagues.map((l) => (
-          <li key={l.name} className="shrink-0">
+          <li key={`${l.country ?? ''}|${l.name}`} className="shrink-0">
             <Link
-              href={`/sports?league=${encodeURIComponent(l.name)}`}
+              href={`/sports?league=${encodeURIComponent(l.name)}${l.country ? `&country=${encodeURIComponent(l.country)}` : ''}`}
               className="flex items-center gap-2 rounded-full bg-surface px-3 py-2 text-sm font-bold transition-colors hover:bg-surface-2"
             >
               <SportIcon sportId={l.sport} size={16} className="text-muted-foreground" />
-              {l.name}
+              {l.label ?? l.name}
               <span className="rounded-full bg-surface-2 px-1.5 text-xs text-muted-foreground">{l.count}</span>
             </Link>
           </li>

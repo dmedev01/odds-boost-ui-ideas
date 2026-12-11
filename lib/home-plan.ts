@@ -1,4 +1,5 @@
 import { BOOSTS, MAJOR_TOURNAMENTS, MATCHES, SPORTS, type Match } from '@/lib/data/sports'
+import { topCompetitions } from '@/lib/sports-catalog'
 import { ENABLED_PRODUCTS, OPTIONAL_PRODUCTS, PREDICTION_LEAGUE_ENABLED, type ProductId } from '@/lib/site-config'
 
 // The home page always fills the same amount of space. Each product a client
@@ -21,6 +22,8 @@ export interface LeagueSummary {
   name: string
   sport: string
   count: number
+  country?: string
+  label?: string
 }
 
 export type HomeSection =
@@ -106,7 +109,9 @@ export function planHome(
     budget -= rows.length
   }
 
-  const chips = leagues.filter((l) => !tiledLeagues.has(l.name)).slice(0, 10)
+  const chips: LeagueSummary[] = topCompetitions('all')
+    .filter((c) => !tiledLeagues.has(c.name))
+    .map((c) => ({ name: c.name, sport: c.sport, count: c.count, country: c.country, label: c.label }))
   if (missing > 0 && chips.length >= 4) {
     sections.splice(Math.min(1, sections.length), 0, { kind: 'leagues', leagues: chips })
   }
