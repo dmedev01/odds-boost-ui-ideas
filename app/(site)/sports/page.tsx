@@ -6,11 +6,13 @@ import { SportIcon } from '@/components/sports/sport-icon'
 import { PillStrip, Segmented, SportTileStrip, type SportTileItem, type StripItem } from '@/components/sports/sport-strip'
 import { SportsSearch } from '@/components/sports/sports-search'
 import { PromoSlot } from '@/components/site/promo-slot'
-import { CompetitionPicker, type CompetitionItem } from '@/components/sports/competition-picker'
+import { CompetitionPicker } from '@/components/sports/competition-picker'
+import { DaySheet, type DayOption } from '@/components/sports/day-sheet'
 import { MAJOR_TOURNAMENTS, MATCHES, SPORTS, TZ, type Match } from '@/lib/data/sports'
 import { getT } from '@/lib/i18n/server'
+import { popularTournaments } from '@/lib/sports-catalog'
 import {
-  competitionsInScope,
+  allUpcomingDays,
   filterMatches,
   hasNarrowingFilter,
   matchingCompetitions,
@@ -24,13 +26,20 @@ export const metadata: Metadata = {
   description: 'Football, basketball and more: today’s matches, live betting, major tournaments and team search.',
 }
 
+/** Competition groups, popular competitions first, so a busy day opens on what most players want. */
 function groupByCompetition(matches: Match[]) {
   const key = (m: Match) => `${m.country}|${m.league}`
-  return [...Map.groupBy(matches, key)].map(([groupKey, items]) => {
-    const sharedName = new Set(matches.filter((m) => m.league === items[0].league).map((m) => m.country)).size > 1
-    const title = sharedName && items[0].country ? `${items[0].country} · ${items[0].league}` : items[0].league
-    return { key: groupKey, title, items }
-  })
+  const rank = (league: string) => {
+    const i = MAJOR_TOURNAMENTS.indexOf(league)
+    return i === -1 ? MAJOR_TOURNAMENTS.length : i
+  }
+  return [...Map.groupBy(matches, key)]
+    .map(([groupKey, items]) => {
+      const sharedName = new Set(matches.filter((m) => m.league === items[0].league).map((m) => m.country)).size > 1
+      const title = sharedName && items[0].country ? `${items[0].country} · ${items[0].league}` : items[0].league
+      return { key: groupKey, title, items, rank: rank(items[0].league) }
+    })
+    .toSorted((a, b) => a.rank - b.rank)
 }
 
 export default async function SportsPage({
@@ -56,7 +65,7 @@ export default async function SportsPage({
       key: s.id,
       label: s.name,
       icon: <SportIcon sportId={s.id} />,
-      count: narrowed ? (perSport.get(s.id)?.length ?? 0) : s.count,
+      count: narrowed || s.playable ? (perSport.get(s.id)?.length ?? 0) : s.count,
       href: sportsHref(query, { sport: s.id }),
       active: query.sport === s.id,
     })).filter((item) => item.active || !narrowed || item.count > 0),
@@ -98,19 +107,26 @@ export default async function SportsPage({
     }).format(new Date(`${when}T12:00:00+01:00`))
   }
 
-  const scope = competitionsInScope(query, now)
-  const isActive = (c: { league: string; country: string }) =>
-    query.league === c.league && (!query.country || query.country === c.country)
-  const toItem = (c: (typeof scope)[number]): CompetitionItem => ({
-    key: `${c.country}|${c.league}`,
-    league: c.league,
-    country: c.country,
-    count: c.count,
-    href: sportsHref(query, { league: c.league, country: c.country }),
-    active: isActive(c),
+  const tabDays = new Set(upcomingDays(now))
+  const longDay = new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+    timeZone: TZ,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
   })
-  const competitionItems = scope.map(toItem)
-  const popularItems = [...new Set(MAJOR_TOURNAMENTS)].flatMap((name) => scope.filter((c) => c.league === name).map(toItem))
+  const dayOptions: DayOption[] = allUpcomingDays(now).map((day) => ({
+    key: day,
+    label: longDay.format(new Date(`${day}T12:00:00+01:00`)),
+    count: filterMatches({ ...query, live: false, when: day }, undefined, now).length,
+    href: sportsHref(query, { live: false, when: day }),
+    active: query.when === day,
+  }))
+  const laterDay = query.when && query.when !== '3h' && !tabDays.has(query.when) ? dayLabel(query.when, 2) : undefined
+
+  const activeCompetition = query.league
+    ? `${query.country ?? MATCHES.find((m) => m.league === query.league)?.country ?? ''}|${query.league}`
+    : undefined
+  const pickBase = sportsHref(query, { league: undefined, country: undefined, live: false, when: undefined })
 
   const leaguesInScope = new Set(MATCHES.filter((m) => !query.sport || m.sport === query.sport).map((m) => m.league))
   const tournaments = [...new Set(MAJOR_TOURNAMENTS)].filter((l) => leaguesInScope.has(l))
@@ -140,23 +156,44 @@ export default async function SportsPage({
         />
         <SportTileStrip label={t('sports.sportsNav')} items={sportItems} />
         <CompetitionPicker
+          sport={query.sport ?? 'all'}
           current={query.league}
+          activeKey={activeCompetition}
           allHref={sportsHref(query, { league: undefined, country: undefined })}
-          popular={popularItems}
-          competitions={competitionItems}
+          pickBase={pickBase}
+          popular={popularTournaments(query.sport ?? 'all')}
           labels={{
             all: t('sports.allCompetitions'),
             title: t('sports.pickCompetition'),
-            search: t('sports.searchCompetitions'),
+            search: t('sports.searchCountries'),
             popular: t('sports.popular'),
+            topCountries: t('sports.topCountries'),
             byCountry: t('sports.byCountry'),
-            noMatch: t('sports.noCompetitionMatch'),
+            noMatch: t('sports.noCountryMatch'),
             none: t('sports.noCompetitions'),
             close: t('sports.close'),
             clear: t('sports.clearCompetition'),
+            outright: t('sports.outright'),
+            loading: t('sports.loadingCompetitions'),
+            loadError: t('sports.loadError'),
+            retry: t('sports.retry'),
           }}
         />
-        <Segmented label={t('sports.whenNav')} items={whenItems} />
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="min-w-0">
+            <Segmented label={t('sports.whenNav')} items={whenItems} />
+          </div>
+          <DaySheet
+            days={dayOptions}
+            activeLabel={laterDay}
+            labels={{
+              open: t('sports.moreDates'),
+              title: t('sports.pickDate'),
+              close: t('sports.close'),
+              none: t('sports.noMatchesDay'),
+            }}
+          />
+        </div>
       </div>
 
       {!query.league && !query.q && tournaments.length > 0 && (
