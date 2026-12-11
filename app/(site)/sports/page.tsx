@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { Fragment } from 'react'
 import Link from 'next/link'
 import { MatchList } from '@/components/sports/match-row'
-import { LayoutGrid, Search } from 'lucide-react'
+import { LayoutGrid } from 'lucide-react'
+import { SportsSearch } from '@/components/sports/sports-search'
 import { SportIcon } from '@/components/sports/sport-icon'
 import { PillStrip, Segmented, SportTileStrip, type SportTileItem, type StripItem } from '@/components/sports/sport-strip'
 import { PromoSlot } from '@/components/site/promo-slot'
@@ -149,17 +150,20 @@ export default async function SportsPage({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="flex min-w-0 items-center gap-2.5 text-balance text-2xl font-black">
+          <h1 className="flex shrink-0 items-center gap-2.5 text-2xl font-black">
             {activeSport && <SportIcon sportId={activeSport.id} size={28} />}
-            {title}
+            <span className="max-w-40 truncate sm:max-w-none">{title}</span>
           </h1>
-          <Link
-            href="/search"
-            aria-label={t('sports.searchLabel')}
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface ring-1 ring-border hover:ring-primary focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <Search className="size-5" aria-hidden="true" />
-          </Link>
+          <SportsSearch
+            query={query}
+            className="w-full max-w-md flex-1"
+            labels={{
+              placeholder: t('sports.search'),
+              label: t('sports.searchLabel'),
+              submit: t('sports.searchSubmit'),
+              clear: t('sports.clear'),
+            }}
+          />
         </div>
         <SportTileStrip label={t('sports.sportsNav')} items={sportItems} />
         <div className="flex min-w-0 items-center gap-2">

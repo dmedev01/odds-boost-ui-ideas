@@ -9,9 +9,17 @@ interface Labels {
   clear: string
 }
 
-export function SportsSearch({ query, labels }: { query: SportsQuery; labels: Labels }) {
+export function SportsSearch({
+  query,
+  labels,
+  className = '',
+}: {
+  query: SportsQuery
+  labels: Labels
+  className?: string
+}) {
   return (
-    <form action="/sports" method="get" role="search" className="flex gap-2">
+    <form action="/sports" method="get" role="search" className={`flex min-w-0 gap-2 ${className}`}>
       {query.sport && <input type="hidden" name="sport" value={query.sport} />}
       {query.live && <input type="hidden" name="live" value="1" />}
       {query.when && <input type="hidden" name="when" value={query.when} />}
