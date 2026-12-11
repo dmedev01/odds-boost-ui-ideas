@@ -25,7 +25,7 @@ export function GameLaunch({ name, provider, state, basePath }: { name: string; 
         )}
       </header>
 
-      <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-brand ring-1 ring-border">
+      <div className="relative flex h-[calc(100dvh-18rem-env(safe-area-inset-bottom))] min-h-72 items-center lg:h-[calc(100dvh-17rem)] justify-center overflow-hidden rounded-xl bg-brand ring-1 ring-border">
         {state === 'loading' && (
           <p className="flex items-center gap-2 text-sm font-bold"><Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden /> Loading {name}</p>
         )}

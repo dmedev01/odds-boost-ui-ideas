@@ -165,7 +165,7 @@ function GameShell({
 
 function GameFrame({ label }: { label: string }) {
   return (
-    <div className="flex aspect-[3/4] items-center justify-center rounded-xl bg-brand ring-1 ring-border sm:aspect-video">
+    <div className="flex h-[calc(100dvh-18rem-env(safe-area-inset-bottom))] min-h-72 w-full items-center justify-center rounded-xl bg-brand ring-1 ring-border lg:h-[calc(100dvh-17rem)]">
       <span className="text-sm font-bold text-foreground/70">{label}</span>
     </div>
   )

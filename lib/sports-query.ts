@@ -84,6 +84,14 @@ export function upcomingDays(now = Date.now()) {
   return Array.from({ length: 7 }, (_, i) => dayKey(now + i * DAY))
 }
 
+/** Every day from today to the last scheduled match, including empty days. */
+export function allUpcomingDays(now = Date.now()) {
+  const last = Math.max(now, ...MATCHES.map((m) => m.startsAt))
+  const days: string[] = []
+  for (let t = now; dayKey(t) <= dayKey(last); t += DAY) days.push(dayKey(t))
+  return days
+}
+
 export interface CompetitionOption {
   league: string
   country: string
