@@ -40,7 +40,7 @@ export function WalletFlow({ flow }: { flow: 'deposit' | 'withdraw' }) {
     <form onSubmit={advance} className="flex flex-col gap-4">
       {stage === 'details' ? <>
         <fieldset><legend className="mb-2 text-sm font-bold">{deposit ? 'Payment method' : 'Payout method'}</legend>
-          <div className="flex flex-wrap gap-2">{methods.map(m => <button type="button" key={m} aria-pressed={method === m} className={cn(secondary, method === m && 'bg-brand ring-primary')} onClick={() => {setMethod(m); setError('')}}>{m}</button>)}</div>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2">{methods.map(m => <button type="button" key={m} aria-pressed={method === m} className={cn(secondary, method === m && 'bg-brand ring-primary')} onClick={() => {setMethod(m); setError('')}}>{m}</button>)}</div>
         </fieldset>
         <Field label="Amount (FCFA)" hint={deposit ? 'Minimum 200 · Maximum 1,000,000' : 'Demo withdrawable balance: 9,800 FCFA. Minimum payout: 1,000.'} error={error}>
           <TextInput inputMode="numeric" value={amount} invalid={!!error} onChange={e => {setAmount(e.target.value); setError('')}} />
