@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ChevronRight, Clock } from 'lucide-react'
 import { BackButton, SessionTimer, ShareButton } from '@/components/virtuals/game-bar'
+import { GameFrame } from '@/components/virtuals/game-frame'
 import { TitleTile } from '@/components/virtuals/title-tile'
 import { getProvider, getProviderTitles, getTitle, titleHref, type VirtualProvider, type VirtualTitle } from '@/lib/data/virtuals'
 import { formatMoney } from '@/lib/format'
@@ -49,7 +50,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             Play for real
           </Link>
         </p>
-        <GameFrame label="Provider demo loads here" />
+        <GameFrame name={title.name} label="Provider demo loads here" />
         <p className="text-xs font-semibold text-muted-foreground">Demo credits are not your balance.</p>
       </GameShell>
     )
@@ -102,7 +103,7 @@ export default async function GamePage({ params, searchParams }: Props) {
 
   return (
     <GameShell title={title} provider={provider} path={path} tag="Real money" balance={balance}>
-      <GameFrame label="Provider game loads here" />
+      <GameFrame name={title.name} label="Provider game loads here" />
       <p className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Clock className="size-3.5" aria-hidden="true" />
@@ -159,14 +160,6 @@ function GameShell({
         <ShareButton title={title.name} path={path} />
       </header>
       {children}
-    </div>
-  )
-}
-
-function GameFrame({ label }: { label: string }) {
-  return (
-    <div className="flex h-[calc(100dvh-18rem-env(safe-area-inset-bottom))] min-h-72 w-full items-center justify-center rounded-xl bg-brand ring-1 ring-border lg:h-[calc(100dvh-17rem)]">
-      <span className="text-sm font-bold text-foreground/70">{label}</span>
     </div>
   )
 }
