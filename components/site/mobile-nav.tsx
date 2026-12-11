@@ -10,14 +10,12 @@ import { hasOwnTicket } from '@/components/betslip/slip-routes'
 import { useI18n } from '@/components/i18n/i18n-provider'
 import { cn } from '@/lib/utils'
 import { getMobileNav, isActive, type MobileNavContext } from './nav-items'
-import { useFocus } from './focus-provider'
 
 // Pages with their own forms or no betting, where the floating button would cover content.
 const NO_BOOKING_BUTTON = /^\/(account|wallet|refer|promotions|league|sign-in|sign-up|help|rules)(\/|$)/
 
 export function MobileNav({ jackpotActive, boostCount }: MobileNavContext) {
-  const focus = useFocus()
-  const tabs = useMemo(() => getMobileNav({ jackpotActive, boostCount, focus }), [jackpotActive, boostCount, focus])
+  const tabs = useMemo(() => getMobileNav({ jackpotActive, boostCount }), [jackpotActive, boostCount])
   const pathname = usePathname()
   const search = useSearchParams().toString()
   const { keys, mobileOpen, setMobileOpen } = useBetSlip()

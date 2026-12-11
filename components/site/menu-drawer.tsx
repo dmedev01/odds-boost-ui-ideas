@@ -10,8 +10,7 @@ import { InstallAppButton } from '@/components/pwa/install-app'
 import { DataSaverToggle } from '@/components/lite/lite-mode'
 import { authClient } from '@/lib/auth-client'
 import { cn } from '@/lib/utils'
-import { getMenuGroups, isActive } from './nav-items'
-import { useFocus } from './focus-provider'
+import { MENU_GROUPS, isActive } from './nav-items'
 import { NewBadge } from './new-badge'
 import { ThemeToggle } from './theme-toggle'
 
@@ -27,7 +26,6 @@ const ACCOUNT_LINKS = (
 
 export function MenuDrawer({ className, signedIn = false }: { className?: string; signedIn?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const MENU_GROUPS = getMenuGroups(useFocus())
   const pathname = usePathname()
   const search = useSearchParams().toString()
   const router = useRouter()

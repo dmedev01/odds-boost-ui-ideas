@@ -4,10 +4,9 @@ import { BannerCarousel } from '@/components/home/banner-carousel'
 import { BoostBanner } from '@/components/home/boost-banner'
 import { HomeTiles, LeagueChips } from '@/components/home/home-tiles'
 import { PopularGames, featuredGameSlide } from '@/components/home/virtuals-home'
-import { getFocus } from '@/lib/focus'
 import { getSession } from '@/lib/session'
 import { bannersFor } from '@/lib/data/banners'
-import { isHrefEnabled } from '@/lib/site-config'
+import { isHrefEnabled, showVirtualsOnHome } from '@/lib/site-config'
 import { BoostCard } from '@/components/sports/boost-card'
 import { MatchList } from '@/components/sports/match-row'
 import { BOOST_EVENTS, BOOSTS } from '@/lib/data/sports'
@@ -85,20 +84,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       ),
     )
 
-  const virtualsFocus = (await getFocus()) === 'virtuals'
-  const signedIn = virtualsFocus && Boolean((await getSession())?.user)
+  const homeVirtuals = showVirtualsOnHome()
+  const signedIn = homeVirtuals && Boolean((await getSession())?.user)
 
   return (
     <div className="flex flex-col gap-3 md:gap-5">
       {preview && <HomeDataPreview current={preview} />}
-      <h1 className="sr-only">{virtualsFocus ? t('vhome.title') : 'Wandabet sports betting'}</h1>
+      <h1 className="sr-only">Wandabet sports betting</h1>
       <BannerCarousel
         banners={banners}
         label={t('home.featured')}
-        lead={virtualsFocus ? featuredGameSlide(t) : boostSlide}
+        lead={homeVirtuals ? featuredGameSlide(t) : boostSlide}
       />
 
-      {virtualsFocus ? <PopularGames guest={!signedIn} t={t} /> : <HomeTiles tiles={plan.tiles} t={t} />}
+      {homeVirtuals ? <PopularGames guest={!signedIn} t={t} /> : <HomeTiles tiles={plan.tiles} t={t} />}
 
       {matchesPending ? (
         <BoostsLoading slow={preview === 'slow'} />
