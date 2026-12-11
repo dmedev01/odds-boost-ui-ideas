@@ -12,6 +12,7 @@ import { DaySheet, type DayOption } from '@/components/sports/day-sheet'
 import { MAJOR_TOURNAMENTS, MATCHES, SPORTS, TZ, type Match } from '@/lib/data/sports'
 import { getT } from '@/lib/i18n/server'
 import { popularTournaments, topCompetitions } from '@/lib/sports-catalog'
+import { TournamentIcon } from '@/components/sports/tournament-icon'
 import {
   allUpcomingDays,
   filterMatches,
@@ -136,6 +137,7 @@ export default async function SportsPage({
   const topRow: StripItem[] = topCompetitions(query.sport ?? 'all').map((c) => ({
     key: `${c.country}|${c.name}`,
     label: c.label,
+    icon: <TournamentIcon name={c.name} country={c.country} sportId={c.sport} />,
     count: c.count,
     href: sportsHref(query, { league: c.name, country: c.country, live: false, when: undefined, q: '' }),
     active: activeCompetition === `${c.country}|${c.name}`,

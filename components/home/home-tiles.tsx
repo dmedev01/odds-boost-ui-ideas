@@ -3,6 +3,7 @@ import { Dices, Radio, Rocket, Target, Trophy } from 'lucide-react'
 import { BoltIcon } from '@/components/site/bolt-icon'
 import { HorseIcon } from '@/components/site/horse-icon'
 import { SportIcon } from '@/components/sports/sport-icon'
+import { TournamentIcon } from '@/components/sports/tournament-icon'
 import { JACKPOT } from '@/lib/data/jackpot'
 import { formatMoney } from '@/lib/format'
 import type { HomeTile, LeagueSummary } from '@/lib/home-plan'
@@ -91,7 +92,7 @@ export function LeagueChips({ leagues, t }: { leagues: LeagueSummary[]; t: T }) 
               href={`/sports?league=${encodeURIComponent(l.name)}${l.country ? `&country=${encodeURIComponent(l.country)}` : ''}`}
               className="flex items-center gap-2 rounded-full bg-surface px-3 py-2 text-sm font-bold transition-colors hover:bg-surface-2"
             >
-              <SportIcon sportId={l.sport} size={16} className="text-muted-foreground" />
+              <TournamentIcon name={l.name} country={l.country} sportId={l.sport} className="text-muted-foreground" />
               {l.label ?? l.name}
               <span className="rounded-full bg-surface-2 px-1.5 text-xs text-muted-foreground">{l.count}</span>
             </Link>
