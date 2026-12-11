@@ -4,17 +4,36 @@ import { useState } from 'react'
 import { Check, Lock } from 'lucide-react'
 import type { LeagueMatch, LeagueQuestion } from '@/lib/data/prediction-league'
 import { cn } from '@/lib/utils'
+import { LeagueSignInCard } from './league-sign-in'
 
-export function LeaguePredict({ matches }: { matches: LeagueMatch[] }) {
+export function LeaguePredict({ matches, signedIn }: { matches: LeagueMatch[]; signedIn: boolean }) {
   const [picks, setPicks] = useState<Record<string, string>>(() =>
-    Object.fromEntries(matches.flatMap((m) => m.questions.flatMap((q) => (q.answer ? [[q.id, q.answer]] : [])))),
+    signedIn
+      ? Object.fromEntries(matches.flatMap((m) => m.questions.flatMap((q) => (q.answer ? [[q.id, q.answer]] : []))))
+      : {},
   )
+  const [askLogin, setAskLogin] = useState(false)
+
+  const pick = (questionId: string, value: string) => {
+    if (!signedIn) {
+      setAskLogin(true)
+      return
+    }
+    setPicks((p) => ({ ...p, [questionId]: value }))
+  }
 
   return (
     <div className="flex flex-col gap-3">
       <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-        Tap an answer to save it. You can change it until kickoff. No stake and no odds: it&apos;s free to play.
+        {signedIn
+          ? "Tap an answer to save it. You can change it until kickoff. No stake and no odds: it's free to play."
+          : "Here are today's questions. Log in to answer them. No stake and no odds: it's free to play."}
       </p>
+      {!signedIn && askLogin && (
+        <div aria-live="polite">
+          <LeagueSignInCard title="Log in to save your answer" body="Your answers and points are kept on your account. It's free to play." />
+        </div>
+      )}
       {matches.map((match) => (
         <section
           key={match.id}
@@ -41,10 +60,10 @@ export function LeaguePredict({ matches }: { matches: LeagueMatch[] }) {
             match.closed ? (
               <div key={q.id} className="flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
                 <span className="font-bold">{q.title}</span>
-                <span className="text-muted-foreground">Your answer: {picks[q.id] ?? 'none'}</span>
+                {signedIn && <span className="text-muted-foreground">Your answer: {picks[q.id] ?? 'none'}</span>}
               </div>
             ) : (
-              <Question key={q.id} question={q} pick={picks[q.id]} onPick={(v) => setPicks((p) => ({ ...p, [q.id]: v }))} />
+              <Question key={q.id} question={q} pick={picks[q.id]} onPick={(v) => pick(q.id, v)} />
             ),
           )}
         </section>

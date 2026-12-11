@@ -5,7 +5,9 @@ import { LeagueOverview } from '@/components/prediction-league/league-overview'
 import { LeaguePredict } from '@/components/prediction-league/league-predict'
 import { LeagueRanking } from '@/components/prediction-league/league-ranking'
 import { LeagueResults } from '@/components/prediction-league/league-results'
+import { LeagueSignInCard } from '@/components/prediction-league/league-sign-in'
 import { LEAGUE_TABS, LeagueTabs, type LeagueTab } from '@/components/prediction-league/league-tabs'
+import { getSession } from '@/lib/session'
 import { LEAGUE_MATCHES, LEAGUE_RESULTS } from '@/lib/data/prediction-league'
 import { PREDICTION_LEAGUE_ENABLED } from '@/lib/site-config'
 
@@ -18,6 +20,7 @@ export default async function PredictionLeaguePage({ searchParams }: { searchPar
   if (!PREDICTION_LEAGUE_ENABLED) notFound()
   const requested = (await searchParams).tab
   const tab: LeagueTab = LEAGUE_TABS.find((t) => t.id === requested)?.id ?? 'overview'
+  const signedIn = Boolean((await getSession())?.user)
 
   return (
     <div className="flex flex-col gap-4">
@@ -36,10 +39,19 @@ export default async function PredictionLeaguePage({ searchParams }: { searchPar
 
       <LeagueTabs current={tab} />
 
-      {tab === 'predict' && <LeaguePredict matches={LEAGUE_MATCHES} />}
-      {tab === 'results' && <LeagueResults results={LEAGUE_RESULTS} />}
-      {tab === 'ranking' && <LeagueRanking />}
-      {tab === 'overview' && <LeagueOverview matches={LEAGUE_MATCHES} results={LEAGUE_RESULTS} />}
+      {tab === 'predict' && <LeaguePredict matches={LEAGUE_MATCHES} signedIn={signedIn} />}
+      {tab === 'results' &&
+        (signedIn ? (
+          <LeagueResults results={LEAGUE_RESULTS} />
+        ) : (
+          <LeagueSignInCard
+            title="Log in to see your results"
+            body="After full time, each of your answers is marked here with the points it earned."
+            next="/prediction-league?tab=results"
+          />
+        ))}
+      {tab === 'ranking' && <LeagueRanking signedIn={signedIn} />}
+      {tab === 'overview' && <LeagueOverview matches={LEAGUE_MATCHES} results={LEAGUE_RESULTS} signedIn={signedIn} />}
     </div>
   )
 }
