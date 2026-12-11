@@ -5,6 +5,7 @@ import Link from 'next/link'
 import useSWR from 'swr'
 import { ChevronDown, ChevronRight, Search, Trophy, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TournamentIcon } from '@/components/sports/tournament-icon'
 import type { Category, Tournament } from '@/lib/sports-catalog'
 
 export interface CompetitionPickerLabels {
@@ -97,6 +98,7 @@ export function CompetitionPicker({
       activeKey={activeKey}
       onPick={close}
       labels={labels}
+      sportId={sport}
     />
   )
 
@@ -188,7 +190,7 @@ export function CompetitionPicker({
             <Section id={`${titleId}-popular`} title={labels.popular}>
               <ul className="flex flex-col overflow-hidden rounded-xl bg-surface-2">
                 {visiblePopular.map((t) => (
-                  <TournamentRow key={t.id} item={t} href={hrefFor(t)} active={t.id === activeKey} onPick={close} labels={labels} showCountry />
+                  <TournamentRow key={t.id} item={t} href={hrefFor(t)} active={t.id === activeKey} onPick={close} labels={labels} sportId={sport} showCountry />
                 ))}
               </ul>
             </Section>
@@ -250,7 +252,9 @@ function CountryRow({
   activeKey,
   onPick,
   labels,
+  sportId,
 }: {
+  sportId: string
   category: Category
   open: boolean
   onToggle: () => void
@@ -296,7 +300,7 @@ function CountryRow({
           ) : (
             <ul className="flex flex-col">
               {items.map((t) => (
-                <TournamentRow key={t.id} item={t} href={hrefFor(t)} active={t.id === activeKey} onPick={onPick} labels={labels} indent />
+                <TournamentRow key={t.id} item={t} href={hrefFor(t)} active={t.id === activeKey} onPick={onPick} labels={labels} sportId={sportId} indent />
               ))}
             </ul>
           )}
@@ -314,7 +318,9 @@ function TournamentRow({
   labels,
   showCountry = false,
   indent = false,
+  sportId,
 }: {
+  sportId: string
   item: Tournament
   href: string
   active: boolean
@@ -335,6 +341,14 @@ function TournamentRow({
           active && 'text-primary',
         )}
       >
+        <span className="flex min-w-0 items-center gap-3">
+        <TournamentIcon
+          name={item.name}
+          country={item.country}
+          sportId={sportId}
+          size={18}
+          className={active ? 'text-primary' : 'text-muted-foreground'}
+        />
         <span className="flex min-w-0 flex-col">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-bold">{item.name}</span>
@@ -345,6 +359,7 @@ function TournamentRow({
             )}
           </span>
           {showCountry && item.country && <span className="truncate text-xs text-muted-foreground">{item.country}</span>}
+        </span>
         </span>
         <span className="shrink-0 text-xs font-bold tabular-nums text-muted-foreground">{item.count}</span>
       </Link>
