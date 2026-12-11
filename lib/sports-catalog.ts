@@ -64,6 +64,39 @@ export function tournamentsFor(categoryId: string): Tournament[] | null {
     .toSorted((a, b) => b.count - a.count)
 }
 
+export interface TopCompetition {
+  name: string
+  country: string
+  sport: string
+  count: number
+  /** Name plus country when the same name exists in several countries ("Championship · England"). */
+  label: string
+}
+
+const sharedNames = new Set(
+  [...Map.groupBy(MATCHES, (m) => m.league)]
+    .filter(([, items]) => new Set(items.map((m) => m.country)).size > 1)
+    .map(([name]) => name),
+)
+
+/**
+ * The curated "top competitions" row shared by the home page and /sports.
+ * Fixed list (MAJOR_TOURNAMENTS, editable by tournament id), all-upcoming counts, empty ones hidden.
+ * Replace with a backend "top" flag when one exists.
+ */
+export function topCompetitions(sport: string, limit = 10): TopCompetition[] {
+  return popularTournaments(sport)
+    .filter((t) => t.count > 0)
+    .slice(0, limit)
+    .map((t) => ({
+      name: t.name,
+      country: t.country,
+      sport: MATCHES.find((m) => m.league === t.name && m.country === t.country)?.sport ?? 'football',
+      count: t.count,
+      label: sharedNames.has(t.name) && t.country ? `${t.name} · ${t.country}` : t.name,
+    }))
+}
+
 /** Popular competitions with all-upcoming counts, from a fixed list, so they cost no extra request. */
 export function popularTournaments(sport: string): Tournament[] {
   const matches = MATCHES.filter(inSport(sport))

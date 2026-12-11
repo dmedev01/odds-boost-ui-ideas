@@ -1,16 +1,16 @@
 import type { Metadata } from 'next'
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { MatchList } from '@/components/sports/match-row'
-import { LayoutGrid } from 'lucide-react'
+import { LayoutGrid, Search } from 'lucide-react'
 import { SportIcon } from '@/components/sports/sport-icon'
 import { PillStrip, Segmented, SportTileStrip, type SportTileItem, type StripItem } from '@/components/sports/sport-strip'
-import { SportsSearch } from '@/components/sports/sports-search'
 import { PromoSlot } from '@/components/site/promo-slot'
 import { CompetitionPicker } from '@/components/sports/competition-picker'
 import { DaySheet, type DayOption } from '@/components/sports/day-sheet'
 import { MAJOR_TOURNAMENTS, MATCHES, SPORTS, TZ, type Match } from '@/lib/data/sports'
 import { getT } from '@/lib/i18n/server'
-import { popularTournaments } from '@/lib/sports-catalog'
+import { popularTournaments, topCompetitions } from '@/lib/sports-catalog'
 import {
   allUpcomingDays,
   filterMatches,
@@ -75,13 +75,17 @@ export default async function SportsPage({
   const now = Date.now()
   const whenItems: StripItem[] = [
     { key: 'all', label: t('sports.when.all'), href: sportsHref(query, { live: false, when: undefined }), active: !query.live && !query.when },
-    {
-      key: 'live',
-      label: t('sports.when.live'),
-      count: timeScope.filter((m) => m.live).length,
-      href: sportsHref(query, { live: true, when: undefined }),
-      active: query.live,
-    },
+    ...(query.live
+      ? [
+          {
+            key: 'live',
+            label: t('sports.when.live'),
+            count: timeScope.filter((m) => m.live).length,
+            href: sportsHref(query, { live: true, when: undefined }),
+            active: true,
+          },
+        ]
+      : []),
     ...['3h', ...upcomingDays(now)].map((when, i) => {
       const count = filterMatches({ ...query, live: false, when }, undefined, now).length
       return {
@@ -128,8 +132,13 @@ export default async function SportsPage({
     : undefined
   const pickBase = sportsHref(query, { league: undefined, country: undefined, live: false, when: undefined })
 
-  const leaguesInScope = new Set(MATCHES.filter((m) => !query.sport || m.sport === query.sport).map((m) => m.league))
-  const tournaments = [...new Set(MAJOR_TOURNAMENTS)].filter((l) => leaguesInScope.has(l))
+  const topRow: StripItem[] = topCompetitions(query.sport ?? 'all').map((c) => ({
+    key: `${c.country}|${c.name}`,
+    label: c.label,
+    count: c.count,
+    href: sportsHref(query, { league: c.name, country: c.country, live: false, when: undefined, q: '' }),
+    active: activeCompetition === `${c.country}|${c.name}`,
+  }))
   const competitions = matchingCompetitions(query)
   const groups = groupByCompetition(matches)
   const playableNames = SPORTS.filter((s) => s.playable).map((s) => s.name.toLowerCase())
@@ -139,22 +148,35 @@ export default async function SportsPage({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <h1 className="flex items-center gap-2.5 text-balance text-2xl font-black">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="flex min-w-0 items-center gap-2.5 text-balance text-2xl font-black">
             {activeSport && <SportIcon sportId={activeSport.id} size={28} />}
             {title}
           </h1>
+          <Link
+            href="/search"
+            aria-label={t('sports.searchLabel')}
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface ring-1 ring-border hover:ring-primary focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <Search className="size-5" aria-hidden="true" />
+          </Link>
         </div>
-        <SportsSearch
-          query={query}
-          labels={{
-            placeholder: t('sports.search'),
-            label: t('sports.searchLabel'),
-            submit: t('sports.searchSubmit'),
-            clear: t('sports.clear'),
-          }}
-        />
         <SportTileStrip label={t('sports.sportsNav')} items={sportItems} />
+        <div className="flex min-w-0 items-center gap-2">
+          <Segmented label={t('sports.whenNav')} items={whenItems} />
+          <DaySheet
+            days={dayOptions}
+            activeLabel={laterDay}
+            labels={{
+              open: t('sports.moreDates'),
+              title: t('sports.pickDate'),
+              close: t('sports.close'),
+              none: t('sports.noMatchesDay'),
+            }}
+          />
+        </div>
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="shrink-0">
         <CompetitionPicker
           sport={query.sport ?? 'all'}
           current={query.league}
@@ -179,34 +201,14 @@ export default async function SportsPage({
             retry: t('sports.retry'),
           }}
         />
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="min-w-0">
-            <Segmented label={t('sports.whenNav')} items={whenItems} />
           </div>
-          <DaySheet
-            days={dayOptions}
-            activeLabel={laterDay}
-            labels={{
-              open: t('sports.moreDates'),
-              title: t('sports.pickDate'),
-              close: t('sports.close'),
-              none: t('sports.noMatchesDay'),
-            }}
-          />
+          {topRow.length > 0 && (
+            <div className="min-w-0 flex-1">
+              <PillStrip label={t('home.topCompetitions')} items={topRow} />
+            </div>
+          )}
         </div>
       </div>
-
-      {!query.league && !query.q && tournaments.length > 0 && (
-        <section aria-labelledby="major-tournaments" className="flex flex-col gap-2">
-          <h2 id="major-tournaments" className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-            {t('sports.major')}
-          </h2>
-          <PillStrip
-            label={t('sports.major')}
-            items={tournaments.map((l) => ({ key: l, label: l, href: sportsHref(query, { league: l }), active: false }))}
-          />
-        </section>
-      )}
 
       {competitions.length > 0 && (
         <section aria-labelledby="competition-hits" className="flex flex-col gap-2">
@@ -232,10 +234,13 @@ export default async function SportsPage({
         </p>
       )}
 
-      {!query.q && <PromoSlot placement="sports" />}
-
       {groups.length > 0 ? (
-        groups.map((g) => <MatchList key={g.key} title={g.title} matches={g.items} />)
+        groups.map((g, i) => (
+          <Fragment key={g.key}>
+            <MatchList title={g.title} matches={g.items} />
+            {i === 0 && !query.q && <PromoSlot placement="sports" />}
+          </Fragment>
+        ))
       ) : (
         <div className="flex flex-col items-center gap-3 rounded-xl bg-surface p-8 text-center">
           <p className="text-pretty text-sm text-muted-foreground">
