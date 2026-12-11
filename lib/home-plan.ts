@@ -112,7 +112,7 @@ export function planHome(
   const chips: LeagueSummary[] = topCompetitions('all')
     .filter((c) => !tiledLeagues.has(c.name))
     .map((c) => ({ name: c.name, sport: c.sport, count: c.count, country: c.country, label: c.label }))
-  if (missing > 0 && chips.length >= 4) {
+  if (chips.length >= 4) {
     sections.splice(Math.min(1, sections.length), 0, { kind: 'leagues', leagues: chips })
   }
 
