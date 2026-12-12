@@ -38,7 +38,7 @@ function OddsCells({ match }: { match: Match }) {
   const picks = (['1', 'X', '2'] as const).filter((p) => match.odds[p] !== undefined)
   const event = `${match.home} vs ${match.away}`
   return (
-    <div className="flex gap-1.5 md:w-[340px]">
+    <div className="flex gap-1.5 md:w-[440px]">
       {picks.map((p) => {
         const boost = boostFor(match.id, p)
         const pickName = p === '1' ? match.home : p === '2' ? match.away : 'Draw'
@@ -63,14 +63,24 @@ function OddsCells({ match }: { match: Match }) {
         )
       })}
       {match.ou && (
-        <OddsButton
-          selectionKey={selectionKey(match.id, 'OU', 'O')}
-          odds={match.ou.over}
-          label={`O${match.ou.line}`}
-          live={Boolean(match.live)}
-          ariaLabel={`${event}: Over ${match.ou.line}`}
-          className="hidden sm:flex"
-        />
+        <>
+          <OddsButton
+            selectionKey={selectionKey(match.id, 'OU', 'O')}
+            odds={match.ou.over}
+            label={`O${match.ou.line}`}
+            live={Boolean(match.live)}
+            ariaLabel={`${event}: Over ${match.ou.line}`}
+            className="hidden whitespace-nowrap sm:flex"
+          />
+          <OddsButton
+            selectionKey={selectionKey(match.id, 'OU', 'U')}
+            odds={match.ou.under}
+            label={`U${match.ou.line}`}
+            live={Boolean(match.live)}
+            ariaLabel={`${event}: Under ${match.ou.line}`}
+            className="hidden whitespace-nowrap sm:flex"
+          />
+        </>
       )}
     </div>
   )
