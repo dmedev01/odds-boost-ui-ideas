@@ -13,7 +13,7 @@ import {
   type StoredLeg,
 } from '@/components/account/sports-ticket-details'
 import { SeeDetailsLink, TicketSheet } from '@/components/account/ticket-sheet'
-import { CrashDetails, CrashSummary, isCrashRound, type CrashRound } from '@/components/account/virtual-ticket-details'
+import { CrashDetails, CrashSummary, isCrashRound } from '@/components/account/virtual-ticket-details'
 import type { ReactNode } from 'react'
 
 const PRODUCT_LABEL: Record<string, string> = {
@@ -31,15 +31,6 @@ const STATUS_PILL: Record<string, string> = {
 }
 
 const PREVIEW_LEGS = 4
-
-/** Virtuals cards name the game and round(s) played, so players can tell tickets apart. */
-function virtualGameLine(product: string, legs: StoredLeg[], crash: CrashRound | null): string | null {
-  if (product !== 'virtual') return null
-  if (crash) return `Game: ${crash.game} · Round ${crash.roundId}`
-  const rounds = [...new Set(legs.map((l) => l.round).filter(Boolean))]
-  if (rounds.length === 0) return null
-  return `${rounds.length > 1 ? 'Rounds' : 'Round'} ${rounds.join(', ')}`
-}
 
 export function BetHistory({
   bets,
@@ -142,7 +133,6 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
   )
 
   const hiddenLegs = legs.length - PREVIEW_LEGS
-  const gameLine = virtualGameLine(b.product, legs, crash)
 
   return (
     <li className="flex flex-col gap-3 rounded-xl bg-surface p-4">
@@ -153,8 +143,6 @@ function TicketCard({ bet: b, jackpotResults }: { bet: BetRow; jackpotResults?: 
         </span>
         <StatusPill status={b.status} />
       </div>
-
-      {gameLine && <p className="-mt-2 truncate text-xs text-muted-foreground">{gameLine}</p>}
 
       {crash ? (
         <CrashSummary round={crash} />
