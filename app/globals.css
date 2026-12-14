@@ -322,3 +322,70 @@ html {
     transition: none;
   }
 }
+
+/*
+ * Sign-up form design review: brand × theme skins scoped to the preview, so the
+ * site's own theme setting doesn't change what's being reviewed.
+ * --link is the colour for text links and small accents on surfaces.
+ * PrimeBet values are placeholders until the brand palette is supplied.
+ */
+.signup-skin[data-skin='wandabet'][data-scheme='dark'] {
+  color-scheme: dark;
+  --background: #14112f;
+  --foreground: #ffffff;
+  --surface: #1e1a45;
+  --surface-2: #272257;
+  --primary: #ff7a29;
+  --primary-foreground: #14112f;
+  --muted-foreground: #aba6d6;
+  --border: #3a3480;
+  --destructive: #ff6b5e;
+  --success: #12c454;
+  --ring: #ff7a29;
+  --link: #ff7a29;
+}
+.signup-skin[data-skin='wandabet'][data-scheme='light'] {
+  color-scheme: light;
+  --background: #f5f4fb;
+  --foreground: #14112f;
+  --surface: #ffffff;
+  --surface-2: #f3f2fa;
+  --primary: #ff7a29;
+  --primary-foreground: #14112f;
+  --muted-foreground: #5e5a7a;
+  --border: #cfcae6;
+  --destructive: #c4281c;
+  --success: #15803d;
+  --ring: #5b4fa8;
+  --link: #b13a0c;
+}
+.signup-skin[data-skin='primebet'][data-scheme='dark'] {
+  color-scheme: dark;
+  --background: #0f1012;
+  --foreground: #ffffff;
+  --surface: #1a1b1f;
+  --surface-2: #24262b;
+  --primary: #ffc61a;
+  --primary-foreground: #111111;
+  --muted-foreground: #a6a8b0;
+  --border: #34363d;
+  --destructive: #ff6b5e;
+  --success: #2fc46b;
+  --ring: #ffc61a;
+  --link: #ffc61a;
+}
+.signup-skin[data-skin='primebet'][data-scheme='light'] {
+  color-scheme: light;
+  --background: #f4f4f1;
+  --foreground: #111111;
+  --surface: #ffffff;
+  --surface-2: #f5f5f2;
+  --primary: #ffc61a;
+  --primary-foreground: #111111;
+  --muted-foreground: #5c5d63;
+  --border: #d6d6cf;
+  --destructive: #c4281c;
+  --success: #15803d;
+  --ring: #111111;
+  --link: #7a5a00;
+}
