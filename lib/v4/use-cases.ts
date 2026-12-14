@@ -105,6 +105,7 @@ export const USE_CASE_MODULES: UseCaseModule[] = [
     ['UC-ACC-002', 'Self-excluded user tries to log in', '/system-states?state=self-excluded', 'new'],
     ['UC-ACC-003', 'Quick signup with OTP', '/signup/quick', 'new'],
     ['UC-ACC-004', 'Full signup', '/signup/full', 'new'],
+    ['UC-ACC-003b', 'Quick signup, brand-configured fields', '/signup/configurable', 'new'],
     ['UC-ACC-005', 'Activate an existing account', '/activate', 'new'],
     ['UC-ACC-006', 'Forgot password', '/forgot-password', 'new'],
     ['UC-ACC-007', 'Change password', '/account/password', 'new'],
