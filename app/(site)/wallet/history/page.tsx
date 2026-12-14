@@ -25,10 +25,13 @@ const TX: { day: string; time: string; ref: string; type: 'Deposit' | 'Withdrawa
 ]
 
 const STATEMENT: { day: string; time: string; label: string; detail: string; kind: 'deposit' | 'withdrawal' | 'bet' | 'win'; amount: number; balance: number }[] = [
-  { day: 'Today', time: '14:38', label: 'Deposit', detail: 'MTN Mobile Money', kind: 'deposit', amount: 5000, balance: 12450 },
-  { day: 'Today', time: '13:05', label: 'Bet won', detail: 'Ticket 7G2KQ', kind: 'win', amount: 8320, balance: 7450 },
-  { day: 'Today', time: '12:10', label: 'Withdrawal', detail: 'Orange Money', kind: 'withdrawal', amount: -5000, balance: -870 },
-  { day: 'Today', time: '11:47', label: 'Bet placed', detail: 'Ticket 7G2KQ', kind: 'bet', amount: -2000, balance: 4130 },
+  { day: 'Today', time: '14:38', label: 'Deposit', detail: 'MTN Mobile Money', kind: 'deposit', amount: 5000, balance: 17170 },
+  { day: 'Today', time: '13:05', label: 'Bet won', detail: 'Sports · Multiple (3) · Ticket 7G2KQ', kind: 'win', amount: 8320, balance: 12170 },
+  { day: 'Today', time: '12:47', label: 'Bet placed', detail: 'Virtuals · Aviator (Spribe) · Round 3 918 233', kind: 'bet', amount: -500, balance: 3850 },
+  { day: 'Today', time: '12:42', label: 'Cashed out at 2.35×', detail: 'Virtuals · Aviator (Spribe) · Round 3 918 204', kind: 'win', amount: 2350, balance: 4350 },
+  { day: 'Today', time: '12:41', label: 'Bet placed', detail: 'Virtuals · Aviator (Spribe) · Round 3 918 204', kind: 'bet', amount: -1000, balance: 2000 },
+  { day: 'Today', time: '12:10', label: 'Withdrawal', detail: 'Orange Money', kind: 'withdrawal', amount: -5000, balance: 3000 },
+  { day: 'Today', time: '11:47', label: 'Bet placed', detail: 'Sports · Multiple (3) · Ticket 7G2KQ', kind: 'bet', amount: -2000, balance: 8000 },
 ]
 
 const STATUS_CLS: Record<TxStatus, string> = {
