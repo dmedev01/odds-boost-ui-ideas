@@ -248,6 +248,38 @@ html {
 .odds-flash-down {
   animation: odds-flash-down 1.6s ease-out;
 }
+/* Selected buttons keep their selection fill; movement shows as an inner ring instead. */
+@keyframes odds-ring-up {
+  from {
+    box-shadow: inset 0 0 0 2px var(--success);
+  }
+  to {
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+@keyframes odds-ring-down {
+  from {
+    box-shadow: inset 0 0 0 2px var(--destructive);
+  }
+  to {
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+.odds-ring-up {
+  animation: odds-ring-up 1.6s ease-out;
+}
+.odds-ring-down {
+  animation: odds-ring-down 1.6s ease-out;
+}
+/* Same 1.6s hold, no fade. */
+@media (prefers-reduced-motion: reduce) {
+  .odds-flash-up,
+  .odds-flash-down,
+  .odds-ring-up,
+  .odds-ring-down {
+    animation-timing-function: steps(1, end);
+  }
+}
 .live-bar {
   transition: width 1.2s ease-in-out;
 }

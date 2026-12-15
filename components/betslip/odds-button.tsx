@@ -49,13 +49,26 @@ export function OddsButton({
       aria-label={`${ariaLabel} at ${formatOdds(current)}`}
       onClick={() => toggle(selectionKey)}
       className={cn(
-        'relative flex min-h-10 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-md px-2 py-1 text-sm font-extrabold transition-colors',
+        'relative isolate flex min-h-10 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-md px-2 py-1 text-sm font-extrabold transition-colors',
         boosted && 'pr-4',
         stacked && label && 'flex-col items-start justify-center gap-0.5 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-1.5 sm:py-1',
         active ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-foreground hover:bg-accent',
         className,
       )}
     >
+      {direction && (
+        // Keyed by price so each real change restarts the flash; sits under the content, over the button background.
+        <span
+          key={`${current}-flash`}
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute inset-0 -z-10 rounded-[inherit]',
+            active
+              ? direction === 'up' ? 'odds-ring-up' : 'odds-ring-down'
+              : direction === 'up' ? 'odds-flash-up' : 'odds-flash-down',
+          )}
+        />
+      )}
       {boosted && (
         <span
           aria-hidden="true"
@@ -85,19 +98,15 @@ export function OddsButton({
             {formatOdds(was)}
           </span>
         )}
-        {direction && !active && (
-          <span key={`${current}-arrow`} aria-hidden="true" className={direction === 'up' ? 'text-success' : 'text-destructive'}>
+        {direction && (
+          <span
+            aria-hidden="true"
+            className={active ? 'text-primary-foreground' : direction === 'up' ? 'text-success' : 'text-destructive'}
+          >
             {direction === 'up' ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
           </span>
         )}
-        <span
-          key={current}
-          className={cn(
-            'rounded px-0.5',
-            boosted && !active && 'text-boost',
-            direction && !active && (direction === 'up' ? 'odds-flash-up' : 'odds-flash-down'),
-          )}
-        >
+        <span className={cn('px-0.5', boosted && !active && 'text-boost')}>
           {formatOdds(current)}
         </span>
       </span>

@@ -21,12 +21,28 @@ function MatchContext({ match }: { match: Match }) {
   )
 }
 
+/** Day over time, each on one line, so the column is only as wide as its longest line. */
+function Kickoff({ match }: { match: Match }) {
+  const split = match.kickoff.lastIndexOf(' ')
+  const day = split > 0 ? match.kickoff.slice(0, split) : ''
+  const time = match.kickoff.slice(split + 1)
+  return (
+    <time
+      dateTime={new Date(match.startsAt).toISOString()}
+      className="flex flex-col whitespace-nowrap text-xs font-bold leading-tight text-muted-foreground"
+    >
+      {day && <span>{day}</span>}
+      <span>{time}</span>
+    </time>
+  )
+}
+
 function MarketsLink({ match }: { match: Match }) {
   return (
     <Link
       href={`/event/${match.id}`}
       aria-label={`All ${match.markets} markets for ${match.home} vs ${match.away}`}
-      className="flex min-h-9 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-xs font-bold text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+      className="-mx-1.5 flex min-h-9 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-xs font-bold text-muted-foreground hover:bg-surface-2 hover:text-foreground"
     >
       +{match.markets}
       <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -38,7 +54,7 @@ function OddsCells({ match }: { match: Match }) {
   const picks = (['1', 'X', '2'] as const).filter((p) => match.odds[p] !== undefined)
   const event = `${match.home} vs ${match.away}`
   return (
-    <div className="flex gap-1.5 md:w-[440px]">
+    <div className="flex gap-1.5 md:w-[440px] md:min-w-0 md:shrink">
       {picks.map((p) => {
         const boost = boostFor(match.id, p)
         const pickName = p === '1' ? match.home : p === '2' ? match.away : 'Draw'
@@ -120,12 +136,12 @@ export async function MatchRow({ match, showContext = true }: { match: Match; sh
 
   return (
     <li className={rowClass}>
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="w-14 shrink-0 text-xs font-bold leading-tight text-muted-foreground">{match.kickoff}</div>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm font-bold">
+      <div className="grid min-w-0 flex-1 grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-3 md:min-w-56">
+        <Kickoff match={match} />
+        <div className="flex min-w-0 flex-col gap-0.5 text-sm font-bold">
           <Link href={eventHref} className="flex flex-col gap-0.5 hover:text-primary">
-            <span className="truncate">{match.home}</span>
-            <span className="truncate">{match.away}</span>
+            <span className="text-pretty break-words">{match.home}</span>
+            <span className="text-pretty break-words">{match.away}</span>
           </Link>
           {showContext && <MatchContext match={match} />}
         </div>
