@@ -4,6 +4,7 @@ import { Scoreboard, type ScoreboardLabels } from '@/components/live/live-score'
 import { MomentumBar } from '@/components/live/momentum-bar'
 import { Flag } from '@/components/sports/flag'
 import { SportIcon } from '@/components/sports/sport-icon'
+import { TeamBadge } from '@/components/sports/team-badge'
 import { COUNTRY_CODES } from '@/lib/data/flags'
 import { scoreStyle } from '@/lib/data/score-style'
 import type { Match } from '@/lib/data/sports'
@@ -49,9 +50,9 @@ export function EventHeader({
         {match.home} vs {match.away}
       </h1>
       <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3">
-        <div className="flex min-w-0 flex-col items-start gap-1.5">
-          <Flag code={match.flags[0]} className="h-4 w-6" />
-          <p className="text-pretty text-base font-extrabold leading-tight md:text-xl">{match.home}</p>
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <TeamBadge team={match.home} size="lg" />
+          <p className="text-pretty break-words text-base font-extrabold leading-tight md:text-xl">{match.home}</p>
         </div>
         <div className="flex flex-col items-center gap-0.5 pt-1 text-center">
           {match.live ? (
@@ -69,9 +70,9 @@ export function EventHeader({
             <span className="rounded-md bg-surface-2 px-2.5 py-1 text-xs font-bold">{match.kickoff}</span>
           )}
         </div>
-        <div className="flex min-w-0 flex-col items-end gap-1.5">
-          <Flag code={match.flags[1]} className="h-4 w-6" />
-          <p className="text-pretty text-right text-base font-extrabold leading-tight md:text-xl">{match.away}</p>
+        <div className="flex min-w-0 flex-col items-end gap-2">
+          <TeamBadge team={match.away} size="lg" />
+          <p className="text-pretty break-words text-right text-base font-extrabold leading-tight md:text-xl">{match.away}</p>
         </div>
       </div>
 

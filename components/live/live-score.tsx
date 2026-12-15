@@ -1,4 +1,4 @@
-import { Flag } from '@/components/sports/flag'
+import { TeamBadge } from '@/components/sports/team-badge'
 import { periodLabel, scoreStyle, scoreSummary } from '@/lib/data/score-style'
 import type { Match } from '@/lib/data/sports'
 import { cn } from '@/lib/utils'
@@ -97,7 +97,7 @@ export function Scoreboard({ match, labels }: { match: Match; labels: Scoreboard
           <tr key={side} className="border-t border-border">
             <th scope="row" className="py-1.5 text-left font-bold">
               <span className="flex min-w-0 items-center gap-1.5">
-                <Flag code={match.flags[side]} />
+                <TeamBadge team={side === 0 ? match.home : match.away} />
                 <span className="truncate">{names[side]}</span>
                 {live.serving === (side === 0 ? 'home' : 'away') && <ServeDot label={labels.serving} />}
               </span>

@@ -76,6 +76,7 @@ export const USE_CASE_MODULES: UseCaseModule[] = [
     ['UC-SPT-008', 'Favourite a match', '/favourites', 'new'],
     ['UC-SPT-009', 'View results', '/results', 'new'],
     ['UC-SPT-010', 'Browse a flagship tournament', '/tournament/flagship', 'new'],
+    ['UC-SPT-011', 'Review event display fixes: team crests, row columns, live odds', '/review/event-display', 'new'],
     ['UC-SPT-011', 'Suspended odds', '/event/live?state=bet-stop', 'new'],
     ['UC-SPT-012', 'Odds movement indicator', '/sports', 'existing'],
   ]),
