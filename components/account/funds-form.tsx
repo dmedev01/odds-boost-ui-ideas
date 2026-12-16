@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { moveFunds } from '@/app/actions/wallet'
 import { Button } from '@/components/ui/button'
+import { useI18n } from '@/components/i18n/i18n-provider'
+import { useActionPaused } from '@/components/site/maintenance-provider'
 import { cn } from '@/lib/utils'
 
 const METHODS = [
@@ -20,6 +22,10 @@ export function FundsForm({ initial = 'deposit' }: { initial?: 'deposit' | 'with
   const [amount, setAmount] = useState('5000')
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
   const [pending, startTransition] = useTransition()
+  const { t } = useI18n()
+  const depositPaused = useActionPaused('deposit')
+  const withdrawPaused = useActionPaused('withdraw')
+  const paused = direction === 'deposit' ? depositPaused : withdrawPaused
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -108,8 +114,8 @@ export function FundsForm({ initial = 'deposit' }: { initial?: 'deposit' | 'with
           {status.text}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11 font-extrabold capitalize" disabled={pending}>
-        {pending ? 'Processing…' : direction}
+      <Button type="submit" size="lg" className="h-11 font-extrabold capitalize" disabled={pending || paused}>
+        {paused ? t('maint.funds') : pending ? 'Processing…' : direction}
       </Button>
       <p className="text-xs text-muted-foreground">Demo wallet: no real money moves. Connect a payment provider for production.</p>
     </form>

@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { getUserId } from '@/lib/session'
 import { credit, debit, ensureWallet, InsufficientFundsError } from '@/lib/wallet'
 import type { ActionResult } from './bets'
+import { maintenanceError } from '@/lib/maintenance'
 
 const METHODS: Record<string, string> = {
   mtn: 'MTN Mobile Money',
@@ -28,6 +29,8 @@ export async function moveFunds(input: {
     return { ok: false, error: 'Enter a 9-digit Cameroon mobile number starting with 6.' }
   }
   if (direction !== 'deposit' && direction !== 'withdraw') return { ok: false, error: 'Invalid request.' }
+  const paused = maintenanceError(direction)
+  if (paused) return { ok: false, error: paused }
   if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 500 || amount > 500_000) {
     return { ok: false, error: 'Amount must be between 500 and 500 000 FCFA.' }
   }

@@ -3,18 +3,18 @@
 import { Wrench, X } from 'lucide-react'
 import { useState } from 'react'
 import { useI18n } from '@/components/i18n/i18n-provider'
-import type { MaintenanceWindow } from '@/lib/maintenance'
+import { pausedActions, type Maintenance } from '@/lib/maintenance'
 import { cn } from '@/lib/utils'
 
 const TZ = 'Africa/Douala'
 
 /** Site-wide strip under the header. Upcoming windows can be hidden for the visit; an active one stays. */
 export function MaintenanceNotice({
-  window: w,
+  maintenance: w,
   phase,
   className,
 }: {
-  window: MaintenanceWindow
+  maintenance: Maintenance
   phase: 'upcoming' | 'active'
   className?: string
 }) {
@@ -26,6 +26,12 @@ export function MaintenanceNotice({
   const time = new Intl.DateTimeFormat(tag, { timeZone: TZ, hour: '2-digit', minute: '2-digit' })
   const day = new Intl.DateTimeFormat(tag, { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }).format(w.start)
   const active = phase === 'active'
+  const paused = new Intl.ListFormat(tag, { type: 'conjunction' }).format(
+    pausedActions(w).map((a) => t(`maint.action.${a}`)),
+  )
+  const when = active
+    ? t('maint.until', { end: time.format(w.end) })
+    : t('maint.when', { day: day.charAt(0).toUpperCase() + day.slice(1), start: time.format(w.start), end: time.format(w.end) })
 
   return (
     <div
@@ -37,13 +43,8 @@ export function MaintenanceNotice({
         <p className="min-w-0 flex-1 text-pretty text-sm leading-relaxed">
           <strong className="font-bold">{t(active ? 'maint.activeTitle' : 'maint.upcomingTitle')}. </strong>
           <span className="text-muted-foreground">
-            {active
-              ? t('maint.activeBody', { end: time.format(w.end) })
-              : t('maint.upcomingBody', {
-                  day: day.charAt(0).toUpperCase() + day.slice(1),
-                  start: time.format(w.start),
-                  end: time.format(w.end),
-                })}
+            {when} {paused && `${t('maint.paused', { list: paused })} `}
+            {t('maint.safe')}
           </span>
         </p>
         {!active && (
