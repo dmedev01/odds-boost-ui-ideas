@@ -13,7 +13,8 @@ import { isProductEnabled } from '@/lib/site-config'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { MaintenanceNotice } from '@/components/site/maintenance-notice'
-import { getMaintenanceWindow, maintenancePhase } from '@/lib/maintenance'
+import { MaintenanceProvider } from '@/components/site/maintenance-provider'
+import { getMaintenance, maintenancePhase } from '@/lib/maintenance'
 import { SidebarSwitch } from '@/components/site/sidebar-switch'
 import { SportsRail, SportsSidebar } from '@/components/site/sports-sidebar'
 import { I18nProvider } from '@/components/i18n/i18n-provider'
@@ -32,12 +33,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     getLocale(),
   ])
   const lite = cookieStore.get(LITE_COOKIE)?.value === '1'
-  const maintenance = getMaintenanceWindow()
+  const maintenance = getMaintenance()
   const maintenancePhaseNow = maintenancePhase(maintenance)
   const ageConfirmed = Boolean(userId) || cookieStore.get(AGE_COOKIE)?.value === String(MIN_AGE)
 
   return (
     <I18nProvider locale={locale}>
+    <MaintenanceProvider value={maintenance}>
     <LiteModeProvider initialLite={lite}>
       <LiveClockProvider initialBucket={currentBucket()}>
         <BetSlipProvider
@@ -51,7 +53,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               balance={wallet ? Number(wallet.balance) : null}
             />
           </Suspense>
-          {maintenance && maintenancePhaseNow && <MaintenanceNotice window={maintenance} phase={maintenancePhaseNow} />}
+          {maintenance && maintenancePhaseNow && <MaintenanceNotice maintenance={maintenance} phase={maintenancePhaseNow} />}
           <div className="mx-auto flex max-w-[1440px] gap-4 px-3 pt-2 pb-4 lg:px-4 lg:pt-4">
             <SidebarSwitch
               full={<SportsSidebar className="hidden w-56 shrink-0 lg:flex" />}
@@ -73,6 +75,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </BetSlipProvider>
       </LiveClockProvider>
     </LiteModeProvider>
+    </MaintenanceProvider>
     </I18nProvider>
   )
 }

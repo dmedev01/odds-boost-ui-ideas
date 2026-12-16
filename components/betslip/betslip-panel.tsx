@@ -13,6 +13,7 @@ import { ACCA_BOOST_MIN_ODDS, accaBoost } from '@/lib/data/sports'
 import { formatMoney, formatOdds, STAKE_MIN } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/components/i18n/i18n-provider'
+import { useActionPaused } from '@/components/site/maintenance-provider'
 import { PayoutRows } from '@/components/money/payout-rows'
 import { BookingCodeInput } from './booking-code-input'
 import { BoostLadder } from './boost-ladder'
@@ -47,6 +48,7 @@ export function BetSlipPanel({
   const { keys, remove, clear, isAuthed, balance, limitStatus } = useBetSlip()
   const router = useRouter()
   const { t } = useI18n()
+  const bettingPaused = useActionPaused('bet')
   const bucket = useLiveBucket()
   const [mode, setMode] = useState<SlipMode>('multi')
   const [systemSize, setSystemSize] = useState(2)
@@ -336,10 +338,14 @@ export function BetSlipPanel({
                 <Button
                   size="lg"
                   onClick={submit}
-                  disabled={pending || stake < STAKE_MIN || overLimit || tooManyTickets}
+                  disabled={bettingPaused || pending || stake < STAKE_MIN || overLimit || tooManyTickets}
                   className="h-11 w-full text-base font-extrabold"
                 >
-                  {pending ? t('slip.placing') : t('slip.place', { amount: formatMoney(totalStake) })}
+                  {bettingPaused
+                    ? t('maint.slip')
+                    : pending
+                      ? t('slip.placing')
+                      : t('slip.place', { amount: formatMoney(totalStake) })}
                 </Button>
               </SlipTopUp>
             )}

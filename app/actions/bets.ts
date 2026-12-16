@@ -13,6 +13,7 @@ import { countLines, JACKPOT, JACKPOT_EVENTS, type JackpotPick } from '@/lib/dat
 import { getHippiqueBetType, getRace } from '@/lib/data/hippique'
 import { getDrawLottery, getInstantGame } from '@/lib/data/lotteries'
 import { STAKE_MAX, STAKE_MIN } from '@/lib/format'
+import { maintenanceError } from '@/lib/maintenance'
 import {
   availableModes,
   buildTickets,
@@ -65,6 +66,8 @@ export async function placeSportsBet(input: {
   systemSize?: number
   seenOdds?: Record<string, number>
 }): Promise<ActionResult<{ count: number }>> {
+  const paused = maintenanceError('bet')
+  if (paused) return { ok: false, error: paused }
   const keys = Array.from(new Set(Array.isArray(input?.keys) ? input.keys : []))
   if (keys.length === 0 || keys.length > 20) return { ok: false, error: 'Add between 1 and 20 selections.' }
   if (!isValidStake(input.stake)) {
@@ -174,6 +177,8 @@ export async function placeSportsBet(input: {
 }
 
 export async function placeJackpot(input: { picks: Record<string, JackpotPick[]> }): Promise<ActionResult<{ lines: number }>> {
+  const paused = maintenanceError('jackpot')
+  if (paused) return { ok: false, error: paused }
   const picks: Record<string, JackpotPick[]> = {}
   for (const event of JACKPOT_EVENTS) {
     const raw = input?.picks?.[event.id]
@@ -215,6 +220,8 @@ export async function placeHippique(input: {
   runners: number[]
   multiplier: number
 }): Promise<ActionResult> {
+  const paused = maintenanceError('hippique')
+  if (paused) return { ok: false, error: paused }
   const race = getRace(input?.raceId)
   const type = getHippiqueBetType(input?.betTypeId)
   if (!race || !type) return { ok: false, error: 'This race or bet type is not available.' }
@@ -256,6 +263,8 @@ export async function placeHippique(input: {
 }
 
 export async function buyDrawTicket(input: { lotteryId: string; numbers: number[]; multiplier: number }): Promise<ActionResult> {
+  const paused = maintenanceError('lottery')
+  if (paused) return { ok: false, error: paused }
   const lottery = getDrawLottery(input?.lotteryId)
   if (!lottery) return { ok: false, error: 'This lottery is not available.' }
   if (!isInt(input.multiplier, 1, 50)) return { ok: false, error: 'Multiplier must be between 1 and 50.' }
@@ -289,6 +298,8 @@ export async function buyDrawTicket(input: { lotteryId: string; numbers: number[
 }
 
 export async function playInstant(input: { gameId: string }): Promise<ActionResult<{ prize: number }>> {
+  const paused = maintenanceError('instantGames')
+  if (paused) return { ok: false, error: paused }
   const game = getInstantGame(input?.gameId)
   if (!game) return { ok: false, error: 'This game is not available.' }
 
