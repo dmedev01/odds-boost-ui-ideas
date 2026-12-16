@@ -1,4 +1,4 @@
-import { TeamBadge } from '@/components/sports/team-badge'
+import { MatchBadges, TeamBadge } from '@/components/sports/team-badge'
 import { periodLabel, scoreStyle, scoreSummary } from '@/lib/data/score-style'
 import type { Match } from '@/lib/data/sports'
 import { cn } from '@/lib/utils'
@@ -92,6 +92,7 @@ export function Scoreboard({ match, labels }: { match: Match; labels: Scoreboard
           </th>
         </tr>
       </thead>
+      <MatchBadges teams={[{ team: match.home }, { team: match.away }]}>
       <tbody>
         {SIDES.map((side) => (
           <tr key={side} className="border-t border-border">
@@ -118,6 +119,7 @@ export function Scoreboard({ match, labels }: { match: Match; labels: Scoreboard
           </tr>
         ))}
       </tbody>
+      </MatchBadges>
     </table>
   )
 }

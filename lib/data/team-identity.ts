@@ -41,6 +41,28 @@ const KITS: Record<string, Kit> = {
   Egypt: { colors: ['#c8102e', '#ffffff'], pattern: 'plain' },
 }
 
+export type IdentityLevel = 'crest' | 'kit' | 'flag' | 'placeholder'
+
+const LEVELS: IdentityLevel[] = ['crest', 'kit', 'flag', 'placeholder']
+
+function hasLevel(identity: TeamIdentity, level: IdentityLevel) {
+  if (level === 'crest') return Boolean(identity.crest)
+  if (level === 'kit') return Boolean(identity.kit)
+  if (level === 'flag') return Boolean(identity.flag)
+  return true
+}
+
+/**
+ * Teams in the same match always show the same kind of mark: the first level, in order of
+ * preference, that every team has. `skipCrest` drops crests when one failed to load.
+ */
+export function sharedIdentityLevel(identities: TeamIdentity[], skipCrest = false): IdentityLevel {
+  return (
+    LEVELS.find((level) => !(skipCrest && level === 'crest') && identities.every((i) => hasLevel(i, level))) ??
+    'placeholder'
+  )
+}
+
 /**
  * Club: crest, then kit, then neutral placeholder.
  * National team: crest, then kit, then flag, then neutral placeholder.

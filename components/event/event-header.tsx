@@ -4,7 +4,7 @@ import { Scoreboard, type ScoreboardLabels } from '@/components/live/live-score'
 import { MomentumBar } from '@/components/live/momentum-bar'
 import { Flag } from '@/components/sports/flag'
 import { SportIcon } from '@/components/sports/sport-icon'
-import { TeamBadge } from '@/components/sports/team-badge'
+import { MatchBadges, TeamBadge } from '@/components/sports/team-badge'
 import { COUNTRY_CODES } from '@/lib/data/flags'
 import { scoreStyle } from '@/lib/data/score-style'
 import type { Match } from '@/lib/data/sports'
@@ -49,6 +49,7 @@ export function EventHeader({
       <h1 className="sr-only">
         {match.home} vs {match.away}
       </h1>
+      <MatchBadges teams={[{ team: match.home }, { team: match.away }]}>
       <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3">
         <div className="flex min-w-0 flex-col items-start gap-2">
           <TeamBadge team={match.home} size="lg" />
@@ -75,6 +76,7 @@ export function EventHeader({
           <p className="text-pretty break-words text-right text-base font-extrabold leading-tight md:text-xl">{match.away}</p>
         </div>
       </div>
+      </MatchBadges>
 
       {style !== 'goals' && <Scoreboard match={match} labels={labels.scoreboard} />}
       {match.live && style !== 'sets' && <MomentumBar matchId={match.id} home={match.home} away={match.away} />}

@@ -4,7 +4,7 @@ import { EventHeader } from '@/components/event/event-header'
 import type { ScoreboardLabels } from '@/components/live/live-score'
 import { OddsMovementDemo } from '@/components/review/odds-movement-demo'
 import { MatchRow } from '@/components/sports/match-row'
-import { TeamBadge } from '@/components/sports/team-badge'
+import { MatchBadges, TeamBadge } from '@/components/sports/team-badge'
 import { MATCHES, type Match } from '@/lib/data/sports'
 
 export const metadata: Metadata = { title: 'Review: event display fixes' }
@@ -48,6 +48,14 @@ const BADGES: { team: string; crest?: string; note: string }[] = [
   { team: 'Denmark', note: 'National team, no kit: flag' },
 ]
 
+const PAIRS: { teams: [{ team: string; crest?: string }, { team: string; crest?: string }]; note: string }[] = [
+  { teams: [{ team: 'Sample Club', crest: '/placeholder-logo.svg' }, { team: 'Other Club', crest: '/placeholder-logo.svg' }], note: 'Both have crests: crests' },
+  { teams: [{ team: 'Galatasaray SK', crest: '/placeholder-logo.svg' }, { team: 'Feyenoord Rotterdam' }], note: 'Only one crest, both have kits: kits for both' },
+  { teams: [{ team: 'Galatasaray SK', crest: '/placeholder-logo.svg' }, { team: 'Feyenoord Rotterdam', crest: '/missing-crest.png' }], note: 'One crest fails to load: both switch to kits' },
+  { teams: [{ team: 'Cameroon' }, { team: 'Denmark' }], note: 'National teams, only one kit, both have flags: flags for both' },
+  { teams: [{ team: 'Galatasaray SK' }, { team: 'Deportivo Morón' }], note: 'One club with nothing known: neutral mark for both' },
+]
+
 const SCOREBOARD = {} as ScoreboardLabels
 
 function Section({ title, note, children }: { title: string; note: string; children: ReactNode }) {
@@ -85,6 +93,31 @@ export default function EventDisplayReviewPage() {
             </li>
           ))}
         </ul>
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-extrabold">Both teams in a match show the same kind of mark</h3>
+          <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+            The first of crest, kit, flag, neutral that both teams have is used for both. If one crest fails to load, both drop to the next level together.
+          </p>
+          <ul className="flex flex-col gap-2">
+            {PAIRS.map((p) => (
+              <li key={p.note} className="flex flex-col gap-2 rounded-xl bg-surface p-3">
+                <MatchBadges teams={p.teams}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <TeamBadge team={p.teams[0].team} crest={p.teams[0].crest} size="lg" />
+                      <span className="text-pretty text-sm font-bold">{p.teams[0].team}</span>
+                    </span>
+                    <span className="flex min-w-0 items-center gap-2 text-right">
+                      <span className="text-pretty text-sm font-bold">{p.teams[1].team}</span>
+                      <TeamBadge team={p.teams[1].team} crest={p.teams[1].crest} size="lg" />
+                    </span>
+                  </div>
+                </MatchBadges>
+                <span className="text-xs leading-relaxed text-muted-foreground">{p.note}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
         <EventHeader
           match={HEADER_MATCH}
           marketCount="145 markets"
