@@ -181,6 +181,7 @@ export function ResultsBrowser({
               <span aria-hidden className="w-8 text-right text-xs font-bold text-muted-foreground">
                 {t('results.ft')}
               </span>
+              <span aria-hidden className="w-5" />
             </div>
             <ul className="flex flex-col divide-y divide-border rounded-xl bg-surface">
               {rows.map((r) => (
