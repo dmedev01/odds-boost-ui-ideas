@@ -24,7 +24,6 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
   const [selectedCode, setSelectedCode] = useState<string | null>(
     () => ticketGames.find((g) => g.code === initialGame)?.code ?? null,
   )
-  const [railOpen, setRailOpen] = useState(selectedCode !== null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const selected = ticketGames.find((g) => g.code === selectedCode) ?? null
 
@@ -39,7 +38,6 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
 
   const selectGame = (game: LotteryGame) => {
     setSelectedCode(game.code)
-    setRailOpen(true)
     if (!window.matchMedia('(min-width: 1280px)').matches) setSheetOpen(true)
   }
   const clearGame = () => {
@@ -170,7 +168,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
           </section>
         )}
       </div>
-      <LotterySlipRail {...slip} expanded={railOpen} onExpandedChange={setRailOpen} />
+      <LotterySlipRail {...slip} />
       <LotterySlipMobile {...slip} open={sheetOpen} onOpenChange={setSheetOpen} />
     </div>
   )

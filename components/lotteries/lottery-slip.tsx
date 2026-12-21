@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect } from 'react'
-import { ChevronsLeft, ChevronsRight, ChevronUp, Ticket, X } from 'lucide-react'
+import { ChevronUp, Ticket, X } from 'lucide-react'
 import { LotteryBuy } from '@/components/lotteries/lottery-buy'
 import { availabilityLabel, priceLabel } from '@/components/lotteries/lottery-tile'
 import { isInstantGame, isLiveGame, NUMBER_RULES, stakeOptions, type LotteryGame } from '@/lib/lottery/games'
@@ -14,45 +14,11 @@ type SlipProps = {
   onClear: () => void
 }
 
-export function LotterySlipRail({
-  expanded,
-  onExpandedChange,
-  ...props
-}: SlipProps & { expanded: boolean; onExpandedChange: (open: boolean) => void }) {
-  if (!expanded) {
-    return (
-      <div className="hidden w-14 shrink-0 xl:block">
-        <div className="sticky top-[116px]">
-          <button
-            type="button"
-            onClick={() => onExpandedChange(true)}
-            aria-expanded={false}
-            aria-label="Open lottery ticket"
-            className="flex w-full flex-col items-center gap-3 rounded-xl bg-brand px-2 py-4 font-extrabold hover:bg-brand/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <Ticket className="size-4" aria-hidden="true" />
-            <span className="rounded-full bg-primary px-2 text-xs leading-5 text-primary-foreground">{props.game ? 1 : 0}</span>
-            <span className="rotate-180 text-sm [writing-mode:vertical-rl]">Lottery ticket</span>
-            <ChevronsLeft className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-    )
-  }
-
+export function LotterySlipRail(props: SlipProps) {
   return (
     <aside aria-label="Lottery ticket" className="hidden w-80 shrink-0 xl:block">
       <div className="sticky top-[116px] overflow-hidden rounded-xl bg-surface ring-1 ring-border">
-        <SlipHeader count={props.game ? 1 : 0}>
-          <button
-            type="button"
-            onClick={() => onExpandedChange(false)}
-            aria-label="Collapse lottery ticket"
-            className="flex size-8 items-center justify-center rounded-md hover:bg-white/10"
-          >
-            <ChevronsRight className="size-4" aria-hidden="true" />
-          </button>
-        </SlipHeader>
+        <SlipHeader count={props.game ? 1 : 0}>{null}</SlipHeader>
         <SlipBody {...props} />
       </div>
     </aside>
