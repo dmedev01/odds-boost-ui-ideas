@@ -5,6 +5,7 @@ import {
   Gift,
   ListChecks,
   Home,
+  LayoutGrid,
   Radio,
   Rocket,
   Target,
@@ -30,6 +31,8 @@ export interface NavItem {
   /** Number shown as a badge on the bottom-bar tab, read out with countLabelKey. */
   count?: number
   countLabelKey?: DictKey
+  /** Opens a dropdown of these pages in the desktop nav and lists them as their own group in the phone menu. */
+  children?: NavItem[]
 }
 
 const HOME: NavItem = { href: '/', labelKey: 'nav.home', icon: Home, match: (p) => p === '/' }
@@ -39,7 +42,21 @@ const BOOSTS: NavItem = { href: '/boosts', labelKey: 'nav.boosts', icon: BoltIco
 const JACKPOT: NavItem = { href: '/jackpot', labelKey: 'nav.jackpot', icon: Trophy }
 const HIPPIQUE: NavItem = { href: '/hippique', labelKey: 'nav.hippique', icon: HorseIcon }
 const VIRTUALS: NavItem = { href: '/virtuals', labelKey: 'nav.virtuals', icon: Rocket }
-const LOTTERIES: NavItem = { href: '/lotteries', labelKey: 'nav.lotteries', icon: Dices }
+const LOTTERY_SUBPAGES = ['/lotteries/rewards', '/lotteries/calendar', '/lotteries/results', '/lotteries/tickets', '/lotteries/how-to-play']
+const LOTTERY_CHILDREN: NavItem[] = [
+  {
+    href: '/lotteries',
+    labelKey: 'nav.lottery.games',
+    icon: LayoutGrid,
+    match: (p) => p === '/lotteries' || (p.startsWith('/lotteries/') && !LOTTERY_SUBPAGES.some((s) => p.startsWith(s))),
+  },
+  { href: '/lotteries/rewards', labelKey: 'nav.lottery.rewards', icon: Trophy },
+  { href: '/lotteries/calendar', labelKey: 'nav.lottery.calendar', icon: CalendarDays },
+  { href: '/lotteries/results', labelKey: 'nav.lottery.results', icon: ListChecks },
+  { href: '/lotteries/tickets', labelKey: 'nav.lottery.tickets', icon: Ticket },
+  { href: '/lotteries/how-to-play', labelKey: 'nav.lottery.howTo', icon: CircleHelp },
+]
+const LOTTERIES: NavItem = { href: '/lotteries', labelKey: 'nav.lottery', icon: Dices, children: LOTTERY_CHILDREN }
 const PROMOTIONS: NavItem = { href: '/promotions', labelKey: 'nav.promotions', icon: Gift }
 const PREDICTION_LEAGUE: NavItem = { href: '/prediction-league', labelKey: 'nav.predictionLeague', icon: Target, isNew: true, shortLabelKey: 'nav.predictionLeagueShort' }
 const MY_BETS: NavItem = { href: '/my-bets', labelKey: 'nav.myBets', icon: Ticket }
@@ -75,7 +92,8 @@ const nonEmpty = (groups: NavGroup[]) => groups.filter((group) => group.items.le
 /** The phone hamburger menu: the same items as the product nav, grouped. */
 export const MENU_GROUPS = nonEmpty([
   { labelKey: 'nav.group.betting', items: enabled([HOME, SPORTS, LIVE, BOOSTS]) },
-  { labelKey: 'nav.group.games', items: enabled([JACKPOT, HIPPIQUE, VIRTUALS, LOTTERIES]) },
+  { labelKey: 'nav.group.games', items: enabled([JACKPOT, HIPPIQUE, VIRTUALS]) },
+  { labelKey: 'nav.lottery', items: isHrefEnabled(LOTTERIES.href) ? LOTTERY_CHILDREN : [] },
   { labelKey: 'nav.group.offers', items: enabled([PROMOTIONS, PREDICTION_LEAGUE]) },
   { labelKey: 'nav.group.help', items: enabled([RESULTS, CALENDAR, HOW_TO]) },
 ])

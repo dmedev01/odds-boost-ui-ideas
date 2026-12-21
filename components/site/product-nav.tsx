@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '@/components/i18n/i18n-provider'
 import { cn } from '@/lib/utils'
@@ -13,6 +13,12 @@ const ITEM_CLASS =
   'relative flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-sm font-bold text-white/80 transition-colors hover:text-white'
 const ACTIVE_CLASS =
   'text-white after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-primary'
+// Theme colours via var(): the light-mode rule for purple panels turns .text-foreground white inside .bg-brand.
+const PANEL_CLASS =
+  'absolute top-full z-50 mt-1 flex flex-col rounded-xl border border-border bg-surface py-1.5 text-[color:var(--foreground)] shadow-xl shadow-black/30'
+const PANEL_LINK_CLASS = 'relative mx-1.5 flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-bold hover:bg-surface-2'
+const PANEL_ACTIVE_CLASS =
+  'bg-surface-2 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r before:bg-primary'
 
 function ItemContent({ item, label }: { item: NavItem; label: string }) {
   const Icon = item.icon
@@ -22,7 +28,31 @@ function ItemContent({ item, label }: { item: NavItem; label: string }) {
       {label}
       {item.labelKey === 'nav.live' && <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />}
       {item.isNew && <NewBadge />}
+      {item.children && <ChevronDown className="size-4" aria-hidden="true" />}
     </>
+  )
+}
+
+function PanelLink({ item, label, active, onSelect }: { item: NavItem; label: string; active: boolean; onSelect: () => void }) {
+  const Icon = item.icon
+  return (
+    <Link
+      href={item.href}
+      onClick={onSelect}
+      aria-current={active ? 'page' : undefined}
+      className={cn(PANEL_LINK_CLASS, active && PANEL_ACTIVE_CLASS)}
+    >
+      <Icon
+        className={cn(
+          'size-4 shrink-0',
+          active || item.labelKey === 'nav.boosts' ? 'text-primary' : 'text-[color:var(--muted-foreground)]',
+        )}
+        aria-hidden="true"
+      />
+      {label}
+      {item.labelKey === 'nav.live' && <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />}
+      {item.isNew && <NewBadge className="ml-0 translate-y-0 px-1.5 py-0.5 text-[10px]" />}
+    </Link>
   )
 }
 
@@ -32,10 +62,9 @@ export function ProductNav() {
   const { t } = useI18n()
   const rowRef = useRef<HTMLDivElement>(null)
   const measureRef = useRef<HTMLUListElement>(null)
-  const moreRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
+  const triggerRefs = useRef(new Map<string, HTMLButtonElement>())
   const [visibleCount, setVisibleCount] = useState(PRODUCT_NAV.length)
-  const [open, setOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState<string | null>(null)
   const menuId = useId()
 
   // Measures every item off-screen and shows as many as fit; the rest go under "More".
@@ -64,18 +93,19 @@ export function ProductNav() {
   }, [])
 
   useEffect(() => {
-    setOpen(false)
+    setOpenMenu(null)
   }, [pathname, search])
 
   useEffect(() => {
-    if (!open) return
+    if (!openMenu) return
     const onPointerDown = (e: PointerEvent) => {
-      if (!moreRef.current?.contains(e.target as Node)) setOpen(false)
+      const trigger = triggerRefs.current.get(openMenu)
+      if (!trigger?.parentElement?.contains(e.target as Node)) setOpenMenu(null)
     }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      setOpen(false)
-      buttonRef.current?.focus()
+      triggerRefs.current.get(openMenu)?.focus()
+      setOpenMenu(null)
     }
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
@@ -83,25 +113,61 @@ export function ProductNav() {
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [open])
+  }, [openMenu])
+
+  const close = () => setOpenMenu(null)
+  const toggle = (key: string) => setOpenMenu((current) => (current === key ? null : key))
+  const setTrigger = (key: string) => (el: HTMLButtonElement | null) => {
+    if (el) triggerRefs.current.set(key, el)
+    else triggerRefs.current.delete(key)
+  }
 
   const visible = PRODUCT_NAV.slice(0, visibleCount)
   const overflow = PRODUCT_NAV.slice(visibleCount)
   const overflowActive = overflow.some((item) => isActive(item, pathname, search))
+  const moreKey = 'more'
 
   return (
     <nav aria-label="Products" className="mx-auto max-w-[1440px] px-1 lg:px-2">
       <div ref={rowRef} className="relative flex">
-        <ul className="flex min-w-0 overflow-hidden">
+        <ul className="flex min-w-0">
           {visible.map((item) => {
             const active = isActive(item, pathname, search)
+            if (item.children) {
+              const open = openMenu === item.href
+              const panelId = `${menuId}-${item.href}`
+              return (
+                <li key={item.href} className="relative shrink-0">
+                  <button
+                    ref={setTrigger(item.href)}
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={() => toggle(item.href)}
+                    className={cn(ITEM_CLASS, open && 'text-white', active && ACTIVE_CLASS, '[&>svg:last-child]:transition-transform', open && '[&>svg:last-child]:rotate-180')}
+                  >
+                    <ItemContent item={item} label={t(item.labelKey)} />
+                  </button>
+                  {open && (
+                    <ul id={panelId} className={cn(PANEL_CLASS, 'left-0 w-64')}>
+                      {item.children.map((child) => (
+                        <li key={child.href}>
+                          <PanelLink
+                            item={child}
+                            label={t(child.labelKey)}
+                            active={isActive(child, pathname, search)}
+                            onSelect={close}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              )
+            }
             return (
               <li key={item.href} className="shrink-0">
-                <Link
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(ITEM_CLASS, active && ACTIVE_CLASS)}
-                >
+                <Link href={item.href} aria-current={active ? 'page' : undefined} className={cn(ITEM_CLASS, active && ACTIVE_CLASS)}>
                   <ItemContent item={item} label={t(item.labelKey)} />
                 </Link>
               </li>
@@ -110,55 +176,46 @@ export function ProductNav() {
         </ul>
 
         {overflow.length > 0 && (
-          <div ref={moreRef} className="relative shrink-0">
+          <div className="relative shrink-0">
             <button
-              ref={buttonRef}
+              ref={setTrigger(moreKey)}
               type="button"
-              aria-expanded={open}
-              aria-controls={menuId}
-              onClick={() => setOpen((o) => !o)}
-              className={cn(ITEM_CLASS, (open || overflowActive) && 'text-white', overflowActive && ACTIVE_CLASS)}
+              aria-expanded={openMenu === moreKey}
+              aria-controls={`${menuId}-more`}
+              onClick={() => toggle(moreKey)}
+              className={cn(ITEM_CLASS, (openMenu === moreKey || overflowActive) && 'text-white', overflowActive && ACTIVE_CLASS)}
             >
               {t('nav.more')}
-              <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
+              <ChevronDown className={cn('size-4 transition-transform', openMenu === moreKey && 'rotate-180')} aria-hidden="true" />
             </button>
-            {/* Theme colours via var(): the light-mode rule for purple panels turns .text-foreground white inside .bg-brand. */}
-            {open && (
-              <ul
-                id={menuId}
-                className="absolute right-0 top-full z-50 mt-1 flex w-64 flex-col rounded-xl border border-border bg-surface py-1.5 text-[color:var(--foreground)] shadow-xl shadow-black/30"
-              >
-                {overflow.map((item) => {
-                  const active = isActive(item, pathname, search)
-                  const Icon = item.icon
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={active ? 'page' : undefined}
-                        className={cn(
-                          'relative mx-1.5 flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-bold hover:bg-surface-2',
-                          active &&
-                            'bg-surface-2 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r before:bg-primary',
-                        )}
-                      >
-                        <Icon
-                          className={cn(
-                            'size-4 shrink-0',
-                            item.labelKey === 'nav.boosts' ? 'text-primary' : 'text-[color:var(--muted-foreground)]',
-                          )}
-                          aria-hidden="true"
-                        />
+            {openMenu === moreKey && (
+              <ul id={`${menuId}-more`} className={cn(PANEL_CLASS, 'right-0 max-h-[70vh] w-64 overflow-y-auto')}>
+                {overflow.map((item) =>
+                  item.children ? (
+                    <li key={item.href} className="flex flex-col">
+                      <span className="flex items-center gap-1 px-4.5 pb-1 pt-2.5 text-xs font-extrabold uppercase tracking-wider text-[color:var(--muted-foreground)]">
                         {t(item.labelKey)}
-                        {item.labelKey === 'nav.live' && (
-                          <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />
-                        )}
-                        {item.isNew && <NewBadge className="ml-0 translate-y-0 px-1.5 py-0.5 text-[10px]" />}
-                      </Link>
+                        <ChevronRight className="size-3" aria-hidden="true" />
+                      </span>
+                      <ul className="flex flex-col">
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <PanelLink
+                              item={child}
+                              label={t(child.labelKey)}
+                              active={isActive(child, pathname, search)}
+                              onSelect={close}
+                            />
+                          </li>
+                        ))}
+                      </ul>
                     </li>
-                  )
-                })}
+                  ) : (
+                    <li key={item.href}>
+                      <PanelLink item={item} label={t(item.labelKey)} active={isActive(item, pathname, search)} onSelect={close} />
+                    </li>
+                  ),
+                )}
               </ul>
             )}
           </div>
