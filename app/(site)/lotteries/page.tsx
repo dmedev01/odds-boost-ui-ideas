@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LotteryLobby } from '@/components/lotteries/lottery-lobby'
+import { LotteryTabs } from '@/components/lotteries/lottery-tabs'
 import { PromoSlot } from '@/components/site/promo-slot'
 import { getLotteryGames } from '@/lib/lottery/catalogue'
 import { LOTTERY_GROUPS, type LotteryGroup } from '@/lib/lottery/games'
@@ -16,7 +17,7 @@ export default async function LotteriesPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-black">Lotteries</h1>
+      <LotteryTabs active="games" />
       {catalogue.ok ? (
         <LotteryLobby games={catalogue.games} initialGroup={type as LotteryGroup | null} initialQuery={query} />
       ) : (

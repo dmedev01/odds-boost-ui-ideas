@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ExternalLink, Mail, ShieldCheck } from 'lucide-react'
+import { ExternalLink, Mail, MessageCircle, Phone, ShieldCheck } from 'lucide-react'
 import { MIN_AGE } from '@/lib/age'
 import type { DictKey } from '@/lib/i18n/dictionaries'
 import { getT } from '@/lib/i18n/server'
@@ -9,6 +9,15 @@ import { cn } from '@/lib/utils'
 import { Logo } from './logo'
 
 const CONTACT_EMAIL = 'contact@wandabet.cm'
+// Set per brand on the server, e.g. SUPPORT_PHONE="+237 6 99 00 00 00". Unset numbers are not shown.
+const CONTACT_PHONE = process.env.SUPPORT_PHONE?.trim() || null
+const CONTACT_WHATSAPP = process.env.SUPPORT_WHATSAPP?.trim() || null
+
+const digits = (number: string, keepPlus = false) =>
+  (keepPlus && number.trim().startsWith('+') ? '+' : '') + number.replace(/\D/g, '')
+
+const contactClass =
+  'flex min-h-10 w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground'
 const LICENCE_NUMBER = '002480'
 
 type FooterGroup = {
@@ -122,15 +131,42 @@ export async function SiteFooter() {
                 ))}
               </ul>
             </div>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="flex min-h-10 w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Mail className="size-4 shrink-0" aria-hidden />
-              <span>
-                {t('footer.emailUs')}: <span className="font-bold text-foreground">{CONTACT_EMAIL}</span>
-              </span>
-            </a>
+            <ul className="flex flex-col">
+              {CONTACT_PHONE && (
+                <li>
+                  <a href={`tel:${digits(CONTACT_PHONE, true)}`} className={contactClass}>
+                    <Phone className="size-4 shrink-0" aria-hidden />
+                    <span>
+                      {t('footer.callUs')}: <span className="font-bold text-foreground">{CONTACT_PHONE}</span>
+                    </span>
+                  </a>
+                </li>
+              )}
+              {CONTACT_WHATSAPP && (
+                <li>
+                  <a
+                    href={`https://wa.me/${digits(CONTACT_WHATSAPP)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={contactClass}
+                  >
+                    <MessageCircle className="size-4 shrink-0" aria-hidden />
+                    <span>
+                      WhatsApp: <span className="font-bold text-foreground">{CONTACT_WHATSAPP}</span>
+                      <span className="sr-only"> {t('footer.newTab')}</span>
+                    </span>
+                  </a>
+                </li>
+              )}
+              <li>
+                <a href={`mailto:${CONTACT_EMAIL}`} className={contactClass}>
+                  <Mail className="size-4 shrink-0" aria-hidden />
+                  <span>
+                    {t('footer.emailUs')}: <span className="font-bold text-foreground">{CONTACT_EMAIL}</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
           </div>
 
           {GROUPS.map((group) => (
