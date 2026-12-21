@@ -25,6 +25,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
     () => ticketGames.find((g) => g.code === initialGame)?.code ?? null,
   )
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [railOpen, setRailOpen] = useState(selectedCode !== null)
   const selected = ticketGames.find((g) => g.code === selectedCode) ?? null
 
   useEffect(() => {
@@ -38,11 +39,13 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
 
   const selectGame = (game: LotteryGame) => {
     setSelectedCode(game.code)
+    setRailOpen(true)
     if (!window.matchMedia('(min-width: 1280px)').matches) setSheetOpen(true)
   }
   const clearGame = () => {
     setSelectedCode(null)
     setSheetOpen(false)
+    setRailOpen(false)
   }
   const slip = { game: selected, loggedIn, testService, onClear: clearGame }
 
@@ -151,7 +154,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
               </header>
               <ul
                 className={cn(
-                  'gap-3 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]',
+                  'gap-3 lg:grid lg:grid-cols-2 xl:grid-cols-3',
                   group
                     ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
                     : '-mx-3 flex snap-x snap-mandatory scroll-px-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0',
@@ -191,7 +194,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
           </section>
         )}
       </div>
-      <LotterySlipRail {...slip} />
+      <LotterySlipRail {...slip} open={railOpen} onOpenChange={setRailOpen} />
       <LotterySlipMobile {...slip} open={sheetOpen} onOpenChange={setSheetOpen} />
     </div>
   )
