@@ -9,9 +9,21 @@ import { cn } from '@/lib/utils'
 import { Logo } from './logo'
 
 const CONTACT_EMAIL = 'contact@wandabet.cm'
-// Set per brand on the server, e.g. SUPPORT_PHONE="+237 6 99 00 00 00". Unset numbers are not shown.
-const CONTACT_PHONE = process.env.SUPPORT_PHONE?.trim() || null
-const CONTACT_WHATSAPP = process.env.SUPPORT_WHATSAPP?.trim() || null
+// Placeholder test numbers until the real ones arrive. Override per brand with SUPPORT_PHONE / SUPPORT_WHATSAPP.
+const CONTACT_PHONE = process.env.SUPPORT_PHONE?.trim() || '+237 600 00 00 00'
+const CONTACT_WHATSAPP = process.env.SUPPORT_WHATSAPP?.trim() || '+237 600 00 00 01'
+
+// Placeholder profiles until each brand sends its own. Override with SOCIAL_<NAME>; set it to "off" to hide that network.
+const SOCIAL_LINKS = [
+  { key: 'LINKEDIN', label: 'LinkedIn', icon: 'linkedin', fallback: 'https://www.linkedin.com/company/wandabet' },
+  { key: 'FACEBOOK', label: 'Facebook', icon: 'facebook', fallback: 'https://www.facebook.com/wandabet' },
+  { key: 'INSTAGRAM', label: 'Instagram', icon: 'instagram', fallback: 'https://www.instagram.com/wandabet' },
+  { key: 'TIKTOK', label: 'TikTok', icon: 'tiktok', fallback: 'https://www.tiktok.com/@wandabet' },
+  { key: 'X', label: 'X', icon: 'x', fallback: 'https://x.com/wandabet' },
+  { key: 'TELEGRAM', label: 'Telegram', icon: 'telegram', fallback: 'https://t.me/wandabet' },
+]
+  .map(({ key, fallback, ...rest }) => ({ ...rest, href: process.env[`SOCIAL_${key}`]?.trim() || fallback }))
+  .filter((link) => link.href !== 'off' && /^https:\/\//.test(link.href))
 
 const digits = (number: string, keepPlus = false) =>
   (keepPlus && number.trim().startsWith('+') ? '+' : '') + number.replace(/\D/g, '')
@@ -167,6 +179,32 @@ export async function SiteFooter() {
                 </a>
               </li>
             </ul>
+            {SOCIAL_LINKS.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-extrabold">{t('footer.followUs')}</p>
+                <ul className="flex flex-wrap gap-2">
+                  {SOCIAL_LINKS.map((link) => (
+                    <li key={link.icon}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex size-11 items-center justify-center rounded-lg bg-surface-2 transition-colors hover:bg-accent"
+                      >
+                        <span
+                          aria-hidden
+                          className="block size-5 bg-muted-foreground transition-colors group-hover:bg-foreground group-focus-visible:bg-foreground"
+                          style={maskStyle(`/images/social/${link.icon}.svg`)}
+                        />
+                        <span className="sr-only">
+                          {link.label} {t('footer.newTab')}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           {GROUPS.map((group) => (
