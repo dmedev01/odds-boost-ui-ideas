@@ -68,7 +68,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
 
   return (
     <div className="flex items-start gap-4">
-      <aside aria-label="Filter lottery games" className="sticky top-4 hidden w-52 shrink-0 flex-col gap-2 rounded-xl bg-surface p-3 ring-1 ring-border lg:flex">
+      <aside aria-label="Filter lottery games" className="sticky top-4 hidden w-44 shrink-0 flex-col gap-2 rounded-xl bg-surface p-3 ring-1 ring-border lg:flex">
         <h2 className="px-2 text-xs font-black uppercase tracking-wide text-muted-foreground">Game type</h2>
         <ul className="flex flex-col gap-1">
           {chips.map((chip) => (
@@ -151,7 +151,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
               </header>
               <ul
                 className={cn(
-                  'gap-3 lg:grid lg:grid-cols-3 2xl:grid-cols-4',
+                  'gap-3 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]',
                   group
                     ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
                     : '-mx-3 flex snap-x snap-mandatory scroll-px-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0',
