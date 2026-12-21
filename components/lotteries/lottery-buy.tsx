@@ -15,13 +15,15 @@ type Props = {
   instant: boolean
   loggedIn: boolean
   testService: boolean
+  /** Drops the card frame when the buy form sits inside the lottery slip. */
+  embedded?: boolean
 }
 
 function newRequestId() {
   return `req-${crypto.randomUUID()}`
 }
 
-export function LotteryBuy({ gameCode, stakes, numberRule, instant, loggedIn, testService }: Props) {
+export function LotteryBuy({ gameCode, stakes, numberRule, instant, loggedIn, testService, embedded = false }: Props) {
   const [stake, setStake] = useState(stakes[0])
   const [numbers, setNumbers] = useState<number[]>([])
   const [quote, setQuote] = useState<LotteryQuote | null>(null)
@@ -91,7 +93,7 @@ export function LotteryBuy({ gameCode, stakes, numberRule, instant, loggedIn, te
 
   if (ticket) {
     return (
-      <Panel>
+      <Panel embedded={embedded}>
         <TicketResult ticket={ticket} />
         <div className="flex gap-2">
           <button
@@ -105,7 +107,7 @@ export function LotteryBuy({ gameCode, stakes, numberRule, instant, loggedIn, te
             Buy another
           </button>
           <Link
-            href="/lotteries/tickets"
+            href="/account/lottery-tickets"
             className="flex h-11 flex-1 items-center justify-center rounded-xl bg-primary text-sm font-extrabold text-primary-foreground"
           >
             My tickets
@@ -117,7 +119,7 @@ export function LotteryBuy({ gameCode, stakes, numberRule, instant, loggedIn, te
 
   if (!loggedIn) {
     return (
-      <Panel>
+      <Panel embedded={embedded}>
         <PriceRow stake={stake} />
         <Link
           href="/sign-in"
@@ -132,7 +134,7 @@ export function LotteryBuy({ gameCode, stakes, numberRule, instant, loggedIn, te
   const expired = quote !== null && secondsLeft === 0
 
   return (
-    <Panel>
+    <Panel embedded={embedded}>
       {stakes.length > 1 && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-bold text-muted-foreground">Ticket price</legend>
@@ -272,8 +274,8 @@ export function LotteryBuy({ gameCode, stakes, numberRule, instant, loggedIn, te
   )
 }
 
-function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-4 rounded-xl bg-surface p-4 ring-1 ring-border">{children}</div>
+function Panel({ children, embedded }: { children: React.ReactNode; embedded: boolean }) {
+  return <div className={cn('flex flex-col gap-4', !embedded && 'rounded-xl bg-surface p-4 ring-1 ring-border')}>{children}</div>
 }
 
 function PriceRow({ stake }: { stake: number }) {

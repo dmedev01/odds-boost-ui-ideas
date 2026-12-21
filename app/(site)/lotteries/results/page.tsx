@@ -25,7 +25,7 @@ export default async function LotteryResultsPage() {
           {results.map((r) => (
             <li key={r.gameCode} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="flex min-w-0 flex-col">
-                <Link href={`/lotteries/${encodeURIComponent(r.gameCode)}`} className="font-extrabold hover:underline">
+                <Link href={`/lotteries?game=${encodeURIComponent(r.gameCode)}`} className="font-extrabold hover:underline">
                   {r.gameName}
                 </Link>
                 <span className="text-xs text-muted-foreground">

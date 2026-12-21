@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Gift, ShieldCheck, Ticket, UserRound, UsersRound } from 'lucide-react'
-import { isHrefEnabled } from '@/lib/site-config'
+import { Dices, Gift, ShieldCheck, Ticket, UserRound, UsersRound } from 'lucide-react'
+import { isHrefEnabled, isProductEnabled } from '@/lib/site-config'
 import { AccountActivity } from '@/components/account/account-activity'
 import { AccountSettingsLinks } from '@/components/account/account-settings-links'
 import { BetHistory } from '@/components/account/bet-history'
@@ -17,6 +17,9 @@ export const metadata: Metadata = { title: 'My account' }
 
 const QUICK_LINKS = [
   { href: '/my-bets', label: 'My bets', hint: 'All your tickets', icon: Ticket },
+  ...(isProductEnabled('lotteries')
+    ? [{ href: '/account/lottery-tickets', label: 'Lottery tickets', hint: 'Your lottery tickets and results', icon: Dices }]
+    : []),
   { href: '/account/bonuses', label: 'My bonuses', hint: 'Free bets and offers', icon: Gift },
   { href: '/account/profile', label: 'Edit profile', hint: 'Name, contact and ID', icon: UserRound },
   { href: '#limits', label: 'Daily limit', hint: 'Control your spending', icon: ShieldCheck },
@@ -90,7 +93,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </a>
       </section>
 
-      <nav aria-label="Shortcuts" className={cn('grid gap-2 md:gap-3', QUICK_LINKS.length > 4 ? 'grid-cols-5' : 'grid-cols-4')}>
+      <nav aria-label="Shortcuts" className={cn(
+          'grid gap-2 md:gap-3',
+          QUICK_LINKS.length > 5 ? 'grid-cols-3 md:grid-cols-6' : QUICK_LINKS.length > 4 ? 'grid-cols-5' : 'grid-cols-4',
+        )}>
         {QUICK_LINKS.map(({ href, label, hint, icon: Icon }) => (
           <Link
             key={href}

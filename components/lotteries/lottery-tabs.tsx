@@ -6,7 +6,6 @@ const TABS = [
   { id: 'rewards', href: '/lotteries/rewards', label: 'Jackpots & rewards' },
   { id: 'calendar', href: '/lotteries/calendar', label: 'Calendar' },
   { id: 'results', href: '/lotteries/results', label: 'Results' },
-  { id: 'tickets', href: '/lotteries/tickets', label: 'My tickets' },
   { id: 'how-to-play', href: '/lotteries/how-to-play', label: 'How to play' },
 ] as const
 

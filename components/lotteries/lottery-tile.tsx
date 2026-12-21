@@ -20,17 +20,46 @@ export function availabilityLabel(game: LotteryGame) {
   return AVAILABILITY_LABEL[game.availability] ?? null
 }
 
-export function LotteryTile({ game, className }: { game: LotteryGame; className?: string }) {
+export function LotteryTile({
+  game,
+  className,
+  selected = false,
+  onSelect,
+}: {
+  game: LotteryGame
+  className?: string
+  selected?: boolean
+  onSelect?: (game: LotteryGame) => void
+}) {
   const status = availabilityLabel(game)
   const price = priceLabel(game)
+  const classes = cn(
+    'group flex w-full flex-col overflow-hidden rounded-xl bg-surface text-left ring-1 transition-colors hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+    selected ? 'ring-2 ring-primary' : 'ring-border',
+    className,
+  )
+  const body = (
+    <>
+      <TileBody game={game} status={status} price={price} />
+    </>
+  )
+  if (onSelect) {
+    return (
+      <button type="button" aria-pressed={selected} onClick={() => onSelect(game)} className={classes}>
+        {body}
+      </button>
+    )
+  }
   return (
-    <Link
-      href={`/lotteries/${encodeURIComponent(game.code)}`}
-      className={cn(
-        'group flex flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-border transition-colors hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-        className,
-      )}
-    >
+    <Link href={`/lotteries/${encodeURIComponent(game.code)}`} className={classes}>
+      {body}
+    </Link>
+  )
+}
+
+function TileBody({ game, status, price }: { game: LotteryGame; status: string | null; price: string | null }) {
+  return (
+    <>
       <div className="relative aspect-square overflow-hidden bg-brand">
         <LiteImage
           kb={60}
@@ -51,6 +80,6 @@ export function LotteryTile({ game, className }: { game: LotteryGame; className?
         <span className="truncate text-xs font-semibold text-muted-foreground">{game.scheduleSummary}</span>
         {price && <span className="mt-auto pt-1 text-sm font-black tabular-nums">{price}</span>}
       </div>
-    </Link>
+    </>
   )
 }

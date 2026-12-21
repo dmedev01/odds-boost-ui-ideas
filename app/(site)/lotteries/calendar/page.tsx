@@ -40,7 +40,7 @@ export default async function LotteryCalendarPage() {
                 return (
                   <li key={game.code}>
                     <Link
-                      href={`/lotteries/${encodeURIComponent(game.code)}`}
+                      href={`/lotteries?game=${encodeURIComponent(game.code)}`}
                       className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 p-3 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
                     >
                       <span className="min-w-0 truncate text-sm font-extrabold">{game.name}</span>

@@ -68,6 +68,6 @@ export async function buyLotteryTicket(input: {
 
   const res = await submitEntry(auth.userId, quoteId, requestId)
   if (!res.ok) return { ok: false, code: res.error, message: MESSAGES[res.error] }
-  revalidatePath('/lotteries/tickets')
+  revalidatePath('/account/lottery-tickets')
   return res
 }

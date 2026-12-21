@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ChevronRight, Search } from 'lucide-react'
+import { LotterySlipMobile, LotterySlipRail } from '@/components/lotteries/lottery-slip'
 import { LotteryTile } from '@/components/lotteries/lottery-tile'
 import { LOTTERY_GROUPS, groupOf, type LotteryGame, type LotteryGroup } from '@/lib/lottery/games'
 import { cn } from '@/lib/utils'
@@ -11,21 +12,42 @@ interface Props {
   games: LotteryGame[]
   initialGroup: LotteryGroup | null
   initialQuery: string
+  initialGame: string | null
+  loggedIn: boolean
+  testService: boolean
 }
 
-export function LotteryLobby({ games, initialGroup, initialQuery }: Props) {
+export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, loggedIn, testService }: Props) {
   const [group, setGroup] = useState<LotteryGroup | null>(initialGroup)
   const [query, setQuery] = useState(initialQuery)
+  const ticketGames = useMemo(() => games.filter((g) => groupOf(g) !== null), [games])
+  const [selectedCode, setSelectedCode] = useState<string | null>(
+    () => ticketGames.find((g) => g.code === initialGame)?.code ?? null,
+  )
+  const [railOpen, setRailOpen] = useState(selectedCode !== null)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const selected = ticketGames.find((g) => g.code === selectedCode) ?? null
 
   useEffect(() => {
     const params = new URLSearchParams()
     if (group) params.set('type', group)
     if (query.trim()) params.set('q', query.trim())
+    if (selectedCode) params.set('game', selectedCode)
     const search = params.toString()
     window.history.replaceState(window.history.state, '', search ? `/lotteries?${search}` : '/lotteries')
-  }, [group, query])
+  }, [group, query, selectedCode])
 
-  const ticketGames = useMemo(() => games.filter((g) => groupOf(g) !== null), [games])
+  const selectGame = (game: LotteryGame) => {
+    setSelectedCode(game.code)
+    setRailOpen(true)
+    if (!window.matchMedia('(min-width: 1280px)').matches) setSheetOpen(true)
+  }
+  const clearGame = () => {
+    setSelectedCode(null)
+    setSheetOpen(false)
+  }
+  const slip = { game: selected, loggedIn, testService, onClear: clearGame }
+
   const rewards = useMemo(() => games.filter((g) => groupOf(g) === null), [games])
 
   const q = query.trim().toLowerCase()
@@ -47,8 +69,8 @@ export function LotteryLobby({ games, initialGroup, initialQuery }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
+    <div className="flex items-start gap-4">
+      <div className={cn('flex min-w-0 flex-1 flex-col gap-4', selected && 'pb-16 xl:pb-0')}>
         <label className="flex items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-border focus-within:ring-2 focus-within:ring-primary">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="sr-only">Search lottery games</span>
@@ -116,7 +138,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery }: Props) {
               >
                 {section.games.map((game) => (
                   <li key={game.code} className={cn(!group && 'w-[42%] shrink-0 snap-start sm:w-[30%] lg:w-auto')}>
-                    <LotteryTile game={game} className="h-full" />
+                    <LotteryTile game={game} className="h-full" selected={game.code === selectedCode} onSelect={selectGame} />
                   </li>
                 ))}
               </ul>
@@ -148,6 +170,8 @@ export function LotteryLobby({ games, initialGroup, initialQuery }: Props) {
           </section>
         )}
       </div>
+      <LotterySlipRail {...slip} expanded={railOpen} onExpandedChange={setRailOpen} />
+      <LotterySlipMobile {...slip} open={sheetOpen} onOpenChange={setSheetOpen} />
     </div>
   )
 }
