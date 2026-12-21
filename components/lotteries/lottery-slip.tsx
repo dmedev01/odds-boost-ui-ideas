@@ -16,7 +16,7 @@ type SlipProps = {
 
 export function LotterySlipRail(props: SlipProps) {
   return (
-    <aside aria-label="Lottery ticket" className="hidden w-80 shrink-0 xl:block">
+    <aside aria-label="Lottery ticket" className="hidden w-72 shrink-0 xl:block">
       <div className="sticky top-[116px] overflow-hidden rounded-xl bg-surface ring-1 ring-border">
         <SlipHeader count={props.game ? 1 : 0}>{null}</SlipHeader>
         <SlipBody {...props} />

@@ -60,7 +60,7 @@ export function LotteryTile({
 function TileBody({ game, status, price }: { game: LotteryGame; status: string | null; price: string | null }) {
   return (
     <>
-      <div className="relative aspect-square overflow-hidden bg-brand">
+      <div className="relative aspect-[4/3] overflow-hidden bg-brand">
         <LiteImage
           kb={60}
           src={game.image}
