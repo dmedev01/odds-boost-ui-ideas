@@ -1,47 +1,35 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { DrawPicker } from '@/components/lotteries/draw-picker'
-import { InstantCard } from '@/components/lotteries/instant-card'
-import { PageHeader } from '@/components/site/page-header'
+import { LotteryLobby } from '@/components/lotteries/lottery-lobby'
+import { LotteryTabs } from '@/components/lotteries/lottery-tabs'
 import { PromoSlot } from '@/components/site/promo-slot'
-import { DRAW_LOTTERIES, INSTANT_GAMES } from '@/lib/data/lotteries'
-import { getSession } from '@/lib/session'
+import { getLotteryGames } from '@/lib/lottery/catalogue'
+import { LOTTERY_GROUPS, type LotteryGroup } from '@/lib/lottery/games'
 import { isProductEnabled } from '@/lib/site-config'
 
 export const metadata: Metadata = { title: 'Lotteries' }
 
-export default async function LotteriesPage() {
+export default async function LotteriesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!isProductEnabled('lotteries')) notFound()
-  const session = await getSession()
-  const isAuthed = Boolean(session?.user)
+  const [params, catalogue] = await Promise.all([searchParams, getLotteryGames()])
+  const type = LOTTERY_GROUPS.find((g) => g.id === params.type)?.id ?? null
+  const query = typeof params.q === 'string' ? params.q.slice(0, 60) : ''
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        eyebrow="Draw & instant"
-        title="Lotteries"
-        description="Pick your numbers for the next scheduled draw, or reveal an instant ticket and know straight away."
-      />
-
-      <PromoSlot placement="lotteries" />
-
-      <section aria-labelledby="draw" className="flex flex-col gap-3">
-        <h2 id="draw" className="text-lg font-black">
-          Draw lotteries
-        </h2>
-        <DrawPicker lotteries={DRAW_LOTTERIES} isAuthed={isAuthed} />
-      </section>
-
-      <section aria-labelledby="instant" className="flex flex-col gap-3">
-        <h2 id="instant" className="text-lg font-black">
-          Instant lotteries
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-          {INSTANT_GAMES.map((g) => (
-            <InstantCard key={g.id} game={g} isAuthed={isAuthed} />
-          ))}
+    <div className="flex flex-col gap-4">
+      <LotteryTabs active="games" />
+      {catalogue.ok ? (
+        <LotteryLobby games={catalogue.games} initialGroup={type as LotteryGroup | null} initialQuery={query} />
+      ) : (
+        <div role="status" className="rounded-xl bg-surface p-6 text-center">
+          <p className="font-extrabold">Lottery games are unavailable right now</p>
+          <p className="mt-1 text-sm text-muted-foreground">Please try again in a few minutes. Your tickets and balance are not affected.</p>
         </div>
-      </section>
+      )}
+      <PromoSlot placement="lotteries" />
+      <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
+        21+ · Draw times are Cameroon time · Prizes and rules are set by each game · Play responsibly
+      </p>
     </div>
   )
 }

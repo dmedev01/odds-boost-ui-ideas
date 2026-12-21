@@ -1,0 +1,153 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { ChevronRight, Search } from 'lucide-react'
+import { LotteryTile } from '@/components/lotteries/lottery-tile'
+import { LOTTERY_GROUPS, groupOf, type LotteryGame, type LotteryGroup } from '@/lib/lottery/games'
+import { cn } from '@/lib/utils'
+
+interface Props {
+  games: LotteryGame[]
+  initialGroup: LotteryGroup | null
+  initialQuery: string
+}
+
+export function LotteryLobby({ games, initialGroup, initialQuery }: Props) {
+  const [group, setGroup] = useState<LotteryGroup | null>(initialGroup)
+  const [query, setQuery] = useState(initialQuery)
+
+  useEffect(() => {
+    const params = new URLSearchParams()
+    if (group) params.set('type', group)
+    if (query.trim()) params.set('q', query.trim())
+    const search = params.toString()
+    window.history.replaceState(window.history.state, '', search ? `/lotteries?${search}` : '/lotteries')
+  }, [group, query])
+
+  const ticketGames = useMemo(() => games.filter((g) => groupOf(g) !== null), [games])
+  const rewards = useMemo(() => games.filter((g) => groupOf(g) === null), [games])
+
+  const q = query.trim().toLowerCase()
+  const matching = ticketGames.filter(
+    (g) => (!group || groupOf(g) === group) && (!q || g.name.toLowerCase().includes(q) || g.prizeSummary.toLowerCase().includes(q)),
+  )
+  const sections = LOTTERY_GROUPS.filter((g) => !group || g.id === group)
+    .map((g) => ({ ...g, games: matching.filter((game) => groupOf(game) === g.id) }))
+    .filter((s) => s.games.length > 0)
+
+  const chips = [
+    { id: null, label: 'All', count: ticketGames.length },
+    ...LOTTERY_GROUPS.map((g) => ({ id: g.id, label: g.label, count: ticketGames.filter((game) => groupOf(game) === g.id).length })),
+  ].filter((c) => c.count > 0) as { id: LotteryGroup | null; label: string; count: number }[]
+
+  const reset = () => {
+    setQuery('')
+    setGroup(null)
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <label className="flex items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-border focus-within:ring-2 focus-within:ring-primary">
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only">Search lottery games</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search games or prizes"
+            className="h-11 min-w-0 flex-1 bg-transparent text-base placeholder:text-muted-foreground focus:outline-none"
+          />
+        </label>
+
+        <div role="group" aria-label="Game type" className="-mx-3 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] lg:mx-0 lg:px-0">
+          {chips.map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              aria-pressed={group === chip.id}
+              onClick={() => setGroup(chip.id)}
+              className={cn(
+                'shrink-0 rounded-full px-4 py-2 text-sm font-extrabold ring-1 transition-colors',
+                group === chip.id ? 'bg-primary text-primary-foreground ring-primary' : 'bg-surface ring-border hover:ring-primary',
+              )}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+
+        {sections.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 rounded-xl bg-surface p-6 text-center">
+            <p className="font-extrabold">No games match</p>
+            <button type="button" onClick={reset} className="text-sm font-extrabold text-primary hover:underline">
+              Show all games
+            </button>
+          </div>
+        ) : (
+          sections.map((section) => (
+            <section key={section.id} aria-labelledby={`lot-${section.id}`} className="flex flex-col gap-2.5">
+              <header className="flex items-center gap-2">
+                <h2 id={`lot-${section.id}`} className="text-base font-black">
+                  {section.label}
+                </h2>
+                <span className="text-xs font-bold text-muted-foreground">
+                  {section.games.length} game{section.games.length === 1 ? '' : 's'}
+                </span>
+                {!group && section.games.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => setGroup(section.id)}
+                    className="ml-auto flex items-center text-sm font-extrabold text-primary hover:underline lg:hidden"
+                  >
+                    See all
+                    <ChevronRight className="size-4" aria-hidden="true" />
+                  </button>
+                )}
+              </header>
+              <ul
+                className={cn(
+                  'gap-3 lg:grid lg:grid-cols-4 xl:grid-cols-5',
+                  group
+                    ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
+                    : '-mx-3 flex snap-x snap-mandatory scroll-px-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0',
+                )}
+              >
+                {section.games.map((game) => (
+                  <li key={game.code} className={cn(!group && 'w-[42%] shrink-0 snap-start sm:w-[30%] lg:w-auto')}>
+                    <LotteryTile game={game} className="h-full" />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+
+        {rewards.length > 0 && !q && !group && (
+          <section aria-labelledby="lot-rewards" className="flex flex-col gap-2.5">
+            <h2 id="lot-rewards" className="text-base font-black">
+              Earned with your tickets
+            </h2>
+            <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+              {rewards.map((game) => (
+                <li key={game.code}>
+                  <Link
+                    href={`/lotteries/${encodeURIComponent(game.code)}`}
+                    className="flex items-center gap-3 p-3 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-sm font-extrabold">{game.name}</span>
+                      <span className="text-pretty text-xs leading-relaxed text-muted-foreground">{game.description}</span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  )
+}
