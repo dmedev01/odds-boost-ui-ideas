@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect } from 'react'
-import { ChevronUp, Ticket, X } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, ChevronUp, Ticket, X } from 'lucide-react'
 import { LotteryBuy } from '@/components/lotteries/lottery-buy'
 import { availabilityLabel, priceLabel } from '@/components/lotteries/lottery-tile'
 import { isInstantGame, isLiveGame, NUMBER_RULES, stakeOptions, type LotteryGame } from '@/lib/lottery/games'
@@ -14,11 +14,44 @@ type SlipProps = {
   onClear: () => void
 }
 
-export function LotterySlipRail(props: SlipProps) {
+export function LotterySlipRail({
+  open,
+  onOpenChange,
+  ...props
+}: SlipProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const count = props.game ? 1 : 0
+  if (!open) {
+    return (
+      <aside aria-label="Lottery ticket" className="hidden shrink-0 xl:block">
+        <button
+          type="button"
+          onClick={() => onOpenChange(true)}
+          aria-label={`Open lottery ticket, ${count} game${count === 1 ? '' : 's'}`}
+          aria-expanded={false}
+          className="sticky top-[116px] flex w-14 flex-col items-center gap-3 rounded-xl bg-brand px-2 py-4 font-extrabold transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Ticket className="size-4" aria-hidden="true" />
+          <span className="rounded-full bg-primary px-2 text-xs leading-5 text-primary-foreground">{count}</span>
+          <span className="text-sm [writing-mode:vertical-rl] rotate-180">Lottery ticket</span>
+          <ChevronsLeft className="size-4" aria-hidden="true" />
+        </button>
+      </aside>
+    )
+  }
   return (
     <aside aria-label="Lottery ticket" className="hidden w-72 shrink-0 xl:block">
       <div className="sticky top-[116px] overflow-hidden rounded-xl bg-surface ring-1 ring-border">
-        <SlipHeader count={props.game ? 1 : 0}>{null}</SlipHeader>
+        <SlipHeader count={count}>
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            aria-label="Collapse lottery ticket"
+            aria-expanded
+            className="flex size-8 items-center justify-center rounded-md hover:bg-white/10"
+          >
+            <ChevronsRight className="size-4" aria-hidden="true" />
+          </button>
+        </SlipHeader>
         <SlipBody {...props} />
       </div>
     </aside>

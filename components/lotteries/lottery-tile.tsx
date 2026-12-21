@@ -67,7 +67,7 @@ function TileBody({ game, status, price }: { game: LotteryGame; status: string |
           alt={game.imageAlt}
           fill
           unoptimized={game.image.startsWith('http')}
-          sizes="(min-width: 1024px) 200px, 45vw"
+          sizes="(min-width: 1024px) 380px, 45vw"
           className={cn('object-cover transition-transform duration-300 group-hover:scale-105', status && 'opacity-50')}
         />
         {status && (
