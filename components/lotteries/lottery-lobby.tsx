@@ -24,7 +24,6 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
   const [selectedCode, setSelectedCode] = useState<string | null>(
     () => ticketGames.find((g) => g.code === initialGame)?.code ?? null,
   )
-  const [railOpen, setRailOpen] = useState(selectedCode !== null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const selected = ticketGames.find((g) => g.code === selectedCode) ?? null
 
@@ -39,7 +38,6 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
 
   const selectGame = (game: LotteryGame) => {
     setSelectedCode(game.code)
-    setRailOpen(true)
     if (!window.matchMedia('(min-width: 1280px)').matches) setSheetOpen(true)
   }
   const clearGame = () => {
@@ -70,6 +68,29 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
 
   return (
     <div className="flex items-start gap-4">
+      <aside aria-label="Filter lottery games" className="sticky top-4 hidden w-52 shrink-0 flex-col gap-2 rounded-xl bg-surface p-3 ring-1 ring-border lg:flex">
+        <h2 className="px-2 text-xs font-black uppercase tracking-wide text-muted-foreground">Game type</h2>
+        <ul className="flex flex-col gap-1">
+          {chips.map((chip) => (
+            <li key={chip.label}>
+              <button
+                type="button"
+                aria-pressed={group === chip.id}
+                onClick={() => setGroup(chip.id)}
+                className={cn(
+                  'flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm font-extrabold transition-colors',
+                  group === chip.id ? 'bg-primary/15 text-primary' : 'hover:bg-surface-2',
+                )}
+              >
+                {chip.label}
+                <span className={cn('text-xs font-bold', group === chip.id ? 'text-primary' : 'text-muted-foreground')}>
+                  {chip.count}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
       <div className={cn('flex min-w-0 flex-1 flex-col gap-4', selected && 'pb-16 xl:pb-0')}>
         <label className="flex items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-border focus-within:ring-2 focus-within:ring-primary">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -83,7 +104,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
           />
         </label>
 
-        <div role="group" aria-label="Game type" className="-mx-3 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] lg:mx-0 lg:px-0">
+        <div role="group" aria-label="Game type" className="-mx-3 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] lg:hidden">
           {chips.map((chip) => (
             <button
               key={chip.label}
@@ -130,7 +151,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
               </header>
               <ul
                 className={cn(
-                  'gap-3 lg:grid lg:grid-cols-4 xl:grid-cols-5',
+                  'gap-3 lg:grid lg:grid-cols-3 2xl:grid-cols-4',
                   group
                     ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
                     : '-mx-3 flex snap-x snap-mandatory scroll-px-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0',
@@ -170,7 +191,7 @@ export function LotteryLobby({ games, initialGroup, initialQuery, initialGame, l
           </section>
         )}
       </div>
-      <LotterySlipRail {...slip} expanded={railOpen} onExpandedChange={setRailOpen} />
+      <LotterySlipRail {...slip} />
       <LotterySlipMobile {...slip} open={sheetOpen} onOpenChange={setSheetOpen} />
     </div>
   )
